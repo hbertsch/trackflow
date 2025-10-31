@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+
+class EventType {
+  EventType({
+    required this.id,
+    required this.name,
+    required this.iconName,
+    required this.colorValue,
+    this.targetIntervalMinutes,
+  });
+
+  final String id;
+  final String name;
+  final String iconName;
+  final int colorValue;
+  final int? targetIntervalMinutes;
+
+  Color get color => Color(colorValue);
+
+  Duration? get targetInterval =>
+      targetIntervalMinutes != null ? Duration(minutes: targetIntervalMinutes!) : null;
+
+  EventType copyWith({
+    String? id,
+    String? name,
+    String? iconName,
+    int? colorValue,
+    int? targetIntervalMinutes,
+  }) {
+    return EventType(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      iconName: iconName ?? this.iconName,
+      colorValue: colorValue ?? this.colorValue,
+      targetIntervalMinutes: targetIntervalMinutes ?? this.targetIntervalMinutes,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'iconName': iconName,
+      'colorValue': colorValue,
+      'targetIntervalMinutes': targetIntervalMinutes,
+    };
+  }
+
+  factory EventType.fromJson(Map<String, dynamic> json) {
+    return EventType(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      iconName: json['iconName'] as String,
+      colorValue: json['colorValue'] as int,
+      targetIntervalMinutes: json['targetIntervalMinutes'] as int?,
+    );
+  }
+}

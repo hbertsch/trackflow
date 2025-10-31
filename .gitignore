@@ -1,0 +1,85 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+*.tmp
+.DS_Store
+.atom/
+.buildlog/
+.dart_tool/
+.history
+.metadata
+.packages
+.svn/
+.vscode/
+
+# IntelliJ & Android Studio
+*.iml
+*.ipr
+*.iws
+.idea/
+captures/
+
+# Flutter / Dart / Pub
+**/doc/api/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# Generated plugin registrants
+lib/generated_plugin_registrant.dart
+
+# Android artifacts
+android/.gradle/
+android/captures/
+android/gradle/
+android/local.properties
+android/**/generated/
+android/**/gradle-wrapper.jar
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/key.properties
+
+# iOS artifacts
+ios/.dart_tool/
+ios/.generated/
+ios/.symlinks/
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+ios/Flutter/flutter_export_environment.sh
+ios/ServiceDefinitions.json
+ios/Runner/GeneratedPluginRegistrant.*
+ios/Pods/
+
+# macOS artifacts
+macos/.dart_tool/
+macos/.symlinks/
+macos/Flutter/ephemeral/
+macos/Pods/
+macos/Runner/GeneratedPluginRegistrant.*
+
+# Linux artifacts
+linux/flutter/ephemeral/
+linux/runner/GeneratedPluginRegistrant.*
+
+# Windows artifacts
+windows/flutter/ephemeral/
+windows/runner/GeneratedPluginRegistrant.*
+
+# Web artifacts
+web/.dart_tool/
+
+# Symbolication & obfuscation
+app.*.map.json
+app.*.symbols
+
+# IDE state
+medi_tracker.iml
