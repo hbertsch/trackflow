@@ -9,11 +9,11 @@ import 'package:share_plus/share_plus.dart';
 import '../models/event_log.dart';
 import '../models/event_type.dart';
 import '../state/event_controller.dart';
-import '../utils/icon_utils.dart';
 import '../utils/time_utils.dart';
 import '../widgets/history_list.dart';
 import '../widgets/interval_chart.dart';
-import '../widgets/yearly_dot_timeline.dart';
+import '../widgets/event_card.dart';
+import '../widgets/event_summary_content.dart';
 import 'event_form_screen.dart';
 
 class EventDetailScreen extends StatefulWidget {
@@ -260,52 +260,43 @@ class _StatusHeader extends StatelessWidget {
     final dueText = _computeDueText(elapsed, target);
     final scheme = Theme.of(context).colorScheme;
     final surfaceColor = scheme.surface;
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _EventBadge(color: event.color, iconName: event.iconName),
-          const SizedBox(width: 20),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Elapsed',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  formatElapsed(elapsed),
-                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-                if (target != null) ...[
-                  const SizedBox(height: 12),
-                  Chip(
-                    label: Text(dueText),
-                    backgroundColor: surfaceColor.withValues(alpha: 0.6),
-                    side: BorderSide(color: event.color.withValues(alpha: 0.35)),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                Text(
-                  formatLastTimestamp(latestLog),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 12),
-                YearlyDotTimeline(
-                  logs: logs,
-                  baseColor: event.color,
-                ),
-              ],
+    return EventCard(
+      event: event,
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(0, 24, 24, 24),
+      crossAxisAlignment: CrossAxisAlignment.center,
+      content: EventSummaryContent(
+        event: event,
+        logs: logs,
+        trailing: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              'Time since last record',
+              style: Theme.of(context).textTheme.labelSmall,
             ),
+            const SizedBox(height: 4),
+            Text(
+              formatElapsed(elapsed),
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            if (target != null) ...[
+              const SizedBox(height: 8),
+              Chip(
+                label: Text(dueText),
+                backgroundColor: surfaceColor.withValues(alpha: 0.6),
+                side: BorderSide(color: event.color.withValues(alpha: 0.35)),
+              ),
+            ],
+          ],
+        ),
+        extraBelowRow: [
+          const SizedBox(height: 8),
+          Text(
+            formatLastTimestamp(latestLog),
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
       ),
@@ -325,41 +316,6 @@ class _StatusHeader extends StatelessWidget {
     }
     final remaining = target - elapsed;
     return 'Due in ${formatElapsed(remaining)}';
-  }
-}
-
-class _EventBadge extends StatelessWidget {
-  const _EventBadge({required this.color, required this.iconName});
-
-  final Color color;
-  final String iconName;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 120, minWidth: 96),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.22),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
-      child: Center(
-        child: Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: color, width: 2.5),
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            iconFromName(iconName),
-            color: color,
-            size: 30,
-          ),
-        ),
-      ),
-    );
   }
 }
 
