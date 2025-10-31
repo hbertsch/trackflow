@@ -10,13 +10,17 @@ class EventSummaryContent extends StatelessWidget {
     required this.event,
     required this.logs,
     required this.trailing,
-    this.extraBelowRow = const <Widget>[],
+    this.title,
+    this.subtitle,
+    this.extraWidgets = const <Widget>[],
   });
 
   final EventType event;
   final List<EventLog> logs;
   final Widget trailing;
-  final List<Widget> extraBelowRow;
+  final Widget? title;
+  final Widget? subtitle;
+  final List<Widget> extraWidgets;
 
   @override
   Widget build(BuildContext context) {
@@ -27,20 +31,29 @@ class EventSummaryContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Text(
-                event.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  title ?? Text(
+                    event.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 8),
+                    subtitle!,
+                  ],
+                ],
               ),
             ),
             const SizedBox(width: 24),
             trailing,
           ],
         ),
-        ...extraBelowRow,
+        ...extraWidgets,
         const SizedBox(height: 16),
         YearlyDotTimeline(
           logs: logs,

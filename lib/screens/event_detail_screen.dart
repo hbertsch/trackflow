@@ -1,10 +1,6 @@
-import 'dart:io';
-
 import 'package:csv/csv.dart';
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../models/event_log.dart';
 import '../models/event_type.dart';
@@ -14,6 +10,7 @@ import '../widgets/history_list.dart';
 import '../widgets/interval_chart.dart';
 import '../widgets/event_card.dart';
 import '../widgets/event_summary_content.dart';
+import '../utils/csv_saver.dart';
 import 'event_form_screen.dart';
 
 class EventDetailScreen extends StatefulWidget {
@@ -225,13 +222,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             ]),
       ];
       final csv = const ListToCsvConverter().convert(rows);
-      final directory = await getTemporaryDirectory();
-      final file = File('${directory.path}/${event.name.replaceAll(' ', '_').toLowerCase()}_history.csv');
-      await file.writeAsString(csv);
-      await Share.shareXFiles(
-        [XFile(file.path)],
-        text: '${event.name} history export',
-        subject: 'History export for ${event.name}',
+      await saveCsv(
+        event.name,
+        csv,
+        shareTitle: '${event.name} history export',
+        shareSubject: 'History export for ${event.name}',
       );
     } finally {
       if (mounted) {
@@ -292,7 +287,7 @@ class _StatusHeader extends StatelessWidget {
             ],
           ],
         ),
-        extraBelowRow: [
+        extraWidgets: [
           const SizedBox(height: 8),
           Text(
             formatLastTimestamp(latestLog),
