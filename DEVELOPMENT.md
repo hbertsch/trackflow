@@ -116,12 +116,24 @@ flutter build appbundle --release
    brew install --cask android-studio
    ```
 
-2. **Accept Android licenses**
+2. **Configure Flutter Android SDK**
+   ```bash
+   # Set Android SDK path
+   flutter config --android-sdk ~/Library/Android/sdk
+   ```
+
+3. **Accept Android licenses**
    ```bash
    flutter doctor --android-licenses
    ```
 
-3. **Set up Android device/emulator**
+4. **Add environment variables to ~/.zshrc**
+   ```bash
+   export ANDROID_HOME=~/Library/Android/sdk
+   export PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin
+   ```
+
+5. **Set up Android device/emulator**
    - Enable Developer Options on physical device
    - Enable USB Debugging
    - Or create an Android Virtual Device (AVD) in Android Studio
@@ -173,9 +185,28 @@ cd /path/to/medi-tracker
 flutter pub get
 flutter run -d chrome
 
+# Or use the development script
+./scripts/run_dev.sh
+./scripts/run_dev.sh -d android
+./scripts/run_dev.sh -d chrome -p 8080
+
 # Make changes to code
 # Press 'r' for hot reload
 # Press 'R' for hot restart if needed
+```
+
+### 2. Building for Production
+
+```bash
+# Use the enhanced build script
+./scripts/build_android.sh                    # Release APK
+./scripts/build_android.sh --type debug       # Debug APK  
+./scripts/build_android.sh --output appbundle # Release App Bundle
+./scripts/build_android.sh --clean --verbose  # Clean, verbose build
+
+# Manual Flutter commands
+flutter build apk --release
+flutter build appbundle --release
 ```
 
 ### 2. Testing
