@@ -40,21 +40,33 @@ class _EventFormScreenState extends State<EventFormScreen> {
   bool _isSaving = false;
 
   final List<Color> _colorPalette = const [
-    // Blue shades
-    Color(0xFF90CAF9),
-    Color(0xFF1A73E8),
-    Color(0xFF0B59D0),
-    // Green shades
+    // Blues
+    Color(0xFF82B1FF),
+    Color(0xFF1E88E5),
+    Color(0xFF0D47A1),
+    // Cyans
+    Color(0xFF4DD0E1),
+    Color(0xFF00ACC1),
+    Color(0xFF006064),
+    // Purples
+    Color(0xFFB39DDB),
+    Color(0xFF7E57C2),
+    Color(0xFF4527A0),
+    // Pinks
+    Color(0xFFF48FB1),
+    Color(0xFFE91E63),
+    Color(0xFF880E4F),
+    // Greens
     Color(0xFFA5D6A7),
-    Color(0xFF34A853),
-    Color(0xFF0F8A0F),
-    // Yellow shades
-    Color(0xFFFFE082),
-    Color(0xFFFBBC04),
+    Color(0xFF43A047),
+    Color(0xFF1B5E20),
+    // Yellows
+    Color(0xFFFFD54F),
+    Color(0xFFF9A825),
     Color(0xFFF57F17),
-    // Red shades
+    // Reds
     Color(0xFFFF8A80),
-    Color(0xFFEA4335),
+    Color(0xFFE53935),
     Color(0xFFB71C1C),
   ];
 
@@ -112,21 +124,61 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    for (final option in kIconOptions)
-                      ChoiceChip(
-                        label: Icon(option.icon),
-                        selected: _selectedIcon == option.name,
-                        onSelected: (_) {
-                          setState(() {
-                            _selectedIcon = option.name;
-                          });
-                        },
-                      ),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    const spacing = 12.0;
+                    const itemSize = 44.0;
+                    final tiles = <Widget>[];
+                    for (final option in kIconOptions) {
+                      final isSelected = _selectedIcon == option.name;
+                      tiles.add(
+                        SizedBox(
+                          width: itemSize,
+                          height: itemSize,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(14),
+                              onTap: () {
+                                setState(() {
+                                  _selectedIcon = option.name;
+                                });
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 150),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.18)
+                                      : Theme.of(context).colorScheme.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? Theme.of(context).colorScheme.primary
+                                        : Theme.of(context).colorScheme.outline.withOpacity(0.4),
+                                    width: isSelected ? 2 : 1,
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  option.icon,
+                                  size: 20,
+                                  color: isSelected
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return Wrap(
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      children: tiles,
+                    );
+                  },
                 ),
                 const SizedBox(height: 24),
                 Text(
@@ -136,6 +188,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 12,
+                  runSpacing: 12,
                   children: [
                     for (final color in _colorPalette)
                       GestureDetector(
