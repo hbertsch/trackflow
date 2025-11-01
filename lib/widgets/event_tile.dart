@@ -137,10 +137,6 @@ class _DueChip extends StatelessWidget {
       label: Text(text),
       backgroundColor: scheme.surface.withValues(alpha: 0.6),
       side: BorderSide(color: event.color.withValues(alpha: 0.35)),
-      labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: scheme.onSurface,
-            fontWeight: FontWeight.w600,
-          ),
     );
   }
 }
