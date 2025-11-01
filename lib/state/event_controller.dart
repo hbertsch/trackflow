@@ -10,6 +10,7 @@ import '../models/user.dart';
 import '../services/event_repository.dart';
 import '../utils/csv_importer.dart';
 import '../utils/icon_utils.dart';
+import '../utils/time_utils.dart';
 
 class EventController extends ChangeNotifier {
   EventController({required this.repository});
@@ -219,6 +220,21 @@ class EventController extends ChangeNotifier {
     final latest = latestLogForEvent(eventId);
     if (latest == null) return null;
     return _now.difference(latest.timestamp);
+  }
+
+  String? dueStatusFor(EventType event) {
+    final target = event.targetInterval;
+    if (target == null) return null;
+    final elapsed = elapsedSinceLast(event.id);
+    if (elapsed == null) {
+      return 'Not yet logged';
+    }
+    if (elapsed >= target) {
+      final overdue = elapsed - target;
+      return 'Overdue by ${formatElapsed(overdue)}';
+    }
+    final remaining = target - elapsed;
+    return 'Due in ${formatElapsed(remaining)}';
   }
 
   EventType? _findEventByName(String name) {

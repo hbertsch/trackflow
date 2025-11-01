@@ -24,16 +24,23 @@ class EventTile extends StatelessWidget {
     final elapsed = controller.elapsedSinceLast(event.id);
     final logs = controller.logsForEvent(event.id);
     final dotRange = controller.dotRange;
+    final dueText = controller.dueStatusFor(event);
 
     return EventCard(
       event: event,
       onTap: () => _logEvent(context),
       bodyPadding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-      trailing: IconButton(
-        icon: const Icon(Icons.insights_outlined),
-        tooltip: 'View details',
-        onPressed: onOpenDetails,
-      ),
+      trailing: dueText != null && dueText.isNotEmpty
+          ? _TrailingWithDue(
+              dueText: dueText,
+              event: event,
+              onOpenDetails: onOpenDetails,
+            )
+          : IconButton(
+              icon: const Icon(Icons.insights_outlined),
+              tooltip: 'View details',
+              onPressed: onOpenDetails,
+            ),
       title: Text(
         event.name,
         style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -82,6 +89,58 @@ class EventTile extends StatelessWidget {
         content: Text('Logged "${event.name}"'),
         duration: const Duration(seconds: 2),
       ),
+    );
+  }
+}
+
+class _TrailingWithDue extends StatelessWidget {
+  const _TrailingWithDue({
+    required this.dueText,
+    required this.event,
+    required this.onOpenDetails,
+  });
+
+  final String dueText;
+  final EventType event;
+  final VoidCallback onOpenDetails;
+
+  @override
+  Widget build(BuildContext context) {
+    final badge = _DueChip(text: dueText, event: event);
+    final button = IconButton(
+      icon: const Icon(Icons.insights_outlined),
+      tooltip: 'View details',
+      onPressed: onOpenDetails,
+    );
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        badge,
+        const SizedBox(width: 8),
+        button,
+      ],
+    );
+  }
+}
+
+class _DueChip extends StatelessWidget {
+  const _DueChip({required this.text, required this.event});
+
+  final String text;
+  final EventType event;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Chip(
+      label: Text(text),
+      backgroundColor: scheme.surface.withValues(alpha: 0.6),
+      side: BorderSide(color: event.color.withValues(alpha: 0.35)),
+      labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: scheme.onSurface,
+            fontWeight: FontWeight.w600,
+          ),
     );
   }
 }
