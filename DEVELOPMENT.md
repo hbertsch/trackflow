@@ -1,6 +1,6 @@
-# SinceThen - Development Guide
+# TimeGap - Development Guide
 
-This guide contains all the commands and instructions needed to develop, build, and deploy the SinceThen Flutter application.
+This guide contains all the commands and instructions needed to develop, build, and deploy the TimeGap Flutter application.
 
 ## Prerequisites
 

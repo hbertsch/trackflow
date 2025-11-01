@@ -12,13 +12,13 @@ void main() {
   runApp(
     ChangeNotifierProvider(
       create: (_) => EventController(repository: repository)..initialize(),
-      child: const MediTrackerApp(),
+      child: const TimeGapApp(),
     ),
   );
 }
 
-class MediTrackerApp extends StatelessWidget {
-  const MediTrackerApp({super.key});
+class TimeGapApp extends StatelessWidget {
+  const TimeGapApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +48,7 @@ class MediTrackerApp extends StatelessWidget {
     );
 
     return MaterialApp(
-      title: 'SinceThen',
+      title: 'TimeGap',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.dark,
       theme: darkTheme,
