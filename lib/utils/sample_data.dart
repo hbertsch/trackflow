@@ -25,11 +25,11 @@ List<String> generateSampleCsvs() {
     _buildSampleCsv(
       eventName: 'Checked the postbox',
       iconName: 'documents',
-      color: '#0B3D91',
+      color: '#2196F3',
       plan: [
-        _DailyLogPlan(daysAgo: 0, count: 3, offsets: _everyHours([1, 3, 6]), note: 'Morning hydration push'),
+        _DailyLogPlan(daysAgo: 0, count: 3, offsets: _everyHours([1, 3, 6]), note: 'Morning mail sweep'),
         _DailyLogPlan(daysAgo: 1, count: 1, offsets: _atHours([8])),
-        _DailyLogPlan(daysAgo: 2, count: 4, offsets: _everyHours([2, 4]), note: 'Outdoor workout day'),
+        _DailyLogPlan(daysAgo: 2, count: 4, offsets: _everyHours([2, 4]), note: 'Package pickup day'),
         _DailyLogPlan(daysAgo: 4, count: 2, offsets: _atHours([9, 20])),
         const _DailyLogPlan(daysAgo: 5, count: 0, offsets: []),
         _DailyLogPlan(daysAgo: 6, count: 5, offsets: _everyHours([1, 2, 5])),
@@ -38,12 +38,12 @@ List<String> generateSampleCsvs() {
     _buildSampleCsv(
       eventName: 'Watered the plants',
       iconName: 'plant',
-      color: '#1B5E20',
+      color: '#00C853',
       plan: [
-        _DailyLogPlan(daysAgo: 0, count: 1, offsets: _atHours([7]), note: 'Deep breathing'),
+        _DailyLogPlan(daysAgo: 0, count: 1, offsets: _atHours([7]), note: 'Morning watering round'),
         const _DailyLogPlan(daysAgo: 1, count: 0, offsets: []),
         _DailyLogPlan(daysAgo: 2, count: 1, offsets: _atHours([21])),
-        _DailyLogPlan(daysAgo: 3, count: 2, offsets: _atHours([6, 22]), note: 'Retreat day'),
+        _DailyLogPlan(daysAgo: 3, count: 2, offsets: _atHours([6, 22]), note: 'Fertilizer day'),
         const _DailyLogPlan(daysAgo: 4, count: 0, offsets: []),
         _DailyLogPlan(daysAgo: 5, count: 1, offsets: _atHours([8])),
         _DailyLogPlan(daysAgo: 6, count: 3, offsets: _atHours([7, 12, 20])),
@@ -52,9 +52,9 @@ List<String> generateSampleCsvs() {
     _buildSampleCsv(
       eventName: 'Cleaned the bath',
       iconName: 'cleaning',
-      color: '#3E2723',
+      color: '#FF9100',
       plan: [
-        _DailyLogPlan(daysAgo: 0, count: 2, offsets: _atHours([7, 19]), note: 'Double check dosage'),
+        _DailyLogPlan(daysAgo: 0, count: 2, offsets: _atHours([7, 19]), note: 'Deep scrub session'),
         _DailyLogPlan(daysAgo: 1, count: 2, offsets: _atHours([8, 20])),
         _DailyLogPlan(daysAgo: 2, count: 1, offsets: _atHours([21])),
         _DailyLogPlan(daysAgo: 3, count: 2, offsets: _atHours([7, 20])),
