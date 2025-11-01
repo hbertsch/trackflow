@@ -6,6 +6,7 @@ import '../state/event_controller.dart';
 import 'event_card.dart';
 import 'since_last_record_text.dart';
 import 'yearly_dot_timeline.dart';
+import 'user_picker_dialog.dart';
 
 class EventTile extends StatelessWidget {
   const EventTile({
@@ -60,7 +61,22 @@ class EventTile extends StatelessWidget {
   Future<void> _logEvent(BuildContext context) async {
     final controller = context.read<EventController>();
     final messenger = ScaffoldMessenger.of(context);
-    await controller.logEvent(event.id);
+    final users = controller.users;
+    String? userId;
+    if (controller.hasMultipleUsers) {
+      userId = await showUserPickerDialog(
+        context: context,
+        users: users,
+        title: 'Who is logging?',
+      );
+      if (userId == null) {
+        return;
+      }
+    } else if (users.length == 1) {
+      userId = users.first.id;
+    }
+
+    await controller.logEvent(event.id, userId: userId);
     messenger.showSnackBar(
       SnackBar(
         content: Text('Logged "${event.name}"'),

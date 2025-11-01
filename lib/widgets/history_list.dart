@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../models/event_log.dart';
+import '../models/user.dart';
 
 class HistoryList extends StatelessWidget {
   const HistoryList({
     super.key,
     required this.logs,
     required this.onDelete,
+    required this.users,
   });
 
   final List<EventLog> logs;
   final void Function(EventLog log) onDelete;
+  final List<AppUser> users;
 
   @override
   Widget build(BuildContext context) {
@@ -19,43 +22,59 @@ class HistoryList extends StatelessWidget {
       return const _EmptyHistory();
     }
     final formatter = DateFormat('EEE, MMM d – HH:mm');
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: logs.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
-      itemBuilder: (_, index) {
-        final log = logs[index];
-        return Dismissible(
-          key: ValueKey(log.id),
-          direction: DismissDirection.endToStart,
-          background: Container(
-            alignment: Alignment.centerRight,
-            color: Theme.of(context).colorScheme.errorContainer,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Icon(
-              Icons.delete_outline,
-              color: Theme.of(context).colorScheme.onErrorContainer,
-            ),
-          ),
-          confirmDismiss: (_) => _confirmDeletion(context),
-          onDismissed: (_) => onDelete(log),
-          child: ListTile(
-            title: Text(formatter.format(log.timestamp.toLocal())),
-            subtitle: log.note != null ? Text(log.note!) : null,
-            trailing: IconButton(
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () async {
-                final confirmed = await _confirmDeletion(context);
-                if (confirmed) {
-                  onDelete(log);
-                }
-              },
-            ),
-          ),
-        );
-      },
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _HistoryHeaderRow(),
+        const Divider(height: 1),
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: logs.length,
+          separatorBuilder: (_, __) => const Divider(height: 1),
+          itemBuilder: (_, index) {
+            final log = logs[index];
+            final user = _resolveUser(log.userId);
+            final note = log.note?.trim();
+            return Dismissible(
+              key: ValueKey(log.id),
+              direction: DismissDirection.endToStart,
+              background: Container(
+                alignment: Alignment.centerRight,
+                color: Theme.of(context).colorScheme.errorContainer,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Icon(
+                  Icons.delete_outline,
+                  color: Theme.of(context).colorScheme.onErrorContainer,
+                ),
+              ),
+              confirmDismiss: (_) => _confirmDeletion(context),
+              onDismissed: (_) => onDelete(log),
+              child: _HistoryRow(
+                timestamp: formatter.format(log.timestamp.toLocal()),
+                userName: user?.name,
+                note: note,
+                onDelete: () async {
+                  final confirmed = await _confirmDeletion(context);
+                  if (confirmed) {
+                    onDelete(log);
+                  }
+                },
+              ),
+            );
+          },
+        ),
+      ],
     );
+  }
+
+  AppUser? _resolveUser(String? userId) {
+    if (userId == null) return null;
+    try {
+      return users.firstWhere((user) => user.id == userId);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<bool> _confirmDeletion(BuildContext context) async {
@@ -91,6 +110,92 @@ class _EmptyHistory extends StatelessWidget {
       child: Text(
         'No history yet. Start logging to build insight.',
         style: Theme.of(context).textTheme.bodyMedium,
+      ),
+    );
+  }
+}
+
+class _HistoryHeaderRow extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final textStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+        );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text('Timestamp', style: textStyle),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 1,
+            child: Text('User', style: textStyle),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: Text('Note', style: textStyle),
+          ),
+          const SizedBox(width: 36), // space for trailing icon
+        ],
+      ),
+    );
+  }
+}
+
+class _HistoryRow extends StatelessWidget {
+  const _HistoryRow({
+    required this.timestamp,
+    required this.userName,
+    required this.note,
+    required this.onDelete,
+  });
+
+  final String timestamp;
+  final String? userName;
+  final String? note;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              timestamp,
+              style: textTheme.bodyLarge,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 1,
+            child: Text(
+              (userName != null && userName!.isNotEmpty) ? userName! : '—',
+              style: textTheme.bodyMedium,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: Text(
+              (note != null && note!.trim().isNotEmpty) ? note!.trim() : '—',
+              style: textTheme.bodyMedium,
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            onPressed: onDelete,
+          ),
+        ],
       ),
     );
   }

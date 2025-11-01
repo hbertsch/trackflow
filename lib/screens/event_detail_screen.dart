@@ -12,6 +12,7 @@ import '../widgets/interval_chart.dart';
 import '../widgets/event_card.dart';
 import '../widgets/since_last_record_text.dart';
 import '../widgets/yearly_dot_timeline.dart';
+import '../widgets/user_picker_dialog.dart';
 
 import '../utils/csv_saver.dart';
 import 'event_form_screen.dart';
@@ -120,6 +121,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   const SizedBox(height: 12),
                   HistoryList(
                     logs: logs,
+                    users: controller.users,
                     onDelete: (log) => context.read<EventController>().deleteLog(log.id),
                   ),
                 ],
@@ -146,7 +148,22 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   Future<void> _logEvent(BuildContext context, EventType event, String note) async {
     final controller = context.read<EventController>();
     final messenger = ScaffoldMessenger.of(context);
-    await controller.logEvent(event.id, note: note.trim());
+    final trimmed = note.trim();
+    final users = controller.users;
+    String? userId;
+    if (controller.hasMultipleUsers) {
+      userId = await showUserPickerDialog(
+        context: context,
+        users: users,
+        title: 'Who is logging?',
+      );
+      if (userId == null) {
+        return;
+      }
+    } else if (users.length == 1) {
+      userId = users.first.id;
+    }
+    await controller.logEvent(event.id, note: trimmed, userId: userId);
     _noteController.clear();
     if (!mounted) return;
     messenger.showSnackBar(
@@ -209,6 +226,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   }
 
   Future<void> _exportLogs(EventType event, List<EventLog> logs) async {
+    final controller = context.read<EventController>();
     if (logs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Log the event at least once to export history.')),
@@ -218,10 +236,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     setState(() => _exporting = true);
     try {
       final rows = [
-        ['Event', 'Timestamp (ISO8601)', 'Note'],
+        ['Event', 'Timestamp (ISO8601)', 'User', 'Note'],
         ...logs.map((log) => [
               event.name,
               log.timestamp.toIso8601String(),
+              controller.userById(log.userId)?.name ?? '',
               log.note ?? '',
             ]),
       ];

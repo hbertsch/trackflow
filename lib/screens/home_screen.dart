@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/dot_range.dart';
 import '../models/event_type.dart';
+import '../models/user.dart';
 import '../state/event_controller.dart';
 import '../widgets/event_tile.dart';
 import 'event_detail_screen.dart';
@@ -17,6 +18,11 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('TimeGap'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => _showUserMenu(context),
+            tooltip: 'Users',
+          ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => _showSettingsDialog(context),
@@ -80,6 +86,48 @@ class HomeScreen extends StatelessWidget {
   Future<void> _openDetails(BuildContext context, EventType event) async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => EventDetailScreen(eventId: event.id)),
+    );
+  }
+
+  void _showUserMenu(BuildContext context) {
+    final theme = Theme.of(context);
+    showGeneralDialog<void>(
+      context: context,
+      barrierLabel: 'Users',
+      barrierDismissible: true,
+      barrierColor: Colors.black54,
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (dialogContext, animation, secondaryAnimation) {
+        return Align(
+          alignment: Alignment.topCenter,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Material(
+                color: theme.colorScheme.surface,
+                elevation: 8,
+                borderRadius: BorderRadius.circular(20),
+                clipBehavior: Clip.antiAlias,
+                child: _UserMenuSheet(rootContext: context),
+              ),
+            ),
+          ),
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+        final slideTween = Tween<Offset>(
+          begin: const Offset(0, -1),
+          end: Offset.zero,
+        ).animate(curved);
+        return SlideTransition(
+          position: slideTween,
+          child: FadeTransition(
+            opacity: curved,
+            child: child,
+          ),
+        );
+      },
     );
   }
 
@@ -166,5 +214,169 @@ class _SettingsSheet extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _UserMenuSheet extends StatelessWidget {
+  const _UserMenuSheet({required this.rootContext});
+
+  final BuildContext rootContext;
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<EventController>(
+      builder: (context, controller, _) {
+        final users = controller.users;
+        final theme = Theme.of(context);
+        final textTheme = theme.textTheme;
+        return ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Users',
+                      style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      tooltip: 'Close',
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (users.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      'No users yet. Add a user to start attributing logs.',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                      ),
+                    ),
+                  )
+                else
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 280),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: users.length,
+                      separatorBuilder: (_, __) => const Divider(height: 1, thickness: 0.3),
+                      itemBuilder: (ctx, index) {
+                        final user = users[index];
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          title: Text(user.name),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            tooltip: 'Delete',
+                            onPressed: () async {
+                              await _confirmDeleteUser(rootContext, user);
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _showAddUserDialog(rootContext),
+                    icon: const Icon(Icons.person_add_alt),
+                    label: const Text('Add user'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+Future<void> _showAddUserDialog(BuildContext context) async {
+  final controller = context.read<EventController>();
+  final formKey = GlobalKey<FormState>();
+  String nameValue = '';
+  final result = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Add user'),
+      content: Form(
+        key: formKey,
+        child: TextFormField(
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Name',
+            hintText: 'Enter user name',
+          ),
+          textInputAction: TextInputAction.done,
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return 'Please enter a name';
+            }
+            return null;
+          },
+          onFieldSubmitted: (_) {
+            if (formKey.currentState?.validate() ?? false) {
+              Navigator.of(ctx).pop(nameValue.trim());
+            }
+          },
+          onChanged: (value) => nameValue = value,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (formKey.currentState?.validate() ?? false) {
+              Navigator.of(ctx).pop(nameValue.trim());
+            }
+          },
+          child: const Text('Add'),
+        ),
+      ],
+    ),
+  );
+  if (result == null || result.isEmpty) {
+    return;
+  }
+  await controller.addUser(result);
+}
+
+Future<void> _confirmDeleteUser(BuildContext context, AppUser user) async {
+  final controller = context.read<EventController>();
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Remove user'),
+      content: Text('Delete "${user.name}"? Logs will stay but without user attribution.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: const Text('Delete'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed == true) {
+    await controller.deleteUser(user.id);
   }
 }
