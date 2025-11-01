@@ -23,9 +23,9 @@ String _buildSampleCsv({
 List<String> generateSampleCsvs() {
   return [
     _buildSampleCsv(
-      eventName: 'Hydration',
-      iconName: 'hydration',
-      color: '#26C6DA',
+      eventName: 'Checked the postbox',
+      iconName: 'documents',
+      color: '#264adaff',
       plan: [
         _DailyLogPlan(daysAgo: 0, count: 3, offsets: _everyHours([1, 3, 6]), note: 'Morning hydration push'),
         _DailyLogPlan(daysAgo: 1, count: 1, offsets: _atHours([8])),
@@ -36,9 +36,9 @@ List<String> generateSampleCsvs() {
       ],
     ),
     _buildSampleCsv(
-      eventName: 'Meditation',
-      iconName: 'meditation',
-      color: '#AB47BC',
+      eventName: 'Watered the plants',
+      iconName: 'plant',
+      color: '#2c7d52ff',
       plan: [
         _DailyLogPlan(daysAgo: 0, count: 1, offsets: _atHours([7]), note: 'Deep breathing'),
         const _DailyLogPlan(daysAgo: 1, count: 0, offsets: []),
@@ -50,9 +50,9 @@ List<String> generateSampleCsvs() {
       ],
     ),
     _buildSampleCsv(
-      eventName: 'Medication',
-      iconName: 'medication',
-      color: '#EF5350',
+      eventName: 'Cleaned the bath',
+      iconName: 'cleaning',
+      color: '#ae5352ff',
       plan: [
         _DailyLogPlan(daysAgo: 0, count: 2, offsets: _atHours([7, 19]), note: 'Double check dosage'),
         _DailyLogPlan(daysAgo: 1, count: 2, offsets: _atHours([8, 20])),
