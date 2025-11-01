@@ -7,6 +7,7 @@ import '../models/event_log.dart';
 import '../models/event_type.dart';
 import '../state/event_controller.dart';
 import '../utils/time_utils.dart';
+import '../widgets/due_status_chip.dart';
 import '../widgets/history_list.dart';
 import '../widgets/interval_chart.dart';
 import '../widgets/event_card.dart';
@@ -276,9 +277,8 @@ class _StatusHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final target = event.targetInterval;
-    final dueText = _computeDueText(elapsed, target);
-    final scheme = Theme.of(context).colorScheme;
+    final controller = Provider.of<EventController>(context, listen: false);
+    final dueText = controller.dueStatusFor(event);
     return EventCard(
       event: event,
       margin: EdgeInsets.zero,
@@ -295,12 +295,8 @@ class _StatusHeader extends StatelessWidget {
             ),
         labelStyle: Theme.of(context).textTheme.titleMedium,
       ),
-      trailing: target != null
-          ? Chip(
-              label: Text(dueText),
-              backgroundColor: scheme.surface.withValues(alpha: 0.6),
-              side: BorderSide(color: event.color.withValues(alpha: 0.35)),
-            )
+      trailing: dueText != null
+          ? DueStatusChip(text: dueText, eventColor: event.color)
           : null,
       body: [
         const SizedBox(height: 12),
@@ -316,21 +312,6 @@ class _StatusHeader extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  String _computeDueText(Duration? elapsed, Duration? target) {
-    if (target == null) {
-      return 'No target interval';
-    }
-    if (elapsed == null) {
-      return 'Not yet logged';
-    }
-    if (elapsed >= target) {
-      final overdue = elapsed - target;
-      return 'Overdue by ${formatElapsed(overdue)}';
-    }
-    final remaining = target - elapsed;
-    return 'Due in ${formatElapsed(remaining)}';
   }
 }
 

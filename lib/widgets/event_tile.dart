@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/event_type.dart';
 import '../state/event_controller.dart';
+import 'due_status_chip.dart';
 import 'event_card.dart';
 import 'since_last_record_text.dart';
 import 'yearly_dot_timeline.dart';
@@ -106,7 +107,7 @@ class _TrailingWithDue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badge = _DueChip(text: dueText, event: event);
+    final badge = DueStatusChip(text: dueText, eventColor: event.color);
     final button = IconButton(
       icon: const Icon(Icons.insights_outlined),
       tooltip: 'View details',
@@ -120,23 +121,6 @@ class _TrailingWithDue extends StatelessWidget {
         const SizedBox(width: 8),
         button,
       ],
-    );
-  }
-}
-
-class _DueChip extends StatelessWidget {
-  const _DueChip({required this.text, required this.event});
-
-  final String text;
-  final EventType event;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Chip(
-      label: Text(text),
-      backgroundColor: scheme.surface.withValues(alpha: 0.6),
-      side: BorderSide(color: event.color.withValues(alpha: 0.35)),
     );
   }
 }
