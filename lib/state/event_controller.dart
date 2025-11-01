@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
+import '../models/dot_range.dart';
 import '../models/event_log.dart';
 import '../models/event_type.dart';
 import '../services/event_repository.dart';
@@ -18,15 +19,18 @@ class EventController extends ChangeNotifier {
   List<EventLog> _logs = [];
   Timer? _ticker;
   DateTime _now = DateTime.now();
+  DotRangeOption _dotRange = DotRangeOption.month;
 
   bool get isInitialized => _isInitialized;
   List<EventType> get events => List.unmodifiable(_events);
   DateTime get currentTime => _now;
+  DotRangeOption get dotRange => _dotRange;
 
   Future<void> initialize() async {
     final data = await repository.load();
     _events = data.events;
     _logs = data.logs;
+    _dotRange = data.dotRange;
     _isInitialized = true;
     _startTicker();
     notifyListeners();
@@ -114,8 +118,15 @@ class EventController extends ChangeNotifier {
     return _now.difference(latest.timestamp);
   }
 
+  Future<void> setDotRange(DotRangeOption range) async {
+    if (_dotRange == range) return;
+    _dotRange = range;
+    await _persist();
+    notifyListeners();
+  }
+
   Future<void> _persist() async {
-    await repository.persist(_events, _logs);
+    await repository.persist(_events, _logs, _dotRange);
   }
 
   @override

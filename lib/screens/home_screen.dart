@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/dot_range.dart';
 import '../models/event_type.dart';
 import '../state/event_controller.dart';
 import '../widgets/event_tile.dart';
@@ -18,8 +19,8 @@ class HomeScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined),
-            onPressed: () => _showAccessibilityDialog(context),
-            tooltip: 'Accessibility',
+            onPressed: () => _showSettingsDialog(context),
+            tooltip: 'Settings',
           ),
         ],
       ),
@@ -82,33 +83,11 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  void _showAccessibilityDialog(BuildContext context) {
+  void _showSettingsDialog(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (ctx) => const Padding(
-        padding: EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Accessibility',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-            ),
-            SizedBox(height: 16),
-            Text(
-              '• Respects system text scaling.\n'
-              '• Provides high-contrast color ramp per event.\n'
-              '• Supports screen reader labels on all key controls.',
-            ),
-            SizedBox(height: 16),
-            Text(
-              'Adjust text size via system accessibility settings for best results.',
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => const _SettingsSheet(),
     );
   }
 }
@@ -142,6 +121,49 @@ class _EmptyState extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SettingsSheet extends StatelessWidget {
+  const _SettingsSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<EventController>();
+    final current = controller.dotRange;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Timeline density',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Choose how many dots to show inside each event card.',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 20),
+          ...DotRangeOption.values.map(
+            (option) => RadioListTile<DotRangeOption>(
+              value: option,
+              groupValue: current,
+              onChanged: (value) {
+                if (value == null) return;
+                controller.setDotRange(value);
+              },
+              title: Text(option.label),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        ],
       ),
     );
   }

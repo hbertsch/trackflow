@@ -8,8 +8,8 @@ class SinceLastRecordText extends StatelessWidget {
     required this.elapsed,
     this.timeStyle,
     this.labelStyle,
-    this.label = 'Since last record',
-    this.neverLoggedLabel = 'Never logged',
+    this.label = 'ago',
+    this.neverLoggedLabel = 'Never tracked',
   });
 
   final Duration? elapsed;

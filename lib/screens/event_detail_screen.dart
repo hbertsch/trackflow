@@ -2,6 +2,7 @@ import 'package:csv/csv.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/dot_range.dart';
 import '../models/event_log.dart';
 import '../models/event_type.dart';
 import '../state/event_controller.dart';
@@ -88,6 +89,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     elapsed: elapsed,
                     latestLog: latestLog,
                     logs: logs,
+                    dotRange: controller.dotRange,
                   ),
                   const SizedBox(height: 24),
                   Text(
@@ -244,12 +246,14 @@ class _StatusHeader extends StatelessWidget {
     required this.elapsed,
     required this.latestLog,
     required this.logs,
+    required this.dotRange,
   });
 
   final EventType event;
   final Duration? elapsed;
   final DateTime? latestLog;
   final List<EventLog> logs;
+  final DotRangeOption dotRange;
 
   @override
   Widget build(BuildContext context) {
@@ -289,6 +293,7 @@ class _StatusHeader extends StatelessWidget {
         YearlyDotTimeline(
           logs: logs,
           baseColor: event.color,
+          dotRange: dotRange,
         ),
       ],
     );

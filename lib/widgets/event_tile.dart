@@ -22,6 +22,7 @@ class EventTile extends StatelessWidget {
     final controller = context.watch<EventController>();
     final elapsed = controller.elapsedSinceLast(event.id);
     final logs = controller.logsForEvent(event.id);
+    final dotRange = controller.dotRange;
 
     return EventCard(
       event: event,
@@ -49,6 +50,7 @@ class EventTile extends StatelessWidget {
         YearlyDotTimeline(
           logs: logs,
           baseColor: event.color,
+          dotRange: dotRange,
         ),
       ],
     );

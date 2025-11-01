@@ -1,3 +1,4 @@
+import '../models/dot_range.dart';
 import '../models/event_log.dart';
 import '../models/event_type.dart';
 import 'storage/file_storage.dart';
@@ -6,10 +7,12 @@ class EventData {
   EventData({
     required this.events,
     required this.logs,
+    required this.dotRange,
   });
 
   final List<EventType> events;
   final List<EventLog> logs;
+  final DotRangeOption dotRange;
 }
 
 class EventRepository {
@@ -26,13 +29,23 @@ class EventRepository {
         .map((e) => EventLog.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList()
       ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
-    return EventData(events: events, logs: logs);
+    final settings = raw['settings'] as Map<String, dynamic>? ?? const {};
+    final dotRange = DotRangeOption.fromStorage(settings['dotRange'] as String?);
+
+    return EventData(
+      events: events,
+      logs: logs,
+      dotRange: dotRange,
+    );
   }
 
-  Future<void> persist(List<EventType> events, List<EventLog> logs) {
+  Future<void> persist(List<EventType> events, List<EventLog> logs, DotRangeOption dotRange) {
     return _storage.write({
       'events': events.map((e) => e.toJson()).toList(),
       'logs': logs.map((e) => e.toJson()).toList(),
+      'settings': {
+        'dotRange': dotRange.name,
+      },
     });
   }
 }

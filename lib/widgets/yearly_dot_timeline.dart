@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../models/dot_range.dart';
 import '../models/event_log.dart';
 
 const double _kMinDotSize = 6.0;
@@ -14,26 +15,31 @@ class YearlyDotTimeline extends StatelessWidget {
     super.key,
     required this.logs,
     required this.baseColor,
+    required this.dotRange,
   });
 
   final List<EventLog> logs;
   final Color baseColor;
+  final DotRangeOption dotRange;
 
   @override
   Widget build(BuildContext context) {
     final today = _stripToDate(DateTime.now());
-    final yearStart = DateTime(today.year, 1, 1);
-    final nextYearStart = DateTime(today.year + 1, 1, 1);
-    final totalDays = min(nextYearStart.difference(yearStart).inDays, 365);
-    final yearEnd = yearStart.add(Duration(days: totalDays - 1));
+    final span = _TimelineSpan.resolve(today, dotRange);
+    final totalDays = span.totalDays;
+    if (totalDays <= 0) {
+      return const SizedBox.shrink();
+    }
+    final start = span.start;
+    final end = start.add(Duration(days: totalDays - 1));
 
     final counts = List<int>.filled(totalDays, 0);
     for (final log in logs) {
       final date = _stripToDate(log.timestamp.toLocal());
-      if (date.isBefore(yearStart) || date.isAfter(yearEnd)) {
+      if (date.isBefore(start) || date.isAfter(end)) {
         continue;
       }
-      final index = date.difference(yearStart).inDays;
+      final index = date.difference(start).inDays;
       if (index >= 0 && index < counts.length) {
         counts[index] += 1;
       }
@@ -50,8 +56,16 @@ class YearlyDotTimeline extends StatelessWidget {
         }
 
         final layout = _resolveLayout(width, totalDays);
-        final totalHeight = layout.rows * layout.cellExtent +
-            (layout.rows > 1 ? _kBaseSpacing * (layout.rows - 1) : 0);
+        final isSingleRow = layout.rows == 1;
+        final double tileHeight =
+            isSingleRow ? layout.dotSize + 2.0 : layout.cellExtent;
+        final childAspectRatio =
+            tileHeight <= 0 ? 1.0 : layout.cellExtent / tileHeight;
+        final mainAxisSpacing = isSingleRow ? 0.0 : _kBaseSpacing;
+        final totalHeight = isSingleRow
+            ? tileHeight
+            : layout.rows * layout.cellExtent +
+                (layout.rows > 1 ? _kBaseSpacing * (layout.rows - 1) : 0);
 
         return SizedBox(
           width: width,
@@ -64,11 +78,11 @@ class YearlyDotTimeline extends StatelessWidget {
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: layout.columns,
               crossAxisSpacing: _kBaseSpacing,
-              mainAxisSpacing: _kBaseSpacing,
-              childAspectRatio: 1,
+              mainAxisSpacing: mainAxisSpacing,
+              childAspectRatio: childAspectRatio,
             ),
             itemBuilder: (context, index) {
-              final date = yearStart.add(Duration(days: index));
+              final date = start.add(Duration(days: index));
               final isFuture = date.isAfter(today);
               final count = counts[index];
               final intensity = maxCount == 0 ? 0.0 : count / maxCount;
@@ -119,51 +133,64 @@ class _DotLayout {
   final double dotSize;
 }
 
-_DotLayout _resolveLayout(double width, int totalDots) {
-  const preferredMaxRows = 7;
+class _TimelineSpan {
+  const _TimelineSpan({
+    required this.start,
+    required this.totalDays,
+  });
 
-  final maxColumnsByWidth = max(1, min(totalDots, (width / (_kMinDotSize + _kBaseSpacing)).floor()));
-  int bestColumns = 1;
-  double bestDot = _kMinDotSize;
-  double bestCellExtent = _kMinDotSize;
-  double bestScore = -double.infinity;
+  final DateTime start;
+  final int totalDays;
 
-  for (int columns = 1; columns <= maxColumnsByWidth; columns++) {
-    final cellExtent = _cellExtentFor(width, columns);
-    if (cellExtent <= 0) break;
-    final displayDot = min(cellExtent, _kMaxDotSize);
-
-    final rows = (totalDots / columns).ceil();
-    final rowPenalty = rows > preferredMaxRows ? (rows - preferredMaxRows) * 0.6 : 0.0;
-    final sizePenalty = cellExtent < _kMinDotSize ? (_kMinDotSize - cellExtent) * 0.3 : 0.0;
-    final score = displayDot - rowPenalty - sizePenalty;
-
-    if (score > bestScore) {
-      bestScore = score;
-      bestColumns = columns;
-      bestDot = displayDot.toDouble();
-      bestCellExtent = cellExtent;
-    }
-
-    if (displayDot >= _kMaxDotSize && rows <= preferredMaxRows) {
-      break;
+  static _TimelineSpan resolve(DateTime today, DotRangeOption range) {
+    switch (range) {
+      case DotRangeOption.week:
+        final start = today.subtract(Duration(days: today.weekday - 1));
+        return _TimelineSpan(start: start, totalDays: 7);
+      case DotRangeOption.month:
+        final start = DateTime(today.year, today.month, 1);
+        final nextMonth = today.month == 12
+            ? DateTime(today.year + 1, 1, 1)
+            : DateTime(today.year, today.month + 1, 1);
+        final days = max(1, nextMonth.difference(start).inDays);
+        return _TimelineSpan(start: start, totalDays: days);
+      case DotRangeOption.year:
+        final start = DateTime(today.year, 1, 1);
+        final nextYear = DateTime(today.year + 1, 1, 1);
+        final days = max(1, nextYear.difference(start).inDays);
+        return _TimelineSpan(start: start, totalDays: days);
     }
   }
+}
 
-  final rows = (totalDots / bestColumns).ceil();
-  final dotSize = bestDot.clamp(0.0, _kMaxDotSize);
+_DotLayout _resolveLayout(double width, int totalDots) {
+  if (totalDots <= 0) {
+    return const _DotLayout(columns: 1, rows: 1, cellExtent: _kMinDotSize, dotSize: _kMinDotSize);
+  }
+
+  final maxColumnsByWidth = max(1, (width / (_kMinDotSize + _kBaseSpacing)).floor());
+  int columns = min(totalDots, maxColumnsByWidth);
+  double cellExtent = _cellExtentFor(width, columns);
+
+  while (columns > 1 && cellExtent < _kMinDotSize) {
+    columns -= 1;
+    cellExtent = _cellExtentFor(width, columns);
+  }
+
+  final rows = (totalDots / columns).ceil();
+  final dotSize = min(cellExtent, _kMaxDotSize);
 
   return _DotLayout(
-    columns: bestColumns,
+    columns: columns,
     rows: rows,
-    cellExtent: bestCellExtent,
+    cellExtent: cellExtent,
     dotSize: dotSize,
   );
 }
 
 double _cellExtentFor(double width, int columns) {
   if (columns <= 0) {
-    return 0;
+    return _kMinDotSize;
   }
   return (width - _kBaseSpacing * (columns - 1)) / columns;
 }

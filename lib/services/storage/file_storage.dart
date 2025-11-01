@@ -14,13 +14,13 @@ class FileStorage {
     final file = io.File('${directory.path}/$_fileName');
     if (!await file.exists()) {
       await file.create(recursive: true);
-      await file.writeAsString(jsonEncode({'events': [], 'logs': []}));
+      await file.writeAsString(jsonEncode({'events': [], 'logs': [], 'settings': {'dotRange': 'month'}}));
     }
     return file;
   }
 
   Future<Map<String, dynamic>> read() async {
-    final defaults = {'events': [], 'logs': []};
+    final defaults = {'events': [], 'logs': [], 'settings': {'dotRange': 'month'}};
     if (kIsWeb) {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_prefsKey);
