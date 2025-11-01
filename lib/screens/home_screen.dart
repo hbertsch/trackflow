@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:provider/provider.dart';
 
 import '../models/dot_range.dart';
@@ -12,6 +11,7 @@ import 'event_form_screen.dart';
 import '../utils/csv_importer.dart';
 import '../utils/csv_picker_stub.dart'
     if (dart.library.html) '../utils/csv_picker_web.dart';
+import '../utils/sample_data.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -242,39 +242,6 @@ class _SettingsSheet extends StatelessWidget {
   }
 }
 
-const List<String> _kSampleCsvAssets = [
-  'assets/sample_data/sample_hydration.csv',
-  'assets/sample_data/sample_meditation.csv',
-  'assets/sample_data/sample_medication.csv',
-];
-
-const Map<String, String> _kSampleCsvFallbacks = {
-  'assets/sample_data/sample_hydration.csv':
-      'Event,Timestamp (ISO8601),User,Note,Icon,Color\n'
-      'Hydration,2025-03-01T08:05:00,HB,First glass of the day,hydration,#26C6DA\n'
-      'Hydration,2025-03-01T11:30:00,MB,,hydration,#26C6DA\n'
-      'Hydration,2025-03-01T14:10:00,HB,Late lunch refill,hydration,#26C6DA\n'
-      'Hydration,2025-03-02T09:00:00,HB,,hydration,#26C6DA\n'
-      'Hydration,2025-03-02T12:45:00,MB,Sparkling water,hydration,#26C6DA\n'
-      'Hydration,2025-03-03T07:55:00,HB,,hydration,#26C6DA\n'
-      'Hydration,2025-03-04T10:15:00,MB,,hydration,#26C6DA\n'
-      'Hydration,2025-03-05T18:40:00,HB,Post workout,hydration,#26C6DA',
-  'assets/sample_data/sample_meditation.csv':
-      'Event,Timestamp (ISO8601),User,Note,Icon,Color\n'
-      'Meditation,2025-03-01T06:45:00,HB,10 min breathing,meditation,#AB47BC\n'
-      'Meditation,2025-03-02T06:40:00,HB,,meditation,#AB47BC\n'
-      'Meditation,2025-03-03T06:50:00,MB,Short session,meditation,#AB47BC\n'
-      'Meditation,2025-03-05T07:10:00,HB,,meditation,#AB47BC\n'
-      'Meditation,2025-03-07T08:00:00,MB,Weekend calm,meditation,#AB47BC',
-  'assets/sample_data/sample_medication.csv':
-      'Event,Timestamp (ISO8601),User,Note,Icon,Color\n'
-      'Medication,2025-02-27T07:30:00,HB,Morning dose,medication,#EF5350\n'
-      'Medication,2025-02-27T19:30:00,HB,Evening dose,medication,#EF5350\n'
-      'Medication,2025-02-28T07:35:00,MB,,medication,#EF5350\n'
-      'Medication,2025-02-28T19:40:00,MB,,medication,#EF5350\n'
-      'Medication,2025-03-01T07:30:00,HB,,medication,#EF5350\n'
-      'Medication,2025-03-02T07:35:00,HB,,medication,#EF5350',
-};
 
 Future<void> _populateWithSampleData(BuildContext sheetContext, BuildContext rootContext) async {
   final controller = rootContext.read<EventController>();
@@ -303,20 +270,7 @@ Future<void> _populateWithSampleData(BuildContext sheetContext, BuildContext roo
   }
 
   try {
-    final contents = await Future.wait(
-      _kSampleCsvAssets.map((path) async {
-        try {
-          return await rootBundle.loadString(path);
-        } catch (error) {
-          debugPrint('Failed to load sample asset $path: $error');
-          final fallback = _kSampleCsvFallbacks[path];
-          if (fallback != null) {
-            return fallback;
-          }
-          rethrow;
-        }
-      }),
-    );
+    final contents = generateSampleCsvs();
     final imports = <ImportedEventData>[];
     for (final content in contents) {
       imports.addAll(parseEventCsv(content));
