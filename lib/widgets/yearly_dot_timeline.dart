@@ -1,12 +1,14 @@
 import 'dart:math';
 
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../models/dot_range.dart';
 import '../models/event_log.dart';
 
-const double _kMinDotSize = 6.0;
+const double _kMinDotSize = 12.0;
 const double _kMaxDotSize = 12.0;
 const double _kBaseSpacing = 4.0;
 
@@ -48,7 +50,9 @@ class YearlyDotTimeline extends StatelessWidget {
     final maxCount = counts.fold<int>(0, max);
     const grey = Color(0xFF505050);
 
-    return LayoutBuilder(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: _kBaseSpacing),
+      child: LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         if (width <= 0 || width.isInfinite) {
@@ -67,52 +71,95 @@ class YearlyDotTimeline extends StatelessWidget {
             : layout.rows * layout.cellExtent +
                 (layout.rows > 1 ? _kBaseSpacing * (layout.rows - 1) : 0);
 
+        final theme = Theme.of(context);
+        final labelStyle = theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+            ) ??
+            TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+            );
+
+        final labelPainter = TextPainter(
+          text: TextSpan(text: dotRange.shortLabel, style: labelStyle),
+          textDirection: ui.TextDirection.ltr,
+        )..layout();
+
+        const labelGap = _kBaseSpacing * 3;
+        final gridLeftInset = min(width * 0.4, labelPainter.width + labelGap);
+        final labelHeight = labelPainter.height;
+
         return SizedBox(
           width: width,
-          height: totalHeight,
-          child: GridView.builder(
-            physics: const NeverScrollableScrollPhysics(),
-            shrinkWrap: true,
-            padding: EdgeInsets.zero,
-            itemCount: totalDays,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: layout.columns,
-              crossAxisSpacing: _kBaseSpacing,
-              mainAxisSpacing: mainAxisSpacing,
-              childAspectRatio: childAspectRatio,
-            ),
-            itemBuilder: (context, index) {
-              final date = start.add(Duration(days: index));
-              final isFuture = date.isAfter(today);
-              final count = counts[index];
-              final intensity = maxCount == 0 ? 0.0 : count / maxCount;
-              final fillBase = Color.lerp(grey, baseColor, intensity.clamp(0.0, 1.0)) ?? grey;
-              final alpha = intensity == 0 ? 0.35 : (0.55 + (0.35 * intensity)).clamp(0.0, 1.0);
-              final label = DateFormat('MMM d, yyyy').format(date);
-              final tooltip =
-                  count == 0 ? '$label\nNo logs' : '$label\n$count log${count == 1 ? '' : 's'}';
-
-              return Tooltip(
-                message: tooltip,
-                preferBelow: false,
-                child: Center(
-                  child: Container(
-                    width: layout.dotSize,
-                    height: layout.dotSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isFuture ? Colors.transparent : fillBase.withValues(alpha: alpha),
-                      border: isFuture
-                          ? Border.all(color: grey.withValues(alpha: 0.55), width: 1.2)
-                          : null,
-                    ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: labelHeight,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    dotRange.shortLabel,
+                    style: labelStyle,
                   ),
                 ),
-              );
-            },
+              ),
+              const SizedBox(height: _kBaseSpacing),
+              SizedBox(
+                height: totalHeight,
+                child: Padding(
+                  padding: EdgeInsets.only(left: gridLeftInset),
+                  child: GridView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    itemCount: totalDays,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: layout.columns,
+                      crossAxisSpacing: _kBaseSpacing,
+                      mainAxisSpacing: mainAxisSpacing,
+                      childAspectRatio: childAspectRatio,
+                    ),
+                    itemBuilder: (context, index) {
+                      final date = start.add(Duration(days: index));
+                      final isFuture = date.isAfter(today);
+                      final count = counts[index];
+                      final intensity = maxCount == 0 ? 0.0 : count / maxCount;
+                      final fillBase = Color.lerp(grey, baseColor, intensity.clamp(0.0, 1.0)) ?? grey;
+                      final alpha = intensity == 0 ? 0.35 : (0.55 + (0.35 * intensity)).clamp(0.0, 1.0);
+                      final label = DateFormat('MMM d, yyyy').format(date);
+                      final tooltip =
+                          count == 0 ? '$label\nNo logs' : '$label\n$count log${count == 1 ? '' : 's'}';
+
+                      return Tooltip(
+                        message: tooltip,
+                        preferBelow: false,
+                        child: Center(
+                          child: Container(
+                            width: layout.dotSize,
+                            height: layout.dotSize,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isFuture ? Colors.transparent : fillBase.withValues(alpha: alpha),
+                              border: isFuture
+                                  ? Border.all(color: grey.withValues(alpha: 0.55), width: 1.2)
+                                  : null,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       },
+    ),
     );
   }
 

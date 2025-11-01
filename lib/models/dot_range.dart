@@ -14,6 +14,17 @@ enum DotRangeOption {
     }
   }
 
+  String get shortLabel {
+    switch (this) {
+      case DotRangeOption.week:
+        return '1w';
+      case DotRangeOption.month:
+        return '1m';
+      case DotRangeOption.year:
+        return '1y';
+    }
+  }
+
   static DotRangeOption fromStorage(String? value) {
     switch (value) {
       case 'week':

@@ -27,6 +27,7 @@ class EventTile extends StatelessWidget {
     return EventCard(
       event: event,
       onTap: () => _logEvent(context),
+      bodyPadding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       trailing: IconButton(
         icon: const Icon(Icons.insights_outlined),
         tooltip: 'View details',
@@ -46,7 +47,6 @@ class EventTile extends StatelessWidget {
         labelStyle: Theme.of(context).textTheme.titleMedium,
       ),
       body: [
-        const SizedBox(height: 12),
         YearlyDotTimeline(
           logs: logs,
           baseColor: event.color,
