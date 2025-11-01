@@ -8,6 +8,8 @@ import '../models/event_log.dart';
 import '../models/event_type.dart';
 import '../models/user.dart';
 import '../services/event_repository.dart';
+import '../utils/csv_importer.dart';
+import '../utils/icon_utils.dart';
 
 class EventController extends ChangeNotifier {
   EventController({required this.repository});
@@ -29,6 +31,17 @@ class EventController extends ChangeNotifier {
   DateTime get currentTime => _now;
   DotRangeOption get dotRange => _dotRange;
   bool get hasMultipleUsers => _users.length > 1;
+
+  static const List<int> _fallbackColors = [
+    0xFF26C6DA,
+    0xFFAB47BC,
+    0xFFEF5350,
+    0xFF5C6BC0,
+    0xFF66BB6A,
+    0xFFFFCA28,
+    0xFFFF7043,
+    0xFF8D6E63,
+  ];
 
   AppUser? userById(String? id) {
     if (id == null) return null;
@@ -136,6 +149,59 @@ class EventController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<ImportSummary> importEventsData(List<ImportedEventData> imports) async {
+    if (imports.isEmpty) {
+      return const ImportSummary.empty();
+    }
+
+    final List<EventType> newlyCreatedEvents = [];
+    final List<EventLog> newlyCreatedLogs = [];
+
+    for (final data in imports) {
+      var event = _findEventByName(data.name);
+      if (event == null) {
+        final iconName = _normalizeIconName(data.iconName);
+        final colorValue = data.colorValue ?? _pickColor();
+        event = EventType(
+          id: _uuid.v4(),
+          name: data.name,
+          iconName: iconName,
+          colorValue: colorValue,
+        );
+        _events = [..._events, event];
+        newlyCreatedEvents.add(event);
+      }
+
+      for (final log in data.logs) {
+        final userId = _ensureUserId(log.userName);
+        final entry = EventLog(
+          id: _uuid.v4(),
+          eventTypeId: event.id,
+          timestamp: log.timestamp,
+          note: log.note,
+          userId: userId,
+        );
+        newlyCreatedLogs.add(entry);
+      }
+    }
+
+    if (newlyCreatedLogs.isNotEmpty) {
+      _logs = [...newlyCreatedLogs, ..._logs]
+        ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    }
+
+    if (newlyCreatedEvents.isNotEmpty || newlyCreatedLogs.isNotEmpty) {
+      await _persist();
+      notifyListeners();
+    }
+
+    return ImportSummary(
+      eventsAdded: newlyCreatedEvents.length,
+      logsAdded: newlyCreatedLogs.length,
+      eventNames: imports.map((e) => e.name).toList(),
+    );
+  }
+
   List<EventLog> logsForEvent(String eventId) {
     return _logs.where((log) => log.eventTypeId == eventId).toList()
       ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
@@ -155,6 +221,51 @@ class EventController extends ChangeNotifier {
     return _now.difference(latest.timestamp);
   }
 
+  EventType? _findEventByName(String name) {
+    final target = name.toLowerCase().trim();
+    try {
+      return _events.firstWhere((event) => event.name.toLowerCase() == target);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String? _ensureUserId(String? name) {
+    if (name == null) return null;
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return null;
+    try {
+      return _users.firstWhere((user) => user.name == trimmed).id;
+    } catch (_) {
+      final user = AppUser(id: _uuid.v4(), name: trimmed);
+      _users = [..._users, user];
+      return user.id;
+    }
+  }
+
+  String _normalizeIconName(String? iconName) {
+    if (iconName == null || iconName.trim().isEmpty) {
+      return kIconOptions.first.name;
+    }
+    final normalized = iconName.trim().toLowerCase();
+    for (final option in kIconOptions) {
+      if (option.name.toLowerCase() == normalized) {
+        return option.name;
+      }
+    }
+    return kIconOptions.last.name;
+  }
+
+  int _pickColor() {
+    final used = _events.map((event) => event.colorValue).toSet();
+    for (final color in _fallbackColors) {
+      if (!used.contains(color)) {
+        return color;
+      }
+    }
+    return _fallbackColors[_events.length % _fallbackColors.length];
+  }
+
   Future<void> setDotRange(DotRangeOption range) async {
     if (_dotRange == range) return;
     _dotRange = range;
@@ -171,4 +282,21 @@ class EventController extends ChangeNotifier {
     _ticker?.cancel();
     super.dispose();
   }
+}
+
+class ImportSummary {
+  const ImportSummary({
+    required this.eventsAdded,
+    required this.logsAdded,
+    required this.eventNames,
+  });
+
+  const ImportSummary.empty()
+      : eventsAdded = 0,
+        logsAdded = 0,
+        eventNames = const [];
+
+  final int eventsAdded;
+  final int logsAdded;
+  final List<String> eventNames;
 }
