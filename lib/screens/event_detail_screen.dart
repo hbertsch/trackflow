@@ -9,6 +9,7 @@ import '../utils/time_utils.dart';
 import '../widgets/history_list.dart';
 import '../widgets/interval_chart.dart';
 import '../widgets/event_card.dart';
+import '../widgets/since_last_record_text.dart';
 import '../widgets/yearly_dot_timeline.dart';
 
 import '../utils/csv_saver.dart';
@@ -264,11 +265,12 @@ class _StatusHeader extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
       ),
-      subtitle: Text(
-        formatElapsed(elapsed),
-        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+      subtitle: SinceLastRecordText(
+        elapsed: elapsed,
+        timeStyle: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
             ),
+        labelStyle: Theme.of(context).textTheme.titleMedium,
       ),
       trailing: target != null
           ? Chip(

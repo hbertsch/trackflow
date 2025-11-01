@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../models/event_type.dart';
 import '../state/event_controller.dart';
-import '../utils/time_utils.dart';
 import 'event_card.dart';
+import 'since_last_record_text.dart';
 import 'yearly_dot_timeline.dart';
 
 class EventTile extends StatelessWidget {
@@ -37,11 +37,12 @@ class EventTile extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
       ),
-      subtitle: Text(
-        elapsed != null ? formatElapsed(elapsed) : 'Never logged',
-        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+      subtitle: SinceLastRecordText(
+        elapsed: elapsed,
+        timeStyle: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
             ),
+        labelStyle: Theme.of(context).textTheme.titleMedium,
       ),
       body: [
         const SizedBox(height: 12),

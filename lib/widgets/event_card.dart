@@ -32,9 +32,6 @@ class EventCard extends StatelessWidget {
     final accent = event.color;
     final onAccent = _foregroundOn(accent);
 
-    const double badgeExtent = 48.0;
-    const double horizontalGap = 16.0;
-
     final topSection = Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -45,52 +42,37 @@ class EventCard extends StatelessWidget {
         ),
       ),
       padding: topPadding,
-      child: Stack(
-        clipBehavior: Clip.none,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: badgeExtent),
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: badgeExtent + horizontalGap,
-                right: trailing != null ? badgeExtent + horizontalGap : 0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DefaultTextStyle.merge(
-                    style: TextStyle(color: onAccent),
-                    child: title,
-                  ),
-                  const SizedBox(height: 6),
-                  DefaultTextStyle.merge(
-                    style: TextStyle(color: onAccent.withValues(alpha: 0.85)),
-                    child: subtitle,
-                  ),
-                ],
-              ),
-            ),
+          _IconBadge(
+            color: onAccent,
+            background: onAccent.withValues(alpha: 0.12),
+            borderColor: onAccent.withValues(alpha: 0.6),
+            icon: iconFromName(event.iconName),
           ),
-          Positioned(
-            top: 0,
-            left: 0,
-            child: _IconBadge(
-              color: onAccent,
-              background: onAccent.withValues(alpha: 0.12),
-              borderColor: onAccent.withValues(alpha: 0.6),
-              icon: iconFromName(event.iconName),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DefaultTextStyle.merge(
+                  style: TextStyle(color: onAccent),
+                  child: title,
+                ),
+                const SizedBox(height: 6),
+                DefaultTextStyle.merge(
+                  style: TextStyle(color: onAccent.withValues(alpha: 0.85)),
+                  child: subtitle,
+                ),
+              ],
             ),
           ),
           if (trailing != null)
-            Positioned.fill(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: IconTheme(
-                  data: IconThemeData(color: onAccent),
-                  child: trailing!,
-                ),
-              ),
+            IconTheme(
+              data: IconThemeData(color: onAccent),
+              child: trailing!,
             ),
         ],
       ),
