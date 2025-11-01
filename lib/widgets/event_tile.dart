@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/event_type.dart';
 import '../state/event_controller.dart';
+import '../utils/app_text_styles.dart';
 import 'due_status_chip.dart';
 import 'event_card.dart';
 import 'since_last_record_text.dart';
@@ -44,16 +45,12 @@ class EventTile extends StatelessWidget {
             ),
       title: Text(
         event.name,
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+        style: AppTextStyles.eventTitle(context),
       ),
       subtitle: SinceLastRecordText(
         elapsed: elapsed,
-        timeStyle: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-        labelStyle: Theme.of(context).textTheme.titleMedium,
+        timeStyle: AppTextStyles.elapsedTime(context),
+        labelStyle: AppTextStyles.label(context),
       ),
       body: [
         YearlyDotTimeline(

@@ -6,6 +6,7 @@ import '../models/dot_range.dart';
 import '../models/event_log.dart';
 import '../models/event_type.dart';
 import '../state/event_controller.dart';
+import '../utils/app_text_styles.dart';
 import '../utils/time_utils.dart';
 import '../widgets/due_status_chip.dart';
 import '../widgets/history_list.dart';
@@ -96,7 +97,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   const SizedBox(height: 24),
                   Text(
                     'Log note',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                    style: AppTextStyles.sectionHeader(context),
                   ),
                   const SizedBox(height: 12),
                   _NoteComposer(
@@ -107,7 +108,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   const SizedBox(height: 24),
                   Text(
                     'Intervals',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                    style: AppTextStyles.sectionHeader(context),
                   ),
                   const SizedBox(height: 12),
                   IntervalChart(
@@ -117,7 +118,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   const SizedBox(height: 24),
                   Text(
                     'History',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                    style: AppTextStyles.sectionHeader(context),
                   ),
                   const SizedBox(height: 12),
                   HistoryList(
@@ -284,16 +285,12 @@ class _StatusHeader extends StatelessWidget {
       margin: EdgeInsets.zero,
       title: Text(
         event.name,
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+        style: AppTextStyles.eventTitle(context),
       ),
       subtitle: SinceLastRecordText(
         elapsed: elapsed,
-        timeStyle: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-        labelStyle: Theme.of(context).textTheme.titleMedium,
+        timeStyle: AppTextStyles.elapsedTime(context),
+        labelStyle: AppTextStyles.label(context),
       ),
       trailing: dueText != null
           ? DueStatusChip(text: dueText, eventColor: event.color)
@@ -302,7 +299,7 @@ class _StatusHeader extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           formatLastTimestamp(latestLog),
-          style: Theme.of(context).textTheme.bodyMedium,
+          style: AppTextStyles.body(context),
         ),
         const SizedBox(height: 16),
         YearlyDotTimeline(

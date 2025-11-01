@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../models/event_log.dart';
 import '../models/user.dart';
+import '../utils/app_text_styles.dart';
 
 class HistoryList extends StatelessWidget {
   const HistoryList({
@@ -109,7 +110,7 @@ class _EmptyHistory extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         'No history yet. Start logging to build insight.',
-        style: Theme.of(context).textTheme.bodyMedium,
+        style: AppTextStyles.body(context),
       ),
     );
   }

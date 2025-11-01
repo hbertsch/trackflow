@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/event_type.dart';
+import '../utils/app_text_styles.dart';
 import '../utils/icon_utils.dart';
 
 class EventFormPayload {
@@ -121,7 +122,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 const SizedBox(height: 24),
                 Text(
                   'Icon',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: AppTextStyles.sectionHeader(context),
                 ),
                 const SizedBox(height: 12),
                 LayoutBuilder(
@@ -183,7 +184,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 const SizedBox(height: 24),
                 Text(
                   'Color',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: AppTextStyles.sectionHeader(context),
                 ),
                 const SizedBox(height: 12),
                 Wrap(

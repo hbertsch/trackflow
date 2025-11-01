@@ -5,6 +5,7 @@ import '../models/dot_range.dart';
 import '../models/event_type.dart';
 import '../models/user.dart';
 import '../state/event_controller.dart';
+import '../utils/app_text_styles.dart';
 import '../widgets/event_tile.dart';
 import 'event_detail_screen.dart';
 import 'event_form_screen.dart';
@@ -163,13 +164,13 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'Build your first timer',
-              style: Theme.of(context).textTheme.headlineSmall,
+              style: AppTextStyles.headline(context),
             ),
             const SizedBox(height: 8),
             Text(
-              'Add an activity like “Took medication” or “Watered plants”. Tap the tile anytime to log it instantly.',
+              'Add an activity like "Took medication" or "Watered plants". Tap the tile anytime to log it instantly.',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
+              style: AppTextStyles.body(context),
             ),
           ],
         ),
@@ -197,12 +198,12 @@ class _SettingsSheet extends StatelessWidget {
           children: [
           Text(
             'Timeline density',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            style: AppTextStyles.eventTitle(context),
           ),
           const SizedBox(height: 8),
           Text(
             'Choose how many dots to show inside each event card.',
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: AppTextStyles.body(context),
           ),
           const SizedBox(height: 20),
           ...DotRangeOption.values.map(
@@ -364,7 +365,7 @@ class _UserMenuSheet extends StatelessWidget {
                   children: [
                     Text(
                       'Users',
-                      style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                      style: AppTextStyles.eventTitle(context),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close),

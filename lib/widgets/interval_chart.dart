@@ -1,6 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../utils/app_text_styles.dart';
+
 class IntervalChart extends StatelessWidget {
   const IntervalChart({
     super.key,
@@ -49,7 +51,7 @@ class IntervalChart extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       '#${reversedIntervals.length - index}',
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: AppTextStyles.bodySmall(context),
                     ),
                   );
                 },
@@ -125,7 +127,7 @@ class _ChartPlaceholder extends StatelessWidget {
       child: Text(
         'Log at least two entries to see spacing over time.',
         textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.bodyMedium,
+        style: AppTextStyles.body(context),
       ),
     );
   }
