@@ -5,7 +5,7 @@ import '../models/event_type.dart';
 import '../state/event_controller.dart';
 import '../utils/time_utils.dart';
 import 'event_card.dart';
-import 'event_summary_content.dart';
+import 'yearly_dot_timeline.dart';
 
 class EventTile extends StatelessWidget {
   const EventTile({
@@ -31,27 +31,27 @@ class EventTile extends StatelessWidget {
         tooltip: 'View details',
         onPressed: onOpenDetails,
       ),
-      content: EventSummaryContent(
-        event: event,
-        logs: logs,
-        trailing: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              'Time since last record',
-              style: Theme.of(context).textTheme.labelSmall,
+      title: Text(
+        event.name,
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
-            const SizedBox(height: 4),
-            Text(
-              formatElapsed(elapsed),
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-          ],
-        ),
       ),
+      subtitle: Text(
+        elapsed != null ? formatElapsed(elapsed) : 'Never logged',
+        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+      ),
+      body: [
+        const SizedBox(height: 12),
+        YearlyDotTimeline(
+          logs: logs,
+          baseColor: event.color,
+        ),
+      ],
     );
+
   }
 
   Future<void> _logEvent(BuildContext context) async {

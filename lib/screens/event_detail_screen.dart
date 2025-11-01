@@ -9,7 +9,8 @@ import '../utils/time_utils.dart';
 import '../widgets/history_list.dart';
 import '../widgets/interval_chart.dart';
 import '../widgets/event_card.dart';
-import '../widgets/event_summary_content.dart';
+import '../widgets/yearly_dot_timeline.dart';
+
 import '../utils/csv_saver.dart';
 import 'event_form_screen.dart';
 
@@ -254,47 +255,40 @@ class _StatusHeader extends StatelessWidget {
     final target = event.targetInterval;
     final dueText = _computeDueText(elapsed, target);
     final scheme = Theme.of(context).colorScheme;
-    final surfaceColor = scheme.surface;
     return EventCard(
       event: event,
       margin: EdgeInsets.zero,
-      padding: const EdgeInsets.fromLTRB(0, 24, 24, 24),
-      crossAxisAlignment: CrossAxisAlignment.center,
-      content: EventSummaryContent(
-        event: event,
-        logs: logs,
-        trailing: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              'Time since last record',
-              style: Theme.of(context).textTheme.labelSmall,
+      title: Text(
+        event.name,
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
-            const SizedBox(height: 4),
-            Text(
-              formatElapsed(elapsed),
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            if (target != null) ...[
-              const SizedBox(height: 8),
-              Chip(
-                label: Text(dueText),
-                backgroundColor: surfaceColor.withValues(alpha: 0.6),
-                side: BorderSide(color: event.color.withValues(alpha: 0.35)),
-              ),
-            ],
-          ],
-        ),
-        extraWidgets: [
-          const SizedBox(height: 8),
-          Text(
-            formatLastTimestamp(latestLog),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ],
       ),
+      subtitle: Text(
+        formatElapsed(elapsed),
+        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+      ),
+      trailing: target != null
+          ? Chip(
+              label: Text(dueText),
+              backgroundColor: scheme.surface.withValues(alpha: 0.6),
+              side: BorderSide(color: event.color.withValues(alpha: 0.35)),
+            )
+          : null,
+      body: [
+        const SizedBox(height: 12),
+        Text(
+          formatLastTimestamp(latestLog),
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 16),
+        YearlyDotTimeline(
+          logs: logs,
+          baseColor: event.color,
+        ),
+      ],
     );
   }
 

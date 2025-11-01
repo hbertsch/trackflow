@@ -185,28 +185,9 @@ cd /path/to/medi-tracker
 flutter pub get
 flutter run -d chrome
 
-# Or use the development script
-./scripts/run_dev.sh
-./scripts/run_dev.sh -d android
-./scripts/run_dev.sh -d chrome -p 8080
-
 # Make changes to code
 # Press 'r' for hot reload
 # Press 'R' for hot restart if needed
-```
-
-### 2. Building for Production
-
-```bash
-# Use the enhanced build script
-./scripts/build_android.sh                    # Release APK
-./scripts/build_android.sh --type debug       # Debug APK  
-./scripts/build_android.sh --output appbundle # Release App Bundle
-./scripts/build_android.sh --clean --verbose  # Clean, verbose build
-
-# Manual Flutter commands
-flutter build apk --release
-flutter build appbundle --release
 ```
 
 ### 2. Testing
