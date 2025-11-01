@@ -41,34 +41,30 @@ class _EventFormScreenState extends State<EventFormScreen> {
   bool _isSaving = false;
 
   final List<Color> _colorPalette = const [
-    // Blues
-    Color(0xFF82B1FF),
-    Color(0xFF1E88E5),
-    Color(0xFF0D47A1),
-    // Cyans
-    Color(0xFF4DD0E1),
-    Color(0xFF00ACC1),
-    Color(0xFF006064),
-    // Purples
-    Color(0xFFB39DDB),
-    Color(0xFF7E57C2),
-    Color(0xFF4527A0),
-    // Pinks
-    Color(0xFFF48FB1),
-    Color(0xFFE91E63),
-    Color(0xFF880E4F),
-    // Greens
-    Color(0xFFA5D6A7),
-    Color(0xFF43A047),
-    Color(0xFF1B5E20),
-    // Yellows
-    Color(0xFFFFD54F),
-    Color(0xFFF9A825),
-    Color(0xFFF57F17),
-    // Reds
-    Color(0xFFFF8A80),
-    Color(0xFFE53935),
-    Color(0xFFB71C1C),
+    Color(0xFF0B3D91), // Dark royal blue
+    Color(0xFF1565C0), // Strong blue
+    Color(0xFF1A237E), // Indigo
+    Color(0xFF4527A0), // Deep purple
+    Color(0xFF4A148C), // Royal purple
+    Color(0xFF01579B), // Dark cyan-blue
+    Color(0xFF1976D2), // Bold blue
+    Color(0xFF0D47A1), // Navy
+    Color(0xFF004D40), // Teal
+    Color(0xFF00695C), // Deep teal
+    Color(0xFF1B5E20), // Forest green
+    Color(0xFF2E7D32), // Emerald
+    Color(0xFF2F3E46), // Blue-gray
+    Color(0xFF37474F), // Graphite
+    Color(0xFF263238), // Charcoal
+    Color(0xFF3E2723), // Dark mahogany
+    Color(0xFF4E342E), // Mocha
+    Color(0xFF8D6E63), // Warm brown
+    Color(0xFF9E9D24), // Dark gold
+    Color(0xFFB8860B), // Goldenrod
+    Color(0xFF996515), // Bronze
+    Color(0xFFB71C1C), // Deep red
+    Color(0xFFC62828), // Crimson
+    Color(0xFFD32F2F), // Scarlet
   ];
 
   @override
