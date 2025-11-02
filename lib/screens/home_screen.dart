@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../models/dot_range.dart';
@@ -301,6 +302,30 @@ class _SettingsSheet extends StatelessWidget {
             onTap: () => _populateWithSampleData(context, rootContext),
           ),
           const SizedBox(height: 12),
+          FutureBuilder<PackageInfo>(
+            future: PackageInfo.fromPlatform(),
+            builder: (context, snapshot) {
+              final theme = Theme.of(context);
+              final textStyle = theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                  ) ??
+                  TextStyle(
+                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                    fontSize: 12,
+                  );
+              final data = snapshot.data;
+              final text = data == null
+                  ? 'Version: …'
+                  : 'Version ${data.version}';
+              return Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(text, style: textStyle),
+                ),
+              );
+            },
+          ),
         ],
         ),
       ),
