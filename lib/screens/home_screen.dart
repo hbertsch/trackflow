@@ -188,6 +188,7 @@ class _SettingsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<EventController>();
     final current = controller.dotRange;
+    final notificationsEnabled = controller.notificationsEnabled;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
@@ -220,6 +221,14 @@ class _SettingsSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
+          const Divider(height: 24),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Due reminders'),
+            subtitle: const Text('Notify me when an event is overdue.'),
+            value: notificationsEnabled,
+            onChanged: (value) => controller.setNotificationsEnabled(value),
+          ),
           const Divider(height: 24),
           ListTile(
             contentPadding: EdgeInsets.zero,

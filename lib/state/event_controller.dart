@@ -11,6 +11,7 @@ import '../services/event_repository.dart';
 import '../utils/csv_importer.dart';
 import '../utils/icon_utils.dart';
 import '../utils/time_utils.dart';
+import '../services/notification_service.dart';
 
 class EventController extends ChangeNotifier {
   EventController({required this.repository});
@@ -25,6 +26,8 @@ class EventController extends ChangeNotifier {
   Timer? _ticker;
   DateTime _now = DateTime.now();
   DotRangeOption _dotRange = DotRangeOption.month;
+  bool _notificationsEnabled = false;
+  final Set<String> _notifiedEvents = <String>{};
 
   bool get isInitialized => _isInitialized;
   List<EventType> get events => List.unmodifiable(_events);
@@ -32,16 +35,29 @@ class EventController extends ChangeNotifier {
   DateTime get currentTime => _now;
   DotRangeOption get dotRange => _dotRange;
   bool get hasMultipleUsers => _users.length > 1;
+  bool get notificationsEnabled => _notificationsEnabled;
 
   static const List<int> _fallbackColors = [
-    0xFF26C6DA,
-    0xFFAB47BC,
-    0xFFEF5350,
-    0xFF5C6BC0,
-    0xFF66BB6A,
-    0xFFFFCA28,
-    0xFFFF7043,
-    0xFF8D6E63,
+    0xFFFF5252, // Vivid red
+    0xFFFF6D00, // Vivid orange
+    0xFFFF9100, // Safety orange
+    0xFFFFC107, // Mustard yellow
+    0xFFCDDC39, // Lime green
+    0xFF8BC34A, // Avocado green
+    0xFF00C853, // Emerald green
+    0xFF69F0AE, // Mint green
+    0xFF4DD0E1, // Cyan
+    0xFF00E5FF, // Electric blue
+    0xFF29B6F6, // Cerulean
+    0xFF2196F3, // Ocean blue
+    0xFF448AFF, // Royal blue
+    0xFF7C4DFF, // Deep violet
+    0xFF9C27B0, // Grape purple
+    0xFFF50057, // Deep pink
+    0xFFFF4081, // Vivid magenta
+    0xFFE91E63, // Raspberry
+    0xFF757575, // Dark gray
+    0xFFB71C1C, // Deep crimson
   ];
 
   AppUser? userById(String? id) {
@@ -59,9 +75,11 @@ class EventController extends ChangeNotifier {
     _logs = data.logs;
     _users = data.users;
     _dotRange = data.dotRange;
+    _notificationsEnabled = data.notificationsEnabled;
     _isInitialized = true;
     _startTicker();
     notifyListeners();
+    _checkNotifications();
   }
 
   void _startTicker() {
@@ -69,6 +87,7 @@ class EventController extends ChangeNotifier {
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       _now = DateTime.now();
       notifyListeners();
+      _checkNotifications();
     });
   }
 
@@ -88,6 +107,8 @@ class EventController extends ChangeNotifier {
     _events = [..._events, event];
     await _persist();
     notifyListeners();
+    _notifiedEvents.remove(event.id);
+    _checkNotifications();
     return event;
   }
 
@@ -95,6 +116,7 @@ class EventController extends ChangeNotifier {
     _events = _events.map((event) => event.id == updated.id ? updated : event).toList();
     await _persist();
     notifyListeners();
+    _checkNotifications();
   }
 
   Future<void> deleteEvent(String eventId) async {
@@ -102,6 +124,7 @@ class EventController extends ChangeNotifier {
     _logs = _logs.where((log) => log.eventTypeId != eventId).toList();
     await _persist();
     notifyListeners();
+    _notifiedEvents.remove(eventId);
   }
 
   Future<EventLog> logEvent(
@@ -120,6 +143,8 @@ class EventController extends ChangeNotifier {
     _logs = [log, ..._logs];
     await _persist();
     notifyListeners();
+    _notifiedEvents.remove(eventId);
+    _checkNotifications();
     return log;
   }
 
@@ -127,6 +152,7 @@ class EventController extends ChangeNotifier {
     _logs = _logs.where((log) => log.id != logId).toList();
     await _persist();
     notifyListeners();
+    _checkNotifications();
   }
 
   Future<AppUser> addUser(String name) async {
@@ -148,6 +174,21 @@ class EventController extends ChangeNotifier {
         .toList();
     await _persist();
     notifyListeners();
+    _checkNotifications();
+  }
+
+  Future<void> setNotificationsEnabled(bool value) async {
+    if (_notificationsEnabled == value) return;
+    _notificationsEnabled = value;
+    if (!_notificationsEnabled) {
+      _notifiedEvents.clear();
+      await NotificationService.instance.cancelAll();
+    } else {
+      await NotificationService.instance.requestPermissions();
+    }
+    await _persist();
+    notifyListeners();
+    _checkNotifications();
   }
 
   Future<ImportSummary> importEventsData(List<ImportedEventData> imports) async {
@@ -194,6 +235,7 @@ class EventController extends ChangeNotifier {
     if (newlyCreatedEvents.isNotEmpty || newlyCreatedLogs.isNotEmpty) {
       await _persist();
       notifyListeners();
+      _checkNotifications();
     }
 
     return ImportSummary(
@@ -290,7 +332,31 @@ class EventController extends ChangeNotifier {
   }
 
   Future<void> _persist() async {
-    await repository.persist(_events, _users, _logs, _dotRange);
+    await repository.persist(_events, _users, _logs, _dotRange, _notificationsEnabled);
+  }
+
+  void _checkNotifications() {
+    if (!_notificationsEnabled) {
+      return;
+    }
+
+    for (final event in _events) {
+      final target = event.targetInterval;
+      if (target == null) {
+        _notifiedEvents.remove(event.id);
+        continue;
+      }
+      final elapsed = elapsedSinceLast(event.id);
+      final isOverdue = elapsed != null && elapsed >= target;
+      if (isOverdue) {
+        if (!_notifiedEvents.contains(event.id)) {
+          NotificationService.instance.showDueNotification(event.name);
+          _notifiedEvents.add(event.id);
+        }
+      } else {
+        _notifiedEvents.remove(event.id);
+      }
+    }
   }
 
   @override

@@ -10,12 +10,14 @@ class EventData {
     required this.logs,
     required this.dotRange,
     required this.users,
+    required this.notificationsEnabled,
   });
 
   final List<EventType> events;
   final List<EventLog> logs;
   final DotRangeOption dotRange;
   final List<AppUser> users;
+  final bool notificationsEnabled;
 }
 
 class EventRepository {
@@ -37,12 +39,14 @@ class EventRepository {
         .toList();
     final settings = raw['settings'] as Map<String, dynamic>? ?? const {};
     final dotRange = DotRangeOption.fromStorage(settings['dotRange'] as String?);
+    final notificationsEnabled = settings['notificationsEnabled'] as bool? ?? false;
 
     return EventData(
       events: events,
       logs: logs,
       dotRange: dotRange,
       users: users,
+      notificationsEnabled: notificationsEnabled,
     );
   }
 
@@ -51,6 +55,7 @@ class EventRepository {
     List<AppUser> users,
     List<EventLog> logs,
     DotRangeOption dotRange,
+    bool notificationsEnabled,
   ) {
     return _storage.write({
       'events': events.map((e) => e.toJson()).toList(),
@@ -58,6 +63,7 @@ class EventRepository {
       'users': users.map((e) => e.toJson()).toList(),
       'settings': {
         'dotRange': dotRange.name,
+        'notificationsEnabled': notificationsEnabled,
       },
     });
   }

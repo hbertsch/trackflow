@@ -18,7 +18,7 @@ class FileStorage {
         'events': [],
         'logs': [],
         'users': [],
-        'settings': {'dotRange': 'month'}
+        'settings': {'dotRange': 'month', 'notificationsEnabled': false}
       }));
     }
     return file;
@@ -29,7 +29,7 @@ class FileStorage {
       'events': [],
       'logs': [],
       'users': [],
-      'settings': {'dotRange': 'month'}
+      'settings': {'dotRange': 'month', 'notificationsEnabled': false}
     };
     if (kIsWeb) {
       final prefs = await SharedPreferences.getInstance();

@@ -3,11 +3,13 @@ import 'package:provider/provider.dart';
 
 import 'screens/home_screen.dart';
 import 'services/event_repository.dart';
+import 'services/notification_service.dart';
 import 'services/storage/file_storage.dart';
 import 'state/event_controller.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService.instance.initialize();
   final repository = EventRepository(FileStorage());
   runApp(
     ChangeNotifierProvider(
