@@ -4,6 +4,22 @@ import '../models/event_type.dart';
 import '../utils/app_text_styles.dart';
 import '../utils/icon_utils.dart';
 
+enum TimeUnit {
+  minutes('minutes', 'min', Duration.microsecondsPerMinute),
+  hours('hours', 'hr', Duration.microsecondsPerHour),
+  days('days', 'day', Duration.microsecondsPerDay);
+
+  const TimeUnit(this.label, this.shortLabel, this.microsecondsPerUnit);
+  
+  final String label;
+  final String shortLabel;
+  final int microsecondsPerUnit;
+  
+  Duration toDuration(int value) => Duration(microseconds: value * microsecondsPerUnit);
+  
+  int fromDuration(Duration duration) => duration.inMicroseconds ~/ microsecondsPerUnit;
+}
+
 class EventFormPayload {
   EventFormPayload({
     required this.name,
@@ -38,6 +54,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
   late TextEditingController _targetController;
   late String _selectedIcon;
   late Color _selectedColor;
+  late TimeUnit _selectedTimeUnit;
   bool _isSaving = false;
 
   final List<Color> _colorPalette = const [
@@ -68,9 +85,25 @@ class _EventFormScreenState extends State<EventFormScreen> {
     super.initState();
     final event = widget.initialEvent;
     _nameController = TextEditingController(text: event?.name ?? '');
-    _targetController = TextEditingController(
-      text: event?.targetInterval != null ? (event!.targetInterval!.inHours).toString() : '',
-    );
+    
+    // Handle target interval with smart unit detection
+    if (event?.targetInterval != null) {
+      final duration = event!.targetInterval!;
+      if (duration.inDays > 0 && duration.inDays * Duration.microsecondsPerDay == duration.inMicroseconds) {
+        _selectedTimeUnit = TimeUnit.days;
+        _targetController = TextEditingController(text: duration.inDays.toString());
+      } else if (duration.inHours > 0 && duration.inHours * Duration.microsecondsPerHour == duration.inMicroseconds) {
+        _selectedTimeUnit = TimeUnit.hours;
+        _targetController = TextEditingController(text: duration.inHours.toString());
+      } else {
+        _selectedTimeUnit = TimeUnit.minutes;
+        _targetController = TextEditingController(text: duration.inMinutes.toString());
+      }
+    } else {
+      _selectedTimeUnit = TimeUnit.hours; // Default to hours
+      _targetController = TextEditingController();
+    }
+    
     _selectedIcon = event?.iconName ?? kIconOptions.first.name;
     _selectedColor = event?.color ?? _colorPalette.first;
   }
@@ -212,13 +245,52 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                TextFormField(
-                  controller: _targetController,
-                  decoration: const InputDecoration(
-                    labelText: 'Target interval (hours)',
-                    hintText: 'Optional',
-                  ),
-                  keyboardType: TextInputType.number,
+                Text(
+                  'Target interval',
+                  style: AppTextStyles.sectionHeader(context),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Optional reminder frequency',
+                  style: AppTextStyles.bodySmall(context),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: TextFormField(
+                        controller: _targetController,
+                        decoration: const InputDecoration(
+                          hintText: 'e.g. 30',
+                        ),
+                        keyboardType: TextInputType.number,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 3,
+                      child: DropdownButtonFormField<TimeUnit>(
+                        value: _selectedTimeUnit,
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                        ),
+                        items: TimeUnit.values.map((unit) {
+                          return DropdownMenuItem(
+                            value: unit,
+                            child: Text(unit.label),
+                          );
+                        }).toList(),
+                        onChanged: (TimeUnit? newValue) {
+                          if (newValue != null) {
+                            setState(() {
+                              _selectedTimeUnit = newValue;
+                            });
+                          }
+                        },
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 32),
                 SizedBox(
@@ -249,20 +321,24 @@ class _EventFormScreenState extends State<EventFormScreen> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    int? targetHours;
+    
+    Duration? targetInterval;
     if (_targetController.text.trim().isNotEmpty) {
-      targetHours = int.tryParse(_targetController.text.trim());
-      if (targetHours == null || targetHours < 0) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Target interval must be a positive number.')));
+      final targetValue = int.tryParse(_targetController.text.trim());
+      if (targetValue == null || targetValue <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Target interval must be a positive number.')),
+        );
         return;
       }
+      targetInterval = _selectedTimeUnit.toDuration(targetValue);
     }
+    
     final payload = EventFormPayload(
       name: _nameController.text.trim(),
       iconName: _selectedIcon,
       colorValue: _selectedColor.toARGB32(),
-      targetInterval: targetHours != null && targetHours > 0 ? Duration(hours: targetHours) : null,
+      targetInterval: targetInterval,
     );
 
     setState(() {

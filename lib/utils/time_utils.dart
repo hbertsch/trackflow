@@ -51,3 +51,16 @@ String formatLastTimestamp(DateTime? timestamp) {
   }
   return 'Last: ${formatter.format(timestamp)}';
 }
+
+String formatTargetInterval(Duration duration) {
+  if (duration.inDays > 0 && duration.inDays * Duration.microsecondsPerDay == duration.inMicroseconds) {
+    final days = duration.inDays;
+    return days == 1 ? 'every day' : 'every $days days';
+  }
+  if (duration.inHours > 0 && duration.inHours * Duration.microsecondsPerHour == duration.inMicroseconds) {
+    final hours = duration.inHours;
+    return hours == 1 ? 'every hour' : 'every $hours hours';
+  }
+  final minutes = duration.inMinutes;
+  return minutes == 1 ? 'every minute' : 'every $minutes minutes';
+}
