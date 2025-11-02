@@ -11,6 +11,7 @@ class EventCard extends StatelessWidget {
     required this.subtitle,
     required this.body,
     this.trailing,
+    this.bottomRightOverlay,
     this.onTap,
     this.margin = const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     this.topPadding = const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
@@ -22,6 +23,7 @@ class EventCard extends StatelessWidget {
   final Widget subtitle;
   final List<Widget> body;
   final Widget? trailing;
+  final Widget? bottomRightOverlay;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry margin;
   final EdgeInsetsGeometry topPadding;
@@ -41,38 +43,50 @@ class EventCard extends StatelessWidget {
           topRight: Radius.circular(24),
         ),
       ),
-      padding: topPadding,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Stack(
         children: [
-          _IconBadge(
-            color: onAccent,
-            background: onAccent.withValues(alpha: 0.12),
-            borderColor: onAccent.withValues(alpha: 0.6),
-            icon: iconFromName(event.iconName),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+          Padding(
+            padding: topPadding,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                DefaultTextStyle.merge(
-                  style: TextStyle(color: onAccent),
-                  child: title,
+                _IconBadge(
+                  color: onAccent,
+                  background: onAccent.withValues(alpha: 0.12),
+                  borderColor: onAccent.withValues(alpha: 0.6),
+                  icon: iconFromName(event.iconName),
                 ),
-                const SizedBox(height: 6),
-                DefaultTextStyle.merge(
-                  style: TextStyle(color: onAccent.withValues(alpha: 0.85)),
-                  child: subtitle,
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DefaultTextStyle.merge(
+                        style: TextStyle(color: onAccent),
+                        child: title,
+                      ),
+                      const SizedBox(height: 6),
+                      DefaultTextStyle.merge(
+                        style: TextStyle(color: onAccent.withValues(alpha: 0.85)),
+                        child: subtitle,
+                      ),
+                    ],
+                  ),
                 ),
+                if (trailing != null)
+                  IconTheme(
+                    data: IconThemeData(color: onAccent),
+                    child: trailing!,
+                  ),
               ],
             ),
           ),
-          if (trailing != null)
-            IconTheme(
-              data: IconThemeData(color: onAccent),
-              child: trailing!,
+          if (bottomRightOverlay != null)
+            Positioned(
+              bottom: 8,
+              right: 8,
+              child: bottomRightOverlay!,
             ),
         ],
       ),

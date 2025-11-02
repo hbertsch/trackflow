@@ -287,14 +287,7 @@ class _StatusHeader extends StatelessWidget {
         event.name,
         style: AppTextStyles.eventTitle(context),
       ),
-      subtitle: SinceLastRecordText(
-        elapsed: elapsed,
-        timeStyle: AppTextStyles.elapsedTime(context),
-        labelStyle: AppTextStyles.label(context),
-      ),
-      trailing: dueText != null
-          ? DueStatusChip(text: dueText, eventColor: event.color)
-          : null,
+      subtitle: _buildSubtitleWithDue(context, elapsed, dueText, event),
       body: [
         const SizedBox(height: 12),
         Text(
@@ -308,6 +301,59 @@ class _StatusHeader extends StatelessWidget {
           dotRange: dotRange,
         ),
       ],
+    );
+  }
+
+  Widget _buildSubtitleWithDue(BuildContext context, Duration? elapsed, String? dueText, EventType event) {
+    if (elapsed == null) {
+      return Text(
+        'Never tracked',
+        style: AppTextStyles.elapsedTime(context),
+      );
+    }
+
+    final timeStyle = AppTextStyles.elapsedTime(context);
+    final labelStyle = AppTextStyles.label(context);
+    final defaultStyle = DefaultTextStyle.of(context).style;
+    
+    final resolvedLabelStyle = labelStyle.copyWith(
+      color: (labelStyle.color ?? timeStyle.color ?? defaultStyle.color)?.withValues(alpha: 0.8),
+    );
+
+    final widgets = <Widget>[
+      Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: formatElapsed(elapsed),
+              style: timeStyle,
+            ),
+            TextSpan(
+              text: '  ago',
+              style: resolvedLabelStyle,
+            ),
+          ],
+        ),
+      ),
+    ];
+
+    // Add due status chip inline if available
+    if (dueText != null && dueText.isNotEmpty) {
+      widgets.addAll([
+        const SizedBox(width: 8),
+        Transform.scale(
+          scale: 0.85,
+          child: DueStatusChip(
+            text: dueText,
+            eventColor: event.color,
+          ),
+        ),
+      ]);
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: widgets,
     );
   }
 }

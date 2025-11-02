@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/event_type.dart';
 import '../state/event_controller.dart';
 import '../utils/app_text_styles.dart';
+import '../utils/time_utils.dart';
 import 'due_status_chip.dart';
 import 'event_card.dart';
 import 'since_last_record_text.dart';
@@ -32,26 +33,16 @@ class EventTile extends StatelessWidget {
       event: event,
       onTap: () => _logEvent(context),
       bodyPadding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-      trailing: dueText != null && dueText.isNotEmpty
-          ? _TrailingWithDue(
-              dueText: dueText,
-              event: event,
-              onOpenDetails: onOpenDetails,
-            )
-          : IconButton(
-              icon: const Icon(Icons.insights_outlined),
-              tooltip: 'View details',
-              onPressed: onOpenDetails,
-            ),
+      trailing: IconButton(
+        icon: const Icon(Icons.insights_outlined),
+        tooltip: 'View details',
+        onPressed: onOpenDetails,
+      ),
       title: Text(
         event.name,
         style: AppTextStyles.eventTitle(context),
       ),
-      subtitle: SinceLastRecordText(
-        elapsed: elapsed,
-        timeStyle: AppTextStyles.elapsedTime(context),
-        labelStyle: AppTextStyles.label(context),
-      ),
+      subtitle: _buildSubtitleWithDue(context, elapsed, dueText, event),
       body: [
         YearlyDotTimeline(
           logs: logs,
@@ -89,35 +80,59 @@ class EventTile extends StatelessWidget {
       ),
     );
   }
-}
 
-class _TrailingWithDue extends StatelessWidget {
-  const _TrailingWithDue({
-    required this.dueText,
-    required this.event,
-    required this.onOpenDetails,
-  });
+  Widget _buildSubtitleWithDue(BuildContext context, Duration? elapsed, String? dueText, EventType event) {
+    if (elapsed == null) {
+      return Text(
+        'Never tracked',
+        style: AppTextStyles.elapsedTime(context),
+      );
+    }
 
-  final String dueText;
-  final EventType event;
-  final VoidCallback onOpenDetails;
-
-  @override
-  Widget build(BuildContext context) {
-    final badge = DueStatusChip(text: dueText, eventColor: event.color);
-    final button = IconButton(
-      icon: const Icon(Icons.insights_outlined),
-      tooltip: 'View details',
-      onPressed: onOpenDetails,
+    final timeStyle = AppTextStyles.elapsedTime(context);
+    final labelStyle = AppTextStyles.label(context);
+    final defaultStyle = DefaultTextStyle.of(context).style;
+    
+    final resolvedLabelStyle = labelStyle.copyWith(
+      color: (labelStyle.color ?? timeStyle.color ?? defaultStyle.color)?.withValues(alpha: 0.8),
     );
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        badge,
+    final widgets = <Widget>[
+      Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: formatElapsed(elapsed),
+              style: timeStyle,
+            ),
+            TextSpan(
+              text: '  ago',
+              style: resolvedLabelStyle,
+            ),
+          ],
+        ),
+      ),
+    ];
+
+    // Add due status chip inline if available
+    if (dueText != null && dueText.isNotEmpty) {
+      widgets.addAll([
         const SizedBox(width: 8),
-        button,
-      ],
+        Transform.scale(
+          scale: 0.85,
+          child: DueStatusChip(
+            text: dueText,
+            eventColor: event.color,
+          ),
+        ),
+      ]);
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: widgets,
     );
   }
 }
+
+
