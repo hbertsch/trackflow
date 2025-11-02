@@ -3,10 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../models/dot_range.dart';
 import '../models/event_type.dart';
+import '../models/mail_settings.dart';
 import '../models/user.dart';
 import '../state/event_controller.dart';
 import '../utils/app_text_styles.dart';
 import '../widgets/event_tile.dart';
+import '../widgets/mail_settings_sheet.dart';
 import 'event_detail_screen.dart';
 import 'event_form_screen.dart';
 import '../utils/csv_importer.dart';
@@ -189,6 +191,7 @@ class _SettingsSheet extends StatelessWidget {
     final controller = context.watch<EventController>();
     final current = controller.dotRange;
     final notificationsEnabled = controller.notificationsEnabled;
+    final mailSettings = controller.mailSettings;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
@@ -232,6 +235,20 @@ class _SettingsSheet extends StatelessWidget {
           const Divider(height: 24),
           ListTile(
             contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.mail_outline),
+            title: const Text('Configure mail service'),
+            subtitle: Text(
+              mailSettings == null
+                  ? 'Set up email exports with CSV attachments.'
+                  : mailSettings.autoSendEnabled
+                      ? 'Sending ${mailSettings.frequency.label.toLowerCase()} exports to ${mailSettings.toAddress}.'
+                      : 'Configured for ${mailSettings.toAddress} (manual only).',
+            ),
+            onTap: () => _showMailSettings(context, rootContext),
+          ),
+          const Divider(height: 24),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.upload_file),
             title: const Text('Import event from CSV'),
             subtitle: const Text('Import an event and its history from a CSV export.'),
@@ -252,6 +269,15 @@ class _SettingsSheet extends StatelessWidget {
   }
 }
 
+
+Future<void> _showMailSettings(BuildContext sheetContext, BuildContext rootContext) async {
+  await showModalBottomSheet<void>(
+    context: rootContext,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => MailSettingsSheet(rootContext: rootContext),
+  );
+}
 
 Future<void> _populateWithSampleData(BuildContext sheetContext, BuildContext rootContext) async {
   final controller = rootContext.read<EventController>();

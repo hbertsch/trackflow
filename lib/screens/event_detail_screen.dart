@@ -1,4 +1,3 @@
-import 'package:csv/csv.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -12,7 +11,6 @@ import '../widgets/due_status_chip.dart';
 import '../widgets/history_list.dart';
 import '../widgets/interval_chart.dart';
 import '../widgets/event_card.dart';
-import '../widgets/since_last_record_text.dart';
 import '../widgets/yearly_dot_timeline.dart';
 import '../widgets/user_picker_dialog.dart';
 
@@ -237,16 +235,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     }
     setState(() => _exporting = true);
     try {
-      final rows = [
-        ['Event', 'Timestamp (ISO8601)', 'User', 'Note'],
-        ...logs.map((log) => [
-              event.name,
-              log.timestamp.toIso8601String(),
-              controller.userById(log.userId)?.name ?? '',
-              log.note ?? '',
-            ]),
-      ];
-      final csv = const ListToCsvConverter().convert(rows);
+      final csv = controller.buildCsvFor(event, logs);
       await saveCsv(
         event.name,
         csv,

@@ -14,12 +14,18 @@ class FileStorage {
     final file = io.File('${directory.path}/$_fileName');
     if (!await file.exists()) {
       await file.create(recursive: true);
-      await file.writeAsString(jsonEncode({
-        'events': [],
-        'logs': [],
-        'users': [],
-        'settings': {'dotRange': 'month', 'notificationsEnabled': false}
-      }));
+      await file.writeAsString(
+        jsonEncode({
+          'events': [],
+          'logs': [],
+          'users': [],
+          'settings': {
+            'dotRange': 'month',
+            'notificationsEnabled': false,
+            'mail': null,
+          }
+        }),
+      );
     }
     return file;
   }
@@ -29,7 +35,11 @@ class FileStorage {
       'events': [],
       'logs': [],
       'users': [],
-      'settings': {'dotRange': 'month', 'notificationsEnabled': false}
+      'settings': {
+        'dotRange': 'month',
+        'notificationsEnabled': false,
+        'mail': null,
+      }
     };
     if (kIsWeb) {
       final prefs = await SharedPreferences.getInstance();

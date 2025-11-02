@@ -7,7 +7,6 @@ import '../utils/app_text_styles.dart';
 import '../utils/time_utils.dart';
 import 'due_status_chip.dart';
 import 'event_card.dart';
-import 'since_last_record_text.dart';
 import 'yearly_dot_timeline.dart';
 import 'user_picker_dialog.dart';
 
@@ -134,5 +133,4 @@ class EventTile extends StatelessWidget {
     );
   }
 }
-
 

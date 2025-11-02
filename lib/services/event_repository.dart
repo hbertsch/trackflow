@@ -1,6 +1,7 @@
 import '../models/dot_range.dart';
 import '../models/event_log.dart';
 import '../models/event_type.dart';
+import '../models/mail_settings.dart';
 import '../models/user.dart';
 import 'storage/file_storage.dart';
 
@@ -11,6 +12,7 @@ class EventData {
     required this.dotRange,
     required this.users,
     required this.notificationsEnabled,
+    required this.mailSettings,
   });
 
   final List<EventType> events;
@@ -18,6 +20,7 @@ class EventData {
   final DotRangeOption dotRange;
   final List<AppUser> users;
   final bool notificationsEnabled;
+  final MailSettings? mailSettings;
 }
 
 class EventRepository {
@@ -40,6 +43,11 @@ class EventRepository {
     final settings = raw['settings'] as Map<String, dynamic>? ?? const {};
     final dotRange = DotRangeOption.fromStorage(settings['dotRange'] as String?);
     final notificationsEnabled = settings['notificationsEnabled'] as bool? ?? false;
+    MailSettings? mailSettings;
+    final mailRaw = settings['mail'];
+    if (mailRaw is Map) {
+      mailSettings = MailSettings.fromJson(Map<String, dynamic>.from(mailRaw));
+    }
 
     return EventData(
       events: events,
@@ -47,6 +55,7 @@ class EventRepository {
       dotRange: dotRange,
       users: users,
       notificationsEnabled: notificationsEnabled,
+      mailSettings: mailSettings,
     );
   }
 
@@ -56,6 +65,7 @@ class EventRepository {
     List<EventLog> logs,
     DotRangeOption dotRange,
     bool notificationsEnabled,
+    MailSettings? mailSettings,
   ) {
     return _storage.write({
       'events': events.map((e) => e.toJson()).toList(),
@@ -64,6 +74,7 @@ class EventRepository {
       'settings': {
         'dotRange': dotRange.name,
         'notificationsEnabled': notificationsEnabled,
+        'mail': mailSettings?.toJson(),
       },
     });
   }

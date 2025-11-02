@@ -1,13 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:csv/csv.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/dot_range.dart';
 import '../models/event_log.dart';
 import '../models/event_type.dart';
+import '../models/mail_settings.dart';
 import '../models/user.dart';
 import '../services/event_repository.dart';
+import '../services/mail_service.dart';
 import '../utils/csv_importer.dart';
 import '../utils/icon_utils.dart';
 import '../utils/time_utils.dart';
@@ -28,6 +33,8 @@ class EventController extends ChangeNotifier {
   DotRangeOption _dotRange = DotRangeOption.month;
   bool _notificationsEnabled = false;
   final Set<String> _notifiedEvents = <String>{};
+  MailSettings? _mailSettings;
+  bool _mailSendInProgress = false;
 
   bool get isInitialized => _isInitialized;
   List<EventType> get events => List.unmodifiable(_events);
@@ -36,6 +43,7 @@ class EventController extends ChangeNotifier {
   DotRangeOption get dotRange => _dotRange;
   bool get hasMultipleUsers => _users.length > 1;
   bool get notificationsEnabled => _notificationsEnabled;
+  MailSettings? get mailSettings => _mailSettings;
 
   static const List<int> _fallbackColors = [
     0xFFFF5252, // Vivid red
@@ -76,10 +84,12 @@ class EventController extends ChangeNotifier {
     _users = data.users;
     _dotRange = data.dotRange;
     _notificationsEnabled = data.notificationsEnabled;
+    _mailSettings = data.mailSettings;
     _isInitialized = true;
     _startTicker();
     notifyListeners();
     _checkNotifications();
+    _checkScheduledMail();
   }
 
   void _startTicker() {
@@ -88,6 +98,7 @@ class EventController extends ChangeNotifier {
       _now = DateTime.now();
       notifyListeners();
       _checkNotifications();
+      _checkScheduledMail();
     });
   }
 
@@ -279,6 +290,21 @@ class EventController extends ChangeNotifier {
     return 'Due in ${formatElapsed(remaining)}';
   }
 
+  String buildCsvFor(EventType event, List<EventLog> logs) {
+    final rows = <List<String>>[
+      ['Event', 'Timestamp (ISO8601)', 'User', 'Note'],
+      ...logs.map(
+        (log) => [
+          event.name,
+          log.timestamp.toIso8601String(),
+          userById(log.userId)?.name ?? '',
+          log.note ?? '',
+        ],
+      ),
+    ];
+    return const ListToCsvConverter().convert(rows);
+  }
+
   EventType? _findEventByName(String name) {
     final target = name.toLowerCase().trim();
     try {
@@ -332,7 +358,131 @@ class EventController extends ChangeNotifier {
   }
 
   Future<void> _persist() async {
-    await repository.persist(_events, _users, _logs, _dotRange, _notificationsEnabled);
+    await repository.persist(
+      _events,
+      _users,
+      _logs,
+      _dotRange,
+      _notificationsEnabled,
+      _mailSettings,
+    );
+  }
+
+  Future<void> saveMailSettings(MailSettings settings) async {
+    _mailSettings = settings;
+    await _persist();
+    notifyListeners();
+    _checkScheduledMail();
+  }
+
+  Future<void> clearMailSettings() async {
+    if (_mailSettings == null) return;
+    _mailSettings = null;
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> sendMailTest({MailSettings? tempSettings}) async {
+    if (kIsWeb) {
+      throw UnsupportedError('Mail sending is not supported on web builds.');
+    }
+    if (_mailSendInProgress) {
+      throw StateError('Another mail send is still running.');
+    }
+    final settings = tempSettings ?? _mailSettings;
+    if (settings == null || !settings.hasCredentials) {
+      throw StateError('Mail configuration is incomplete.');
+    }
+    _mailSendInProgress = true;
+    try {
+      await _sendMail(settings, isTest: true);
+    } finally {
+      _mailSendInProgress = false;
+    }
+  }
+
+  Future<void> _sendScheduledMail(MailSettings settings) async {
+    if (kIsWeb) return;
+    if (_mailSendInProgress) return;
+    _mailSendInProgress = true;
+    try {
+      await _sendMail(settings, isTest: false);
+      _mailSettings = settings.copyWith(lastSentAt: DateTime.now());
+      await _persist();
+      notifyListeners();
+    } finally {
+      _mailSendInProgress = false;
+    }
+  }
+
+  Future<void> _sendMail(MailSettings settings, {required bool isTest}) async {
+    final attachments = _buildMailAttachments();
+    final subject = isTest
+        ? 'TimeGap test export'
+        : 'TimeGap ${settings.frequency.label.toLowerCase()} export';
+    final body = StringBuffer()
+      ..writeln('Hello,')
+      ..writeln()
+      ..writeln(
+        isTest
+            ? 'This is a test email from TimeGap with your current event logs.'
+            : 'Attached you will find the ${settings.frequency.label.toLowerCase()} export of your TimeGap events.',
+      )
+      ..writeln()
+      ..writeln('Generated at ${_now.toIso8601String()}.')
+      ..writeln('Events included: ${_events.isEmpty ? 'None' : _events.map((e) => e.name).join(', ')}.')
+      ..writeln();
+    if (attachments.isEmpty) {
+      body.writeln('No logs were available, so no CSV attachments were added.');
+    }
+
+    await MailService.instance.sendExport(
+      settings: settings,
+      subject: subject,
+      body: body.toString(),
+      attachments: attachments,
+    );
+  }
+
+  void _checkScheduledMail() {
+    final settings = _mailSettings;
+    if (settings == null || !settings.canSchedule) {
+      return;
+    }
+    if (kIsWeb || _mailSendInProgress) {
+      return;
+    }
+    if (!settings.isDue(_now)) {
+      return;
+    }
+    unawaited(_sendScheduledMail(settings));
+  }
+
+  List<MailAttachment> _buildMailAttachments() {
+    final attachments = <MailAttachment>[];
+    for (final event in _events) {
+      final logs = logsForEvent(event.id);
+      if (logs.isEmpty) {
+        continue;
+      }
+      final csv = buildCsvFor(event, logs);
+      attachments.add(
+        MailAttachment(
+          filename: '${_sanitizeFileName(event.name)}.csv',
+          bytes: utf8.encode(csv),
+          mimeType: 'text/csv',
+        ),
+      );
+    }
+    return attachments;
+  }
+
+  String _sanitizeFileName(String input) {
+    final sanitized = input.replaceAll(RegExp(r'[^a-zA-Z0-9._-]+'), '_');
+    if (sanitized.isEmpty) {
+      return 'event';
+    }
+    return sanitized;
   }
 
   void _checkNotifications() {
