@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/event_type.dart';
+import '../utils/app_message.dart';
 import '../utils/app_text_styles.dart';
 import '../utils/icon_utils.dart';
 
@@ -326,8 +327,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
     if (_targetController.text.trim().isNotEmpty) {
       final targetValue = int.tryParse(_targetController.text.trim());
       if (targetValue == null || targetValue <= 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Target interval must be a positive number.')),
+        AppMessage.show(
+          context,
+          message: 'Target interval must be a positive number.',
+          isError: true,
         );
         return;
       }

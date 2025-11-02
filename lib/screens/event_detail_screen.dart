@@ -5,6 +5,7 @@ import '../models/dot_range.dart';
 import '../models/event_log.dart';
 import '../models/event_type.dart';
 import '../state/event_controller.dart';
+import '../utils/app_message.dart';
 import '../utils/app_text_styles.dart';
 import '../utils/time_utils.dart';
 import '../widgets/due_status_chip.dart';
@@ -147,7 +148,6 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 
   Future<void> _logEvent(BuildContext context, EventType event, String note) async {
     final controller = context.read<EventController>();
-    final messenger = ScaffoldMessenger.of(context);
     final trimmed = note.trim();
     final users = controller.users;
     String? userId;
@@ -165,16 +165,17 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     }
     await controller.logEvent(event.id, note: trimmed, userId: userId);
     _noteController.clear();
-    if (!mounted) return;
-    messenger.showSnackBar(
-      SnackBar(content: Text('Logged "${event.name}"')),
+    if (!context.mounted) return;
+    AppMessage.show(
+      context,
+      message: 'Logged "${event.name}"',
     );
   }
 
   Future<void> _editEvent(EventType event) async {
     final controller = context.read<EventController>();
-    final messenger = ScaffoldMessenger.of(context);
-    final updated = await Navigator.of(context).push<EventType?>(
+    final overlayContext = context;
+    final updated = await Navigator.of(overlayContext).push<EventType?>(
       MaterialPageRoute(
         builder: (_) => EventFormScreen(
           initialEvent: event,
@@ -191,10 +192,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         ),
       ),
     );
-    if (!mounted) return;
+    if (!overlayContext.mounted) return;
     if (updated != null) {
-      messenger.showSnackBar(
-        SnackBar(content: Text('Updated "${updated.name}"')),
+      AppMessage.show(
+        overlayContext,
+        message: 'Updated "${updated.name}"',
       );
     }
   }
@@ -219,17 +221,19 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         ],
       ),
     );
-    if (!mounted || confirmed != true) return;
+    if (!context.mounted || confirmed != true) return;
     await controller.deleteEvent(event.id);
-    if (!mounted) return;
+    if (!context.mounted) return;
     navigator.pop();
   }
 
   Future<void> _exportLogs(EventType event, List<EventLog> logs) async {
     final controller = context.read<EventController>();
     if (logs.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Log the event at least once to export history.')),
+      AppMessage.show(
+        context,
+        message: 'Log the event at least once to export history.',
+        isError: true,
       );
       return;
     }

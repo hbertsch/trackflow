@@ -5,6 +5,7 @@ import '../models/event_type.dart';
 import '../state/event_controller.dart';
 import '../utils/app_text_styles.dart';
 import '../utils/time_utils.dart';
+import '../utils/app_message.dart';
 import 'due_status_chip.dart';
 import 'event_card.dart';
 import 'yearly_dot_timeline.dart';
@@ -55,7 +56,6 @@ class EventTile extends StatelessWidget {
 
   Future<void> _logEvent(BuildContext context) async {
     final controller = context.read<EventController>();
-    final messenger = ScaffoldMessenger.of(context);
     final users = controller.users;
     String? userId;
     if (controller.hasMultipleUsers) {
@@ -72,11 +72,10 @@ class EventTile extends StatelessWidget {
     }
 
     await controller.logEvent(event.id, userId: userId);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text('Logged "${event.name}"'),
-        duration: const Duration(seconds: 2),
-      ),
+    if (!context.mounted) return;
+    AppMessage.show(
+      context,
+      message: 'Logged "${event.name}"',
     );
   }
 
@@ -133,4 +132,3 @@ class EventTile extends StatelessWidget {
     );
   }
 }
-

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/mail_settings.dart';
+import '../utils/app_message.dart';
 import '../state/event_controller.dart';
 
 class MailSettingsSheet extends StatefulWidget {
@@ -268,9 +269,7 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
       return;
     }
     setState(() => _saving = true);
-    final rootMessenger = ScaffoldMessenger.of(widget.rootContext);
-    final localMessenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
+    final rootContext = widget.rootContext;
     final controller = widget.rootContext.read<EventController>();
     final settings = _buildSettings();
     final initial = controller.mailSettings;
@@ -284,15 +283,15 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
           ? settings.copyWith(clearLastSentAt: true)
           : settings.copyWith(lastSentAt: initial.lastSentAt);
       await controller.saveMailSettings(adjusted);
-      if (!mounted) return;
-      rootMessenger.showSnackBar(
-        const SnackBar(content: Text('Mail configuration saved.')),
-      );
-      navigator.pop();
+      if (!mounted || !rootContext.mounted) return;
+      AppMessage.show(rootContext, message: 'Mail configuration saved.');
+      Navigator.of(context).pop();
     } catch (error) {
-      if (!mounted) return;
-      localMessenger.showSnackBar(
-        SnackBar(content: Text('Could not save settings: $error')),
+      if (!mounted || !rootContext.mounted) return;
+      AppMessage.show(
+        rootContext,
+        message: 'Could not save settings: $error',
+        isError: true,
       );
     } finally {
       if (mounted) {
@@ -303,21 +302,19 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
 
   Future<void> _handleClear() async {
     setState(() => _saving = true);
-    final rootMessenger = ScaffoldMessenger.of(widget.rootContext);
-    final localMessenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
+    final rootContext = widget.rootContext;
     final controller = widget.rootContext.read<EventController>();
     try {
       await controller.clearMailSettings();
-      if (!mounted) return;
-      rootMessenger.showSnackBar(
-        const SnackBar(content: Text('Mail configuration removed.')),
-      );
-      navigator.pop();
+      if (!mounted || !rootContext.mounted) return;
+      AppMessage.show(rootContext, message: 'Mail configuration removed.');
+      Navigator.of(context).pop();
     } catch (error) {
-      if (!mounted) return;
-      localMessenger.showSnackBar(
-        SnackBar(content: Text('Could not clear settings: $error')),
+      if (!mounted || !rootContext.mounted) return;
+      AppMessage.show(
+        rootContext,
+        message: 'Could not clear settings: $error',
+        isError: true,
       );
     } finally {
       if (mounted) {
@@ -331,18 +328,18 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
       return;
     }
     setState(() => _sendingTest = true);
-    final localMessenger = ScaffoldMessenger.of(context);
+    final rootContext = widget.rootContext;
     final controller = widget.rootContext.read<EventController>();
     try {
       await controller.sendMailTest(tempSettings: _buildSettings());
-      if (!mounted) return;
-      localMessenger.showSnackBar(
-        const SnackBar(content: Text('Test mail sent.')),
-      );
+      if (!mounted || !rootContext.mounted) return;
+      AppMessage.show(rootContext, message: 'Test mail sent.');
     } catch (error) {
-      if (!mounted) return;
-      localMessenger.showSnackBar(
-        SnackBar(content: Text('Failed to send test mail: $error')),
+      if (!mounted || !rootContext.mounted) return;
+      AppMessage.show(
+        rootContext,
+        message: 'Failed to send test mail: $error',
+        isError: true,
       );
     } finally {
       if (mounted) {

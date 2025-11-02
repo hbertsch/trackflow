@@ -7,6 +7,7 @@ import '../models/mail_settings.dart';
 import '../models/user.dart';
 import '../state/event_controller.dart';
 import '../utils/app_text_styles.dart';
+import '../utils/app_message.dart';
 import '../widgets/event_tile.dart';
 import '../widgets/mail_settings_sheet.dart';
 import 'event_detail_screen.dart';
@@ -84,8 +85,9 @@ class HomeScreen extends StatelessWidget {
       ),
     );
     if (result != null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Created "${result.name}"')),
+      AppMessage.show(
+        context,
+        message: 'Created "${result.name}"',
       );
     }
   }
@@ -316,22 +318,21 @@ Future<void> _populateWithSampleData(BuildContext sheetContext, BuildContext roo
       return;
     }
     Navigator.of(sheetContext).pop();
-    ScaffoldMessenger.of(rootContext).showSnackBar(
-      SnackBar(
-        content: Text(
-          summary.eventsAdded == 0 && summary.logsAdded == 0
-              ? 'Sample data already present.'
-              : 'Added ${summary.eventsAdded} sample event${summary.eventsAdded == 1 ? '' : 's'} '
-                  'with ${summary.logsAdded} log${summary.logsAdded == 1 ? '' : 's'}.',
-        ),
-      ),
+    AppMessage.show(
+      rootContext,
+      message: summary.eventsAdded == 0 && summary.logsAdded == 0
+          ? 'Sample data already present.'
+          : 'Added ${summary.eventsAdded} sample event${summary.eventsAdded == 1 ? '' : 's'} '
+              'with ${summary.logsAdded} log${summary.logsAdded == 1 ? '' : 's'}.',
     );
   } catch (error) {
     if (!rootContext.mounted) {
       return;
     }
-    ScaffoldMessenger.of(rootContext).showSnackBar(
-      SnackBar(content: Text('Could not add sample data: $error')),
+    AppMessage.show(
+      rootContext,
+      message: 'Could not add sample data: $error',
+      isError: true,
     );
   }
 }
@@ -342,8 +343,9 @@ Future<void> _importFromCsv(BuildContext sheetContext, BuildContext rootContext)
     final content = await pickCsvFile();
     if (content == null) {
       if (!rootContext.mounted) return;
-      ScaffoldMessenger.of(rootContext).showSnackBar(
-        const SnackBar(content: Text('CSV import is currently supported on web browsers.')),
+      AppMessage.show(
+        rootContext,
+        message: 'CSV import is currently supported on web browsers.',
       );
       return;
     }
@@ -357,20 +359,19 @@ Future<void> _importFromCsv(BuildContext sheetContext, BuildContext rootContext)
       return;
     }
     Navigator.of(sheetContext).pop();
-    ScaffoldMessenger.of(rootContext).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Imported ${summary.eventNames.join(', ')} '
-          '(${summary.logsAdded} log${summary.logsAdded == 1 ? '' : 's'}).',
-        ),
-      ),
+    AppMessage.show(
+      rootContext,
+      message:
+          'Imported ${summary.eventNames.join(', ')} (${summary.logsAdded} log${summary.logsAdded == 1 ? '' : 's'}).',
     );
   } catch (error) {
     if (!rootContext.mounted) {
       return;
     }
-    ScaffoldMessenger.of(rootContext).showSnackBar(
-      SnackBar(content: Text('CSV import failed: $error')),
+    AppMessage.show(
+      rootContext,
+      message: 'CSV import failed: $error',
+      isError: true,
     );
   }
 }
