@@ -8,53 +8,59 @@ class IconOption {
 }
 
 const List<IconOption> kIconOptions = [
-  // Wellness & health
+  // Health & Medical (8 icons)
   IconOption(name: 'medication', icon: Icons.medication),
-  IconOption(name: 'vitamin', icon: Icons.local_hospital),
-  IconOption(name: 'hydration', icon: Icons.water_drop),
-  IconOption(name: 'water', icon: Icons.opacity),
-  IconOption(name: 'nutrition', icon: Icons.restaurant),
-  IconOption(name: 'sleep', icon: Icons.bedtime),
-  IconOption(name: 'meditation', icon: Icons.spa),
+  IconOption(name: 'vitamins', icon: Icons.science),
+  IconOption(name: 'thermometer', icon: Icons.thermostat),
+  IconOption(name: 'doctor', icon: Icons.local_hospital),
   IconOption(name: 'therapy', icon: Icons.psychology),
-  IconOption(name: 'doctor', icon: Icons.medical_information),
+  IconOption(name: 'phone', icon: Icons.phone),
+  IconOption(name: 'heart_rate', icon: Icons.monitor_heart),
+  IconOption(name: 'timer', icon: Icons.timer),
 
-  // Movement & habits
-  IconOption(name: 'exercise', icon: Icons.fitness_center),
-  IconOption(name: 'stretch', icon: Icons.accessibility_new),
-  IconOption(name: 'mindfulness', icon: Icons.self_improvement),
-  IconOption(name: 'steps', icon: Icons.directions_walk),
-  IconOption(name: 'yoga', icon: Icons.self_improvement_outlined),
+  // Personal Care & Hygiene (6 icons)
+  IconOption(name: 'shower', icon: Icons.shower),
+  IconOption(name: 'toothbrush', icon: Icons.sanitizer), // Best available alternative
+  IconOption(name: 'skincare', icon: Icons.face),
+  IconOption(name: 'haircut', icon: Icons.content_cut),
+  IconOption(name: 'sleep', icon: Icons.bedtime),
+  IconOption(name: 'spa', icon: Icons.spa),
+
+  // Nutrition & Hydration (5 icons)
+  IconOption(name: 'water', icon: Icons.water_drop),
+  IconOption(name: 'meal', icon: Icons.restaurant),
+  IconOption(name: 'coffee', icon: Icons.coffee),
+  IconOption(name: 'snack', icon: Icons.fastfood),
+  IconOption(name: 'supplement', icon: Icons.science),
+
+  // Exercise & Movement (6 icons)
+  IconOption(name: 'workout', icon: Icons.fitness_center),
+  IconOption(name: 'running', icon: Icons.directions_run),
+  IconOption(name: 'walking', icon: Icons.directions_walk),
   IconOption(name: 'cycling', icon: Icons.directions_bike),
-  IconOption(name: 'sports', icon: Icons.sports_soccer),
+  IconOption(name: 'yoga', icon: Icons.self_improvement),
+  IconOption(name: 'stretching', icon: Icons.accessibility_new),
 
-  // Home & tasks
-  IconOption(name: 'plant', icon: Icons.local_florist),
+  // Home & Chores (5 icons)
   IconOption(name: 'cleaning', icon: Icons.cleaning_services),
   IconOption(name: 'laundry', icon: Icons.local_laundry_service),
-  IconOption(name: 'pets', icon: Icons.pets),
+  IconOption(name: 'plant_care', icon: Icons.local_florist),
+  IconOption(name: 'pet_care', icon: Icons.pets),
   IconOption(name: 'groceries', icon: Icons.shopping_cart),
-  IconOption(name: 'cooking', icon: Icons.restaurant_menu),
-  IconOption(name: 'commute', icon: Icons.directions_car),
 
-  // Learning & hobbies
-  IconOption(name: 'piano', icon: Icons.piano),
-  IconOption(name: 'journal', icon: Icons.menu_book),
-  IconOption(name: 'reading', icon: Icons.menu_book_outlined),
-  IconOption(name: 'coding', icon: Icons.computer),
-  IconOption(name: 'art', icon: Icons.palette_outlined),
-  IconOption(name: 'gaming', icon: Icons.sports_esports),
-  IconOption(name: 'photography', icon: Icons.photo_camera),
-  IconOption(name: 'travel', icon: Icons.flight_takeoff),
-
-  // Social & admin
-  IconOption(name: 'call', icon: Icons.call),
+  // Work & Productivity (4 icons)
+  IconOption(name: 'work', icon: Icons.work),
   IconOption(name: 'meeting', icon: Icons.groups),
-  IconOption(name: 'finance', icon: Icons.account_balance_wallet),
-  IconOption(name: 'reminder', icon: Icons.notifications),
-  IconOption(name: 'birthday', icon: Icons.cake),
-  IconOption(name: 'documents', icon: Icons.folder),
-  IconOption(name: 'custom', icon: Icons.widgets),
+  IconOption(name: 'email', icon: Icons.email),
+  IconOption(name: 'deadline', icon: Icons.schedule),
+
+  // Hobbies & Learning (6 icons)
+  IconOption(name: 'reading', icon: Icons.menu_book),
+  IconOption(name: 'music', icon: Icons.music_note),
+  IconOption(name: 'art', icon: Icons.palette),
+  IconOption(name: 'photography', icon: Icons.photo_camera),
+  IconOption(name: 'gaming', icon: Icons.sports_esports),
+  IconOption(name: 'cooking', icon: Icons.restaurant_menu),
 ];
 
 IconData iconFromName(String name) {
