@@ -42,6 +42,11 @@ class NotificationService {
   }
 
   Future<void> requestPermissions() async {
+    if (Platform.isAndroid) {
+      final androidPlugin =
+          _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      await androidPlugin?.requestNotificationsPermission();
+    }
     if (Platform.isIOS || Platform.isMacOS) {
       await _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.
           requestPermissions(alert: true, badge: true, sound: true);
