@@ -96,7 +96,7 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Enter the SMTP credentials that TimeGap should use to send CSV exports.',
+                  'Enter the SMTP credentials that TrackFlow should use to send CSV exports.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

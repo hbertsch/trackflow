@@ -41,6 +41,6 @@ flutter_launcher_icons:
     generate: true
   web:
     generate: true
-  image_path: appicon/Time_Gap_App_Icon.png
+  image_path: appicon/AppLogo.png
   remove_alpha_ios: true
   min_sdk_android: 21

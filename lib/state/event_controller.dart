@@ -418,15 +418,15 @@ class EventController extends ChangeNotifier {
   Future<void> _sendMail(MailSettings settings, {required bool isTest}) async {
     final attachments = _buildMailAttachments();
     final subject = isTest
-        ? 'TimeGap test export'
-        : 'TimeGap ${settings.frequency.label.toLowerCase()} export';
+        ? 'TrackFlow test export'
+        : 'TrackFlow ${settings.frequency.label.toLowerCase()} export';
     final body = StringBuffer()
       ..writeln('Hello,')
       ..writeln()
       ..writeln(
         isTest
-            ? 'This is a test email from TimeGap with your current event logs.'
-            : 'Attached you will find the ${settings.frequency.label.toLowerCase()} export of your TimeGap events.',
+            ? 'This is a test email from TrackFlow with your current event logs.'
+            : 'Attached you will find the ${settings.frequency.label.toLowerCase()} export of your TrackFlow events.',
       )
       ..writeln()
       ..writeln('Generated at ${_now.toIso8601String()}.')

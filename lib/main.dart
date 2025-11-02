@@ -14,13 +14,13 @@ Future<void> main() async {
   runApp(
     ChangeNotifierProvider(
       create: (_) => EventController(repository: repository)..initialize(),
-      child: const TimeGapApp(),
+      child: const TrackFlowApp(),
     ),
   );
 }
 
-class TimeGapApp extends StatelessWidget {
-  const TimeGapApp({super.key});
+class TrackFlowApp extends StatelessWidget {
+  const TrackFlowApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +50,7 @@ class TimeGapApp extends StatelessWidget {
     );
 
     return MaterialApp(
-      title: 'TimeGap',
+      title: 'TrackFlow',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.dark,
       theme: darkTheme,

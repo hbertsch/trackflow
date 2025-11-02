@@ -6,9 +6,10 @@ import '../models/event_type.dart';
 import '../models/mail_settings.dart';
 import '../models/user.dart';
 import '../state/event_controller.dart';
-import '../utils/app_text_styles.dart';
 import '../utils/app_message.dart';
+import '../utils/app_text_styles.dart';
 import '../widgets/event_tile.dart';
+import '../widgets/gradient_text.dart';
 import '../widgets/mail_settings_sheet.dart';
 import 'event_detail_screen.dart';
 import 'event_form_screen.dart';
@@ -24,7 +25,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('TimeGap'),
+        title: const _TrackFlowTitle(),
         actions: [
           IconButton(
             icon: const Icon(Icons.person_outline),
@@ -149,6 +150,42 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+class _TrackFlowTitle extends StatelessWidget {
+  const _TrackFlowTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).appBarTheme.titleTextStyle ??
+        Theme.of(context).textTheme.titleLarge;
+    final resolvedStyle = style ?? const TextStyle(fontSize: 20, fontWeight: FontWeight.w600);
+
+    return RichText(
+      text: TextSpan(
+        style: resolvedStyle,
+        children: [
+          TextSpan(text: 'Track', style: resolvedStyle),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.baseline,
+            baseline: TextBaseline.alphabetic,
+            child: GradientText(
+              'Flow',
+              style: resolvedStyle.copyWith(fontWeight: FontWeight.w700),
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFF27F5FF),
+                  Color(0xFF11C8E8),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _EmptyState extends StatelessWidget {
   const _EmptyState();
 
@@ -172,7 +209,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Add an activity like "Took medication" or "Watered plants". Tap the tile anytime to log it instantly.',
+              'Add an activity like "Took medication" or "Watered plants". Tap the tile anytime to log it instantly or open the details to add a note to the current event.',
               textAlign: TextAlign.center,
               style: AppTextStyles.body(context),
             ),

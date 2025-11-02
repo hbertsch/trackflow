@@ -1,6 +1,6 @@
-# TimeGap - Development Guide
+# TrackFlow - Development Guide
 
-This guide contains all the commands and instructions needed to develop, build, and deploy the TimeGap Flutter application.
+This guide contains all the commands and instructions needed to develop, build, and deploy the TrackFlow Flutter application.
 
 ## Prerequisites
 
