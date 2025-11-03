@@ -32,7 +32,7 @@ class IntervalChart extends StatelessWidget {
           barTouchData: BarTouchData(
             enabled: true,
             touchTooltipData: BarTouchTooltipData(
-              tooltipBgColor: Colors.black87,
+              getTooltipColor: (_) => Colors.black87,
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                 final hours = rod.toY;
                 final duration = Duration(minutes: (hours * 60).round());
