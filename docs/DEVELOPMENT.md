@@ -91,6 +91,7 @@ Exports are generated locally—no cloud service is required.
 - **Populate app with sample data** adds three demo events with recent logs.  
 - CSV import accepts TrackFlow’s CSV schema (event name, timestamp ISO8601, user, note, icon, color).
 - Each export/import preserves user attribution and notes.
+- Event order is stored via `EventType.sortOrder`. Use `EventController.reorderEvents` (wired to the home screen drag handle) to move tiles; always ensure new events get an increasing `sortOrder`.
 
 ---
 

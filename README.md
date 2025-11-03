@@ -16,6 +16,7 @@ Log events with a single tap, stay on top of overdue activities, and review beau
 - **CSV export/import** with notes and user data.
 - **SMTP exports** – schedule weekly/monthly history emails or send a test instantly.
 - **Sample data generator** for quick demos.
+- **Drag-and-drop ordering** – rearrange event tiles with the grab handle; order persists across devices.
 - **English & German** localisation with in-app language toggle.
 - Runs on **Android, iOS, Web, macOS, Windows, and Linux** (Flutter).
 
@@ -86,6 +87,7 @@ The version bump script updates `pubspec.yaml` (from `1.0.0+1` → `1.0.1+2`, et
 
 ### Logging & history
 - Tap an event tile to log immediately.
+- Drag the handle on the right edge of a tile to change the order; the layout persists across restarts.
 - On detail screen, add notes before logging, review bar chart intervals, delete entries, export CSV.
 - If more than one user exists, TrackFlow prompts for attribution when logging.
 

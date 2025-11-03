@@ -14,7 +14,7 @@ class EventCard extends StatelessWidget {
     this.bottomRightOverlay,
     this.onTap,
     this.margin = const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    this.topPadding = const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+    this.topPadding = const EdgeInsets.fromLTRB(20, 16, 20, 16),
     this.bodyPadding = const EdgeInsets.fromLTRB(20, 20, 20, 24),
   });
 
