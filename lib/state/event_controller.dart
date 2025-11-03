@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:csv/csv.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:medi_tracker/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/dot_range.dart';
@@ -35,6 +36,7 @@ class EventController extends ChangeNotifier {
   final Set<String> _notifiedEvents = <String>{};
   MailSettings? _mailSettings;
   bool _mailSendInProgress = false;
+  Locale? _locale;
 
   bool get isInitialized => _isInitialized;
   List<EventType> get events => List.unmodifiable(_events);
@@ -44,6 +46,7 @@ class EventController extends ChangeNotifier {
   bool get hasMultipleUsers => _users.length > 1;
   bool get notificationsEnabled => _notificationsEnabled;
   MailSettings? get mailSettings => _mailSettings;
+  Locale? get locale => _locale;
 
   static const List<int> _fallbackColors = [
     0xFFFF5252, // Vivid red
@@ -68,6 +71,8 @@ class EventController extends ChangeNotifier {
     0xFFB71C1C, // Deep crimson
   ];
 
+  static const List<String> _supportedLocaleCodes = ['en', 'de'];
+
   AppUser? userById(String? id) {
     if (id == null) return null;
     try {
@@ -85,6 +90,7 @@ class EventController extends ChangeNotifier {
     _dotRange = data.dotRange;
     _notificationsEnabled = data.notificationsEnabled;
     _mailSettings = data.mailSettings;
+    _locale = _localeFromCode(data.languageCode);
     _isInitialized = true;
     _startTicker();
     notifyListeners();
@@ -275,19 +281,19 @@ class EventController extends ChangeNotifier {
     return _now.difference(latest.timestamp);
   }
 
-  String? dueStatusFor(EventType event) {
+  String? dueStatusFor(EventType event, AppLocalizations l10n) {
     final target = event.targetInterval;
     if (target == null) return null;
     final elapsed = elapsedSinceLast(event.id);
     if (elapsed == null) {
-      return 'Not yet logged';
+      return l10n.dueStatusNotLogged;
     }
     if (elapsed >= target) {
       final overdue = elapsed - target;
-      return 'Overdue by ${formatElapsed(overdue)}';
+      return l10n.dueStatusOverdue(formatElapsed(overdue, l10n));
     }
     final remaining = target - elapsed;
-    return 'Due in ${formatElapsed(remaining)}';
+    return l10n.dueStatusRemaining(formatElapsed(remaining, l10n));
   }
 
   String buildCsvFor(EventType event, List<EventLog> logs) {
@@ -357,6 +363,15 @@ class EventController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setLocale(Locale? locale) async {
+    final code = _codeFromLocale(locale);
+    final currentCode = _codeFromLocale(_locale);
+    if (code == currentCode) return;
+    _locale = _localeFromCode(code);
+    await _persist();
+    notifyListeners();
+  }
+
   Future<void> _persist() async {
     await repository.persist(
       _events,
@@ -365,6 +380,7 @@ class EventController extends ChangeNotifier {
       _dotRange,
       _notificationsEnabled,
       _mailSettings,
+      _codeFromLocale(_locale),
     );
   }
 
@@ -383,8 +399,9 @@ class EventController extends ChangeNotifier {
   }
 
   Future<void> sendMailTest({MailSettings? tempSettings}) async {
+    final l10n = await _loadLocalizations();
     if (kIsWeb) {
-      throw UnsupportedError('Mail sending is not supported on web builds.');
+      throw UnsupportedError(l10n.mailWebUnsupported);
     }
     if (_mailSendInProgress) {
       throw StateError('Another mail send is still running.');
@@ -395,7 +412,7 @@ class EventController extends ChangeNotifier {
     }
     _mailSendInProgress = true;
     try {
-      await _sendMail(settings, isTest: true);
+      await _sendMail(settings, l10n: l10n, isTest: true);
     } finally {
       _mailSendInProgress = false;
     }
@@ -406,7 +423,8 @@ class EventController extends ChangeNotifier {
     if (_mailSendInProgress) return;
     _mailSendInProgress = true;
     try {
-      await _sendMail(settings, isTest: false);
+      final l10n = await _loadLocalizations();
+      await _sendMail(settings, l10n: l10n, isTest: false);
       _mailSettings = settings.copyWith(lastSentAt: DateTime.now());
       await _persist();
       notifyListeners();
@@ -415,26 +433,33 @@ class EventController extends ChangeNotifier {
     }
   }
 
-  Future<void> _sendMail(MailSettings settings, {required bool isTest}) async {
+  Future<void> _sendMail(
+    MailSettings settings, {
+    required bool isTest,
+    required AppLocalizations l10n,
+  }) async {
     final attachments = _buildMailAttachments();
+    final frequencyLabel = settings.frequency.localizedLabel(l10n);
     final subject = isTest
-        ? 'TrackFlow test export'
-        : 'TrackFlow ${settings.frequency.label.toLowerCase()} export';
+        ? l10n.mailSubjectTest
+        : l10n.mailSubjectAuto(frequencyLabel);
     final body = StringBuffer()
-      ..writeln('Hello,')
+      ..writeln(l10n.mailBodyGreeting)
       ..writeln()
       ..writeln(
         isTest
-            ? 'This is a test email from TrackFlow with your current event logs.'
-            : 'Attached you will find the ${settings.frequency.label.toLowerCase()} export of your TrackFlow events.',
+            ? l10n.mailBodyTestIntro
+            : l10n.mailBodyAutoIntro(frequencyLabel),
       )
       ..writeln()
-      ..writeln('Generated at ${_now.toIso8601String()}.')
-      ..writeln('Events included: ${_events.isEmpty ? 'None' : _events.map((e) => e.name).join(', ')}.')
-      ..writeln();
-    if (attachments.isEmpty) {
-      body.writeln('No logs were available, so no CSV attachments were added.');
+      ..writeln(l10n.mailBodyGeneratedAt(_now.toIso8601String()));
+
+    if (_events.isEmpty) {
+      body.writeln(l10n.mailBodyEventsNone);
+    } else {
+      body.writeln(l10n.mailBodyEventsIncluded(_events.map((e) => e.name).join(', ')));
     }
+    body.writeln();
 
     await MailService.instance.sendExport(
       settings: settings,
@@ -442,6 +467,12 @@ class EventController extends ChangeNotifier {
       body: body.toString(),
       attachments: attachments,
     );
+  }
+
+  Future<AppLocalizations> _loadLocalizations() {
+    final platformLocale = WidgetsBinding.instance.platformDispatcher.locale;
+    final code = _codeFromLocale(_locale) ?? _codeFromLocale(platformLocale) ?? 'en';
+    return AppLocalizations.delegate.load(Locale(code));
   }
 
   void _checkScheduledMail() {
@@ -483,6 +514,18 @@ class EventController extends ChangeNotifier {
       return 'event';
     }
     return sanitized;
+  }
+
+  Locale? _localeFromCode(String? code) {
+    if (code == null) return null;
+    if (!_supportedLocaleCodes.contains(code)) return null;
+    return Locale(code);
+  }
+
+  String? _codeFromLocale(Locale? locale) {
+    if (locale == null) return null;
+    final code = locale.languageCode;
+    return _supportedLocaleCodes.contains(code) ? code : null;
   }
 
   void _checkNotifications() {

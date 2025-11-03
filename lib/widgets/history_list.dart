@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../models/event_log.dart';
 import '../models/user.dart';
+import '../utils/app_localizations_extension.dart';
 import '../utils/app_text_styles.dart';
 
 class HistoryList extends StatelessWidget {
@@ -19,10 +20,11 @@ class HistoryList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (logs.isEmpty) {
       return const _EmptyHistory();
     }
-    final formatter = DateFormat('EEE, MMM d – HH:mm');
+    final formatter = DateFormat.yMMMd(l10n.localeName).add_Hm();
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -79,19 +81,20 @@ class HistoryList extends StatelessWidget {
   }
 
   Future<bool> _confirmDeletion(BuildContext context) async {
+    final l10n = context.l10n;
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete log entry?'),
-        content: const Text('This action cannot be undone.'),
+        title: Text(l10n.historyDeleteDialogTitle),
+        content: Text(l10n.historyDeleteDialogMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -105,11 +108,12 @@ class _EmptyHistory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 40),
       alignment: Alignment.center,
       child: Text(
-        'No history yet. Start logging to build insight.',
+        l10n.historyEmptyMessage,
         style: AppTextStyles.body(context),
       ),
     );
@@ -123,23 +127,24 @@ class _HistoryHeaderRow extends StatelessWidget {
           fontWeight: FontWeight.w600,
           color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
         );
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
           Expanded(
             flex: 2,
-            child: Text('Timestamp', style: textStyle),
+            child: Text(l10n.historyHeaderTimestamp, style: textStyle),
           ),
           const SizedBox(width: 12),
           Expanded(
             flex: 1,
-            child: Text('User', style: textStyle),
+            child: Text(l10n.historyHeaderUser, style: textStyle),
           ),
           const SizedBox(width: 12),
           Expanded(
             flex: 2,
-            child: Text('Note', style: textStyle),
+            child: Text(l10n.historyHeaderNote, style: textStyle),
           ),
           const SizedBox(width: 36), // space for trailing icon
         ],
@@ -164,6 +169,7 @@ class _HistoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
@@ -180,7 +186,7 @@ class _HistoryRow extends StatelessWidget {
           Expanded(
             flex: 1,
             child: Text(
-              (userName != null && userName!.isNotEmpty) ? userName! : '—',
+              (userName != null && userName!.isNotEmpty) ? userName! : l10n.historyPlaceholderDash,
               style: textTheme.bodyMedium,
             ),
           ),
@@ -188,12 +194,13 @@ class _HistoryRow extends StatelessWidget {
           Expanded(
             flex: 2,
             child: Text(
-              (note != null && note!.trim().isNotEmpty) ? note!.trim() : '—',
+              (note != null && note!.trim().isNotEmpty) ? note!.trim() : l10n.historyPlaceholderDash,
               style: textTheme.bodyMedium,
             ),
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
+            tooltip: context.l10n.tooltipDelete,
             onPressed: onDelete,
           ),
         ],

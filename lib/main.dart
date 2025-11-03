@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'package:medi_tracker/l10n/app_localizations.dart';
 
 import 'screens/home_screen.dart';
 import 'services/event_repository.dart';
@@ -49,13 +51,28 @@ class TrackFlowApp extends StatelessWidget {
       ),
     );
 
-    return MaterialApp(
-      title: 'TrackFlow',
-      debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.dark,
-      theme: darkTheme,
-      darkTheme: darkTheme,
-      home: const HomeScreen(),
+    return Consumer<EventController>(
+      builder: (context, controller, _) {
+        return MaterialApp(
+          locale: controller.locale,
+          onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+          debugShowCheckedModeBanner: false,
+          themeMode: ThemeMode.dark,
+          theme: darkTheme,
+          darkTheme: darkTheme,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [
+            Locale('en'),
+            Locale('de'),
+          ],
+          home: const HomeScreen(),
+        );
+      },
     );
   }
 }

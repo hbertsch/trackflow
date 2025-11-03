@@ -5,6 +5,7 @@ import '../models/dot_range.dart';
 import '../models/event_log.dart';
 import '../models/event_type.dart';
 import '../state/event_controller.dart';
+import '../utils/app_localizations_extension.dart';
 import '../utils/app_message.dart';
 import '../utils/app_text_styles.dart';
 import '../utils/time_utils.dart';
@@ -41,6 +42,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   Widget build(BuildContext context) {
     return Consumer<EventController>(
       builder: (context, controller, _) {
+        final l10n = context.l10n;
         EventType? event;
         try {
           event = controller.events.firstWhere((element) => element.id == widget.eventId);
@@ -50,8 +52,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         if (event == null) {
           return Scaffold(
             appBar: AppBar(),
-            body: const Center(
-              child: Text('Event no longer exists.'),
+            body: Center(
+              child: Text(l10n.eventMissingMessage),
             ),
           );
         }
@@ -65,17 +67,17 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             actions: [
               IconButton(
                 icon: const Icon(Icons.ios_share),
-                tooltip: 'Export CSV',
+                tooltip: l10n.tooltipExport,
                 onPressed: _exporting ? null : () => _exportLogs(event!, logs),
               ),
               IconButton(
                 icon: const Icon(Icons.edit_outlined),
-                tooltip: 'Edit',
+                tooltip: l10n.tooltipEdit,
                 onPressed: () => _editEvent(event!),
               ),
               IconButton(
                 icon: const Icon(Icons.delete_outline),
-                tooltip: 'Delete',
+                tooltip: l10n.tooltipDelete,
                 onPressed: () => _deleteEvent(event!),
               ),
             ],
@@ -95,7 +97,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Log note',
+                    l10n.logNoteSectionTitle,
                     style: AppTextStyles.sectionHeader(context),
                   ),
                   const SizedBox(height: 12),
@@ -106,7 +108,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Intervals',
+                    l10n.intervalsSectionTitle,
                     style: AppTextStyles.sectionHeader(context),
                   ),
                   const SizedBox(height: 12),
@@ -116,7 +118,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'History',
+                    l10n.historySectionTitle,
                     style: AppTextStyles.sectionHeader(context),
                   ),
                   const SizedBox(height: 12),
@@ -148,6 +150,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 
   Future<void> _logEvent(BuildContext context, EventType event, String note) async {
     final controller = context.read<EventController>();
+    final l10n = context.l10n;
     final trimmed = note.trim();
     final users = controller.users;
     String? userId;
@@ -155,7 +158,6 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       userId = await showUserPickerDialog(
         context: context,
         users: users,
-        title: 'Who is logging?',
       );
       if (userId == null) {
         return;
@@ -168,7 +170,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     if (!context.mounted) return;
     AppMessage.show(
       context,
-      message: 'Logged "${event.name}"',
+      message: l10n.snackbarEventLogged(event.name),
     );
   }
 
@@ -194,9 +196,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     );
     if (!overlayContext.mounted) return;
     if (updated != null) {
+      final l10n = overlayContext.l10n;
       AppMessage.show(
         overlayContext,
-        message: 'Updated "${updated.name}"',
+        message: l10n.snackbarEventUpdated(updated.name),
       );
     }
   }
@@ -204,23 +207,24 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   Future<void> _deleteEvent(EventType event) async {
     final controller = context.read<EventController>();
     final navigator = Navigator.of(context);
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete event'),
-        content: Text('Delete "${event.name}" and its history? This cannot be undone.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
+      title: Text(l10n.dialogDeleteEventTitle),
+      content: Text(l10n.dialogDeleteEventMessage(event.name)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: Text(l10n.commonDelete),
+        ),
+      ],
+    ),
+  );
     if (!context.mounted || confirmed != true) return;
     await controller.deleteEvent(event.id);
     if (!context.mounted) return;
@@ -232,7 +236,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     if (logs.isEmpty) {
       AppMessage.show(
         context,
-        message: 'Log the event at least once to export history.',
+        message: context.l10n.errorExportNoLogs,
         isError: true,
       );
       return;
@@ -243,8 +247,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       await saveCsv(
         event.name,
         csv,
-        shareTitle: '${event.name} history export',
-        shareSubject: 'History export for ${event.name}',
+        shareTitle: context.l10n.shareHistoryTitle(event.name),
+        shareSubject: context.l10n.shareHistorySubject(event.name),
       );
     } finally {
       if (mounted) {
@@ -271,8 +275,9 @@ class _StatusHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final controller = Provider.of<EventController>(context, listen: false);
-    final dueText = controller.dueStatusFor(event);
+    final dueText = controller.dueStatusFor(event, l10n);
     return EventCard(
       event: event,
       margin: EdgeInsets.zero,
@@ -284,7 +289,7 @@ class _StatusHeader extends StatelessWidget {
       body: [
         const SizedBox(height: 12),
         Text(
-          formatLastTimestamp(latestLog),
+          formatLastTimestamp(latestLog, l10n),
           style: AppTextStyles.body(context),
         ),
         const SizedBox(height: 16),
@@ -298,9 +303,10 @@ class _StatusHeader extends StatelessWidget {
   }
 
   Widget _buildSubtitleWithDue(BuildContext context, Duration? elapsed, String? dueText, EventType event) {
+    final l10n = context.l10n;
     if (elapsed == null) {
       return Text(
-        'Never tracked',
+        l10n.statusNeverTracked,
         style: AppTextStyles.elapsedTime(context),
       );
     }
@@ -318,11 +324,11 @@ class _StatusHeader extends StatelessWidget {
         TextSpan(
           children: [
             TextSpan(
-              text: formatElapsed(elapsed),
+              text: formatElapsed(elapsed, l10n),
               style: timeStyle,
             ),
             TextSpan(
-              text: '  ago',
+              text: '  ${l10n.timeAgoSuffix}',
               style: resolvedLabelStyle,
             ),
           ],
@@ -378,9 +384,9 @@ class _NoteComposerState extends State<_NoteComposer> {
             controller: widget.controller,
             minLines: 1,
             maxLines: 3,
-            decoration: const InputDecoration(
-              hintText: 'Optional note (dose, context, etc.)',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              hintText: context.l10n.noteOptionalHint,
+              border: const OutlineInputBorder(),
             ),
           ),
         ),

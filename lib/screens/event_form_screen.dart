@@ -1,24 +1,55 @@
 import 'package:flutter/material.dart';
+import 'package:medi_tracker/l10n/app_localizations.dart';
 
 import '../models/event_type.dart';
+import '../utils/app_localizations_extension.dart';
 import '../utils/app_message.dart';
 import '../utils/app_text_styles.dart';
 import '../utils/icon_utils.dart';
 
 enum TimeUnit {
-  minutes('minutes', 'min', Duration.microsecondsPerMinute),
-  hours('hours', 'hr', Duration.microsecondsPerHour),
-  days('days', 'day', Duration.microsecondsPerDay);
+  minutes,
+  hours,
+  days;
 
-  const TimeUnit(this.label, this.shortLabel, this.microsecondsPerUnit);
-  
-  final String label;
-  final String shortLabel;
-  final int microsecondsPerUnit;
-  
-  Duration toDuration(int value) => Duration(microseconds: value * microsecondsPerUnit);
-  
-  int fromDuration(Duration duration) => duration.inMicroseconds ~/ microsecondsPerUnit;
+  int get microsecondsPerUnit {
+    switch (this) {
+      case TimeUnit.minutes:
+        return Duration.microsecondsPerMinute;
+      case TimeUnit.hours:
+        return Duration.microsecondsPerHour;
+      case TimeUnit.days:
+        return Duration.microsecondsPerDay;
+    }
+  }
+
+  Duration toDuration(int value) =>
+      Duration(microseconds: value * microsecondsPerUnit);
+
+  int fromDuration(Duration duration) =>
+      duration.inMicroseconds ~/ microsecondsPerUnit;
+
+  String label(AppLocalizations l10n) {
+    switch (this) {
+      case TimeUnit.minutes:
+        return l10n.timeUnitMinutes;
+      case TimeUnit.hours:
+        return l10n.timeUnitHours;
+      case TimeUnit.days:
+        return l10n.timeUnitDays;
+    }
+  }
+
+  String shortLabel(AppLocalizations l10n) {
+    switch (this) {
+      case TimeUnit.minutes:
+        return l10n.timeUnitShortMinutes;
+      case TimeUnit.hours:
+        return l10n.timeUnitShortHours;
+      case TimeUnit.days:
+        return l10n.timeUnitShortDays;
+    }
+  }
 }
 
 class EventFormPayload {
@@ -119,9 +150,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.initialEvent != null;
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Event' : 'New Event'),
+        title: Text(isEditing ? l10n.eventFormEditTitle : l10n.eventFormCreateTitle),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -133,21 +165,21 @@ class _EventFormScreenState extends State<EventFormScreen> {
               children: [
                 TextFormField(
                   controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Name',
-                    hintText: 'e.g. Take medication',
+                  decoration: InputDecoration(
+                    labelText: l10n.eventFormNameLabel,
+                    hintText: l10n.eventFormNameHint,
                   ),
                   textInputAction: TextInputAction.next,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Name is required';
+                      return l10n.eventFormNameValidation;
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Icon',
+                  l10n.eventFormIconSection,
                   style: AppTextStyles.sectionHeader(context),
                 ),
                 const SizedBox(height: 12),
@@ -208,8 +240,8 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   },
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  'Color',
+               Text(
+                  l10n.eventFormColorSection,
                   style: AppTextStyles.sectionHeader(context),
                 ),
                 const SizedBox(height: 12),
@@ -246,13 +278,13 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  'Target interval',
+               Text(
+                  l10n.eventFormTargetSection,
                   style: AppTextStyles.sectionHeader(context),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Optional reminder frequency',
+                  l10n.eventFormTargetSubtitle,
                   style: AppTextStyles.bodySmall(context),
                 ),
                 const SizedBox(height: 12),
@@ -261,9 +293,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
                     Expanded(
                       flex: 2,
                       child: TextFormField(
-                        controller: _targetController,
-                        decoration: const InputDecoration(
-                          hintText: 'e.g. 30',
+                       controller: _targetController,
+                        decoration: InputDecoration(
+                          hintText: l10n.eventFormTargetHintValue,
                         ),
                         keyboardType: TextInputType.number,
                       ),
@@ -279,7 +311,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                         items: TimeUnit.values.map((unit) {
                           return DropdownMenuItem(
                             value: unit,
-                            child: Text(unit.label),
+                            child: Text(unit.label(l10n)),
                           );
                         }).toList(),
                         onChanged: (TimeUnit? newValue) {
@@ -306,7 +338,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                               width: 22,
                               child: CircularProgressIndicator(strokeWidth: 2.5),
                             )
-                          : Text(isEditing ? 'Save changes' : 'Create event'),
+                          : Text(isEditing ? l10n.eventFormSaveChanges : l10n.eventFormCreateEvent),
                     ),
                   ),
                 ),
@@ -322,6 +354,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
+    final l10n = context.l10n;
     
     Duration? targetInterval;
     if (_targetController.text.trim().isNotEmpty) {
@@ -329,7 +362,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
       if (targetValue == null || targetValue <= 0) {
         AppMessage.show(
           context,
-          message: 'Target interval must be a positive number.',
+          message: l10n.eventFormInvalidInterval,
           isError: true,
         );
         return;

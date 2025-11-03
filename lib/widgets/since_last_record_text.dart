@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../utils/app_localizations_extension.dart';
 import '../utils/time_utils.dart';
 
 class SinceLastRecordText extends StatelessWidget {
@@ -8,24 +9,27 @@ class SinceLastRecordText extends StatelessWidget {
     required this.elapsed,
     this.timeStyle,
     this.labelStyle,
-    this.label = 'ago',
-    this.neverLoggedLabel = 'Never tracked',
+    this.label,
+    this.neverLoggedLabel,
   });
 
   final Duration? elapsed;
   final TextStyle? timeStyle;
   final TextStyle? labelStyle;
-  final String label;
-  final String neverLoggedLabel;
+  final String? label;
+  final String? neverLoggedLabel;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final defaultStyle = DefaultTextStyle.of(context).style;
     final effectiveTimeStyle = timeStyle ?? defaultStyle.copyWith(fontWeight: FontWeight.bold);
+    final effectiveLabel = label ?? l10n.timeAgoSuffix;
+    final effectiveNeverLogged = neverLoggedLabel ?? l10n.statusNeverTracked;
 
     if (elapsed == null) {
       return Text(
-        neverLoggedLabel,
+        effectiveNeverLogged,
         style: labelStyle ?? effectiveTimeStyle,
       );
     }
@@ -47,10 +51,10 @@ class SinceLastRecordText extends StatelessWidget {
       TextSpan(
         style: effectiveTimeStyle,
         children: [
-          TextSpan(text: formatElapsed(elapsed)),
+          TextSpan(text: formatElapsed(elapsed, l10n)),
           const TextSpan(text: '  '),
           TextSpan(
-            text: label,
+            text: effectiveLabel,
             style: resolvedLabelStyle,
           ),
         ],

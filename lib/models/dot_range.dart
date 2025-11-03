@@ -1,18 +1,9 @@
+import 'package:medi_tracker/l10n/app_localizations.dart';
+
 enum DotRangeOption {
   week,
   month,
   year;
-
-  String get label {
-    switch (this) {
-      case DotRangeOption.week:
-        return '1 week';
-      case DotRangeOption.month:
-        return '1 month';
-      case DotRangeOption.year:
-        return '1 year';
-    }
-  }
 
   String get shortLabel {
     switch (this) {
@@ -35,6 +26,30 @@ enum DotRangeOption {
         return DotRangeOption.year;
       default:
         return DotRangeOption.month;
+    }
+  }
+}
+
+extension DotRangeOptionLocalization on DotRangeOption {
+  String localizedLabel(AppLocalizations l10n) {
+    switch (this) {
+      case DotRangeOption.week:
+        return l10n.settingsDotRangeWeek;
+      case DotRangeOption.month:
+        return l10n.settingsDotRangeMonth;
+      case DotRangeOption.year:
+        return l10n.settingsDotRangeYear;
+    }
+  }
+
+  String localizedShortLabel(AppLocalizations l10n) {
+    switch (this) {
+      case DotRangeOption.week:
+        return l10n.dotRangeShortWeek;
+      case DotRangeOption.month:
+        return l10n.dotRangeShortMonth;
+      case DotRangeOption.year:
+        return l10n.dotRangeShortYear;
     }
   }
 }

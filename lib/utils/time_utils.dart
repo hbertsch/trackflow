@@ -1,8 +1,9 @@
+import 'package:medi_tracker/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
-String formatElapsed(Duration? duration) {
+String formatElapsed(Duration? duration, AppLocalizations l10n) {
   if (duration == null) {
-    return 'Never';
+    return l10n.timeNever;
   }
   if (duration.inSeconds < 60) {
     return '${duration.inSeconds}s';
@@ -31,9 +32,9 @@ String formatElapsed(Duration? duration) {
   return '${days}d ${hours}h';
 }
 
-String formatLastTimestamp(DateTime? timestamp) {
+String formatLastTimestamp(DateTime? timestamp, AppLocalizations l10n) {
   if (timestamp == null) {
-    return 'Never logged';
+    return l10n.timeNeverLogged;
   }
   final now = DateTime.now();
   final formatter = DateFormat('MMM d • HH:mm');
@@ -41,26 +42,26 @@ String formatLastTimestamp(DateTime? timestamp) {
       timestamp.month == now.month &&
       timestamp.day == now.day) {
     final timeFormatter = DateFormat('HH:mm');
-    return 'Last: Today ${timeFormatter.format(timestamp)}';
+    return l10n.timeLastToday(timeFormatter.format(timestamp));
   }
   if (timestamp.year == now.year &&
       timestamp.month == now.month &&
       timestamp.day == now.day - 1) {
     final timeFormatter = DateFormat('HH:mm');
-    return 'Last: Yesterday ${timeFormatter.format(timestamp)}';
+    return l10n.timeLastYesterday(timeFormatter.format(timestamp));
   }
-  return 'Last: ${formatter.format(timestamp)}';
+  return l10n.timeLastOn(formatter.format(timestamp));
 }
 
-String formatTargetInterval(Duration duration) {
+String formatTargetInterval(Duration duration, AppLocalizations l10n) {
   if (duration.inDays > 0 && duration.inDays * Duration.microsecondsPerDay == duration.inMicroseconds) {
     final days = duration.inDays;
-    return days == 1 ? 'every day' : 'every $days days';
+    return days == 1 ? l10n.intervalEveryDay : l10n.intervalEveryDays(days);
   }
   if (duration.inHours > 0 && duration.inHours * Duration.microsecondsPerHour == duration.inMicroseconds) {
     final hours = duration.inHours;
-    return hours == 1 ? 'every hour' : 'every $hours hours';
+    return hours == 1 ? l10n.intervalEveryHour : l10n.intervalEveryHours(hours);
   }
   final minutes = duration.inMinutes;
-  return minutes == 1 ? 'every minute' : 'every $minutes minutes';
+  return minutes == 1 ? l10n.intervalEveryMinute : l10n.intervalEveryMinutes(minutes);
 }

@@ -13,6 +13,7 @@ class EventData {
     required this.users,
     required this.notificationsEnabled,
     required this.mailSettings,
+    required this.languageCode,
   });
 
   final List<EventType> events;
@@ -21,6 +22,7 @@ class EventData {
   final List<AppUser> users;
   final bool notificationsEnabled;
   final MailSettings? mailSettings;
+  final String? languageCode;
 }
 
 class EventRepository {
@@ -48,6 +50,7 @@ class EventRepository {
     if (mailRaw is Map) {
       mailSettings = MailSettings.fromJson(Map<String, dynamic>.from(mailRaw));
     }
+    final languageCode = settings['languageCode'] as String?;
 
     return EventData(
       events: events,
@@ -56,6 +59,7 @@ class EventRepository {
       users: users,
       notificationsEnabled: notificationsEnabled,
       mailSettings: mailSettings,
+      languageCode: languageCode,
     );
   }
 
@@ -66,6 +70,7 @@ class EventRepository {
     DotRangeOption dotRange,
     bool notificationsEnabled,
     MailSettings? mailSettings,
+    String? languageCode,
   ) {
     return _storage.write({
       'events': events.map((e) => e.toJson()).toList(),
@@ -75,6 +80,7 @@ class EventRepository {
         'dotRange': dotRange.name,
         'notificationsEnabled': notificationsEnabled,
         'mail': mailSettings?.toJson(),
+        'languageCode': languageCode,
       },
     });
   }

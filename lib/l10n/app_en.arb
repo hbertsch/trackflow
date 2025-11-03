@@ -1,0 +1,400 @@
+{
+  "@@locale": "en",
+  "appTitle": "TrackFlow",
+  "appTitleTrack": "Track",
+  "appTitleFlow": "Flow",
+  "commonCancel": "Cancel",
+  "commonDelete": "Delete",
+  "commonClose": "Close",
+  "commonSave": "Save",
+  "commonSend": "Send",
+  "commonRemove": "Remove",
+  "commonEdit": "Edit",
+  "commonExport": "Export",
+  "homeAddEventButton": "Add Event",
+  "homeEmptyTitle": "Build your first timer",
+  "homeEmptyDescription": "Add an activity like \"Took medication\" or \"Watered plants\". Tap the tile anytime to log it instantly.",
+  "settingsTimelineTitle": "Timeline density",
+  "settingsTimelineDescription": "Choose how many dots to show inside each event card.",
+  "settingsDotRangeWeek": "1 week",
+  "settingsDotRangeMonth": "1 month",
+  "settingsDotRangeYear": "1 year",
+  "settingsDueRemindersTitle": "Due reminders",
+  "settingsDueRemindersDescription": "Notify me when an event is overdue.",
+  "settingsMailTitle": "Configure mail service",
+  "settingsMailSubtitleDisabled": "Set up email exports with CSV attachments.",
+  "settingsMailSubtitleAuto": "Sending {frequency} exports to {email}.",
+  "@settingsMailSubtitleAuto": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMailSubtitleManual": "Configured for {email} (manual only).",
+  "@settingsMailSubtitleManual": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLanguageTitle": "Language",
+  "settingsLanguageSubtitle": "Choose the language TrackFlow uses.",
+  "settingsLanguageSystem": "System default",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageGerman": "German",
+  "settingsImportTitle": "Import event from CSV",
+  "settingsImportDescription": "Import an event and its history from a CSV export.",
+  "settingsSampleTitle": "Populate app with sample data",
+  "settingsSampleDescription": "Adds demo events and logs without removing your existing data.",
+  "settingsVersionLabel": "Version {version}",
+  "@settingsVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleDialogTitle": "Populate with sample data?",
+  "sampleDialogMessage": "This will add demo events and logs to your current list. Existing data will remain untouched.",
+  "sampleDialogConfirm": "Add sample data",
+  "sampleSnackAlready": "Sample data already present.",
+  "sampleSnackAdded": "Added {eventCount, plural, one {# sample event} other {# sample events}} with {logCount, plural, one {# log} other {# logs}}.",
+  "@sampleSnackAdded": {
+    "placeholders": {
+      "eventCount": {
+        "type": "int"
+      },
+      "logCount": {
+        "type": "int"
+      }
+    }
+  },
+  "sampleSnackError": "Could not add sample data: {error}",
+  "@sampleSnackError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importUnsupported": "CSV import is currently supported on web browsers.",
+  "importNoEvents": "No events found in the CSV file.",
+  "importSuccess": "Imported {eventNames} ({logCount, plural, one {# log} other {# logs}}).",
+  "@importSuccess": {
+    "placeholders": {
+      "eventNames": {
+        "type": "String"
+      },
+      "logCount": {
+        "type": "int"
+      }
+    }
+  },
+  "importError": "CSV import failed: {error}",
+  "@importError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "usersSheetTitle": "Users",
+  "usersEmpty": "No users yet. Add a user to start attributing logs.",
+  "usersAddButton": "Add user",
+  "usersAddDialogTitle": "Add user",
+  "usersNameLabel": "Name",
+  "usersNameHint": "Enter user name",
+  "usersNameValidation": "Please enter a name",
+  "usersDeleteTitle": "Remove user",
+  "usersDeleteMessage": "Delete \"{name}\"? Logs will stay but without user attribution.",
+  "@usersDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tooltipClose": "Close",
+  "tooltipDelete": "Delete",
+  "tooltipEdit": "Edit",
+  "tooltipExport": "Export CSV",
+  "tooltipUsers": "Users",
+  "tooltipSettings": "Settings",
+  "tooltipViewDetails": "View details",
+  "snackbarEventCreated": "Created \"{eventName}\"",
+  "@snackbarEventCreated": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "snackbarEventLogged": "Logged \"{eventName}\"",
+  "@snackbarEventLogged": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "snackbarEventUpdated": "Updated \"{eventName}\"",
+  "@snackbarEventUpdated": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMissingMessage": "Event no longer exists.",
+  "logNoteSectionTitle": "Log note",
+  "intervalsSectionTitle": "Intervals",
+  "historySectionTitle": "History",
+  "userPickerTitle": "Who is logging?",
+  "dialogDeleteEventTitle": "Delete event",
+  "dialogDeleteEventMessage": "Delete \"{eventName}\" and its history? This cannot be undone.",
+  "@dialogDeleteEventMessage": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "errorExportNoLogs": "Log the event at least once to export history.",
+  "shareHistoryTitle": "{eventName} history export",
+  "@shareHistoryTitle": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "shareHistorySubject": "History export for {eventName}",
+  "@shareHistorySubject": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "statusNeverTracked": "Never tracked",
+  "timeAgoSuffix": "ago",
+  "noteOptionalHint": "Optional note (dose, context, etc.)",
+  "historyEmptyMessage": "No history yet. Start logging to build insight.",
+  "historyHeaderTimestamp": "Timestamp",
+  "historyHeaderUser": "User",
+  "historyHeaderNote": "Note",
+  "historyDeleteDialogTitle": "Delete log entry?",
+  "historyDeleteDialogMessage": "This action cannot be undone.",
+  "historyPlaceholderDash": "—",
+  "mailConfigureDescription": "Enter the SMTP credentials that TrackFlow should use to send CSV exports.",
+  "mailHostLabel": "SMTP host",
+  "mailHostHint": "smtp.example.com",
+  "mailHostValidation": "Host is required",
+  "mailPortLabel": "Port",
+  "mailPortHint": "587",
+  "mailPortValidationEmpty": "Port is required",
+  "mailPortValidationInvalid": "Enter a valid port number",
+  "mailUseTls": "Use TLS/SSL",
+  "mailUsernameLabel": "Username",
+  "mailPasswordLabel": "Password",
+  "mailOptionalHint": "Optional",
+  "mailFromEmailLabel": "From email",
+  "mailFromEmailHint": "trackflow@example.com",
+  "mailFromEmailValidation": "Sender email is required",
+  "mailRecipientEmailLabel": "Recipient email",
+  "mailRecipientEmailHint": "you@example.com",
+  "mailRecipientEmailValidation": "Recipient email is required",
+  "mailEmailValidation": "Enter a valid email address",
+  "mailAutomaticExportsTitle": "Automatic exports",
+  "mailAutomaticExportsSubtitle": "Send CSV exports on a schedule",
+  "mailFrequencyLabel": "Send frequency",
+  "mailSendTest": "Send test mail",
+  "mailRemoveConfiguration": "Remove configuration",
+  "mailConfigSaved": "Mail configuration saved.",
+  "mailConfigSaveError": "Could not save settings: {error}",
+  "@mailConfigSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mailConfigRemoved": "Mail configuration removed.",
+  "mailConfigRemoveError": "Could not clear settings: {error}",
+  "@mailConfigRemoveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mailConfigTestSuccess": "Test mail sent.",
+  "mailConfigTestError": "Failed to send test mail: {error}",
+  "@mailConfigTestError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mailWebUnsupported": "Mail sending is not supported on web builds.",
+  "mailFrequencyWeekly": "Weekly",
+  "mailFrequencyMonthly": "Monthly",
+  "mailSubjectTest": "TrackFlow test export",
+  "mailSubjectAuto": "TrackFlow {frequency} export",
+  "@mailSubjectAuto": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      }
+    }
+  },
+  "mailBodyGreeting": "Hello,",
+  "mailBodyTestIntro": "This is a test email from TrackFlow with your current event logs.",
+  "mailBodyAutoIntro": "Attached you will find the {frequency} export of your TrackFlow events.",
+  "@mailBodyAutoIntro": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      }
+    }
+  },
+  "mailBodyGeneratedAt": "Generated at {timestamp}.",
+  "@mailBodyGeneratedAt": {
+    "placeholders": {
+      "timestamp": {
+        "type": "String"
+      }
+    }
+  },
+  "mailBodyEventsIncluded": "Events included: {eventList}.",
+  "@mailBodyEventsIncluded": {
+    "placeholders": {
+      "eventList": {
+        "type": "String"
+      }
+    }
+  },
+  "mailBodyEventsNone": "No logs were available, so no CSV attachments were added.",
+  "dotRangeDescriptionWeek": "1 week",
+  "dotRangeDescriptionMonth": "1 month",
+  "dotRangeDescriptionYear": "1 year",
+  "dotRangeShortWeek": "1w",
+  "dotRangeShortMonth": "1m",
+  "dotRangeShortYear": "1y",
+  "timelineTooltipNoLogs": "{date}\nNo logs",
+  "timelineTooltipLogs": "{date}\n{count, plural, one {# log} other {# logs}}",
+  "@timelineTooltipNoLogs": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@timelineTooltipLogs": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueStatusNotLogged": "Not yet logged",
+  "dueStatusOverdue": "Overdue by {duration}",
+  "@dueStatusOverdue": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "dueStatusRemaining": "Due in {duration}",
+  "@dueStatusRemaining": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "timeNever": "Never",
+  "timeNeverLogged": "Never logged",
+  "timeLastToday": "Last: Today {time}",
+  "@timeLastToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeLastYesterday": "Last: Yesterday {time}",
+  "@timeLastYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeLastOn": "Last: {timestamp}",
+  "@timeLastOn": {
+    "placeholders": {
+      "timestamp": {
+        "type": "String"
+      }
+    }
+  },
+  "intervalEveryDay": "every day",
+  "intervalEveryDays": "every {count} days",
+  "@intervalEveryDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "intervalEveryHour": "every hour",
+  "intervalEveryHours": "every {count} hours",
+  "@intervalEveryHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "intervalEveryMinute": "every minute",
+  "intervalEveryMinutes": "every {count} minutes",
+  "@intervalEveryMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeUnitMinutes": "minutes",
+  "timeUnitHours": "hours",
+  "timeUnitDays": "days",
+  "timeUnitShortMinutes": "min",
+  "timeUnitShortHours": "hr",
+  "timeUnitShortDays": "day",
+  "eventFormEditTitle": "Edit Event",
+  "eventFormCreateTitle": "New Event",
+  "eventFormNameLabel": "Name",
+  "eventFormNameHint": "e.g. Take medication",
+  "eventFormNameValidation": "Name is required",
+  "eventFormIconSection": "Icon",
+  "eventFormColorSection": "Color",
+  "eventFormTargetSection": "Target interval",
+  "eventFormTargetSubtitle": "Optional reminder frequency",
+  "eventFormTargetHintValue": "e.g. 30",
+  "eventFormSaveChanges": "Save changes",
+  "eventFormCreateEvent": "Create event",
+  "eventFormInvalidInterval": "Target interval must be a positive number.",
+  "userPickerCancel": "Cancel",
+  "userPickerTitleSelect": "Select user"
+}

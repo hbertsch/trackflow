@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/event_type.dart';
 import '../state/event_controller.dart';
+import '../utils/app_localizations_extension.dart';
 import '../utils/app_text_styles.dart';
 import '../utils/time_utils.dart';
 import '../utils/app_message.dart';
@@ -24,10 +25,11 @@ class EventTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<EventController>();
+    final l10n = context.l10n;
     final elapsed = controller.elapsedSinceLast(event.id);
     final logs = controller.logsForEvent(event.id);
     final dotRange = controller.dotRange;
-    final dueText = controller.dueStatusFor(event);
+    final dueText = controller.dueStatusFor(event, l10n);
 
     return EventCard(
       event: event,
@@ -35,7 +37,7 @@ class EventTile extends StatelessWidget {
       bodyPadding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       trailing: IconButton(
         icon: const Icon(Icons.insights_outlined),
-        tooltip: 'View details',
+        tooltip: l10n.tooltipViewDetails,
         onPressed: onOpenDetails,
       ),
       title: Text(
@@ -56,13 +58,14 @@ class EventTile extends StatelessWidget {
 
   Future<void> _logEvent(BuildContext context) async {
     final controller = context.read<EventController>();
+    final l10n = context.l10n;
     final users = controller.users;
     String? userId;
     if (controller.hasMultipleUsers) {
       userId = await showUserPickerDialog(
         context: context,
         users: users,
-        title: 'Who is logging?',
+        title: l10n.userPickerTitle,
       );
       if (userId == null) {
         return;
@@ -75,14 +78,15 @@ class EventTile extends StatelessWidget {
     if (!context.mounted) return;
     AppMessage.show(
       context,
-      message: 'Logged "${event.name}"',
+      message: l10n.snackbarEventLogged(event.name),
     );
   }
 
   Widget _buildSubtitleWithDue(BuildContext context, Duration? elapsed, String? dueText, EventType event) {
+    final l10n = context.l10n;
     if (elapsed == null) {
       return Text(
-        'Never tracked',
+        l10n.statusNeverTracked,
         style: AppTextStyles.elapsedTime(context),
       );
     }
@@ -100,11 +104,11 @@ class EventTile extends StatelessWidget {
         TextSpan(
           children: [
             TextSpan(
-              text: formatElapsed(elapsed),
+              text: formatElapsed(elapsed, l10n),
               style: timeStyle,
             ),
             TextSpan(
-              text: '  ago',
+              text: '  ${l10n.timeAgoSuffix}',
               style: resolvedLabelStyle,
             ),
           ],

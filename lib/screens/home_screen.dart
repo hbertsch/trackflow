@@ -7,6 +7,7 @@ import '../models/event_type.dart';
 import '../models/mail_settings.dart';
 import '../models/user.dart';
 import '../state/event_controller.dart';
+import '../utils/app_localizations_extension.dart';
 import '../utils/app_message.dart';
 import '../utils/app_text_styles.dart';
 import '../widgets/event_tile.dart';
@@ -24,6 +25,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
         title: const _TrackFlowTitle(),
@@ -31,12 +33,12 @@ class HomeScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.person_outline),
             onPressed: () => _showUserMenu(context),
-            tooltip: 'Users',
+            tooltip: l10n.tooltipUsers,
           ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => _showSettingsDialog(context),
-            tooltip: 'Settings',
+            tooltip: l10n.tooltipSettings,
           ),
         ],
       ),
@@ -64,7 +66,7 @@ class HomeScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _createEvent(context),
         icon: const Icon(Icons.add),
-        label: const Text('Add Event'),
+        label: Text(l10n.homeAddEventButton),
       ),
     );
   }
@@ -89,7 +91,7 @@ class HomeScreen extends StatelessWidget {
     if (result != null && context.mounted) {
       AppMessage.show(
         context,
-        message: 'Created "${result.name}"',
+        message: context.l10n.snackbarEventCreated(result.name),
       );
     }
   }
@@ -102,9 +104,10 @@ class HomeScreen extends StatelessWidget {
 
   void _showUserMenu(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     showGeneralDialog<void>(
       context: context,
-      barrierLabel: 'Users',
+      barrierLabel: l10n.usersSheetTitle,
       barrierDismissible: true,
       barrierColor: Colors.black54,
       transitionDuration: const Duration(milliseconds: 220),
@@ -159,17 +162,18 @@ class _TrackFlowTitle extends StatelessWidget {
     final style = Theme.of(context).appBarTheme.titleTextStyle ??
         Theme.of(context).textTheme.titleLarge;
     final resolvedStyle = style ?? const TextStyle(fontSize: 20, fontWeight: FontWeight.w600);
+    final l10n = context.l10n;
 
     return RichText(
       text: TextSpan(
         style: resolvedStyle,
         children: [
-          TextSpan(text: 'Track', style: resolvedStyle),
+          TextSpan(text: l10n.appTitleTrack, style: resolvedStyle),
           WidgetSpan(
             alignment: PlaceholderAlignment.baseline,
             baseline: TextBaseline.alphabetic,
             child: GradientText(
-              'Flow',
+              l10n.appTitleFlow,
               style: resolvedStyle.copyWith(fontWeight: FontWeight.w700),
               gradient: const LinearGradient(
                 colors: [
@@ -205,12 +209,12 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Build your first timer',
+              context.l10n.homeEmptyTitle,
               style: AppTextStyles.headline(context),
             ),
             const SizedBox(height: 8),
             Text(
-              'Add an activity like "Took medication" or "Watered plants". Tap the tile anytime to log it instantly or open the details to add a note to the current event.',
+              context.l10n.homeEmptyDescription,
               textAlign: TextAlign.center,
               style: AppTextStyles.body(context),
             ),
@@ -228,10 +232,17 @@ class _SettingsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final controller = context.watch<EventController>();
     final current = controller.dotRange;
     final notificationsEnabled = controller.notificationsEnabled;
     final mailSettings = controller.mailSettings;
+    final selectedLanguageCode = controller.locale?.languageCode;
+    final languageOptions = [
+      (code: null, label: l10n.settingsLanguageSystem),
+      (code: 'en', label: l10n.settingsLanguageEnglish),
+      (code: 'de', label: l10n.settingsLanguageGerman),
+    ];
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
@@ -241,12 +252,12 @@ class _SettingsSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
           Text(
-            'Timeline density',
+            l10n.settingsTimelineTitle,
             style: AppTextStyles.eventTitle(context),
           ),
           const SizedBox(height: 8),
           Text(
-            'Choose how many dots to show inside each event card.',
+            l10n.settingsTimelineDescription,
             style: AppTextStyles.body(context),
           ),
           const SizedBox(height: 20),
@@ -258,7 +269,7 @@ class _SettingsSheet extends StatelessWidget {
                 if (value == null) return;
                 controller.setDotRange(value);
               },
-              title: Text(option.label),
+              title: Text(option.localizedLabel(l10n)),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
@@ -267,8 +278,8 @@ class _SettingsSheet extends StatelessWidget {
           const Divider(height: 24),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Due reminders'),
-            subtitle: const Text('Notify me when an event is overdue.'),
+            title: Text(l10n.settingsDueRemindersTitle),
+            subtitle: Text(l10n.settingsDueRemindersDescription),
             value: notificationsEnabled,
             onChanged: (value) => controller.setNotificationsEnabled(value),
           ),
@@ -276,32 +287,58 @@ class _SettingsSheet extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.mail_outline),
-            title: const Text('Configure mail service'),
-            subtitle: Text(
-              mailSettings == null
-                  ? 'Set up email exports with CSV attachments.'
-                  : mailSettings.autoSendEnabled
-                      ? 'Sending ${mailSettings.frequency.label.toLowerCase()} exports to ${mailSettings.toAddress}.'
-                      : 'Configured for ${mailSettings.toAddress} (manual only).',
-            ),
+            title: Text(l10n.settingsMailTitle),
+            subtitle: Text(() {
+              if (mailSettings == null) {
+                return l10n.settingsMailSubtitleDisabled;
+              }
+              if (mailSettings.autoSendEnabled) {
+                final frequencyLabel = mailSettings.frequency.localizedLabel(l10n);
+                return l10n.settingsMailSubtitleAuto(frequencyLabel, mailSettings.toAddress);
+              }
+              return l10n.settingsMailSubtitleManual(mailSettings.toAddress);
+            }()),
             onTap: () => _showMailSettings(context, rootContext),
           ),
           const Divider(height: 24),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.upload_file),
-            title: const Text('Import event from CSV'),
-            subtitle: const Text('Import an event and its history from a CSV export.'),
+            title: Text(l10n.settingsImportTitle),
+            subtitle: Text(l10n.settingsImportDescription),
             onTap: () => _importFromCsv(context, rootContext),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.auto_awesome),
-            title: const Text('Populate app with sample data'),
-            subtitle: const Text('Adds demo events and logs without removing your existing data.'),
+            title: Text(l10n.settingsSampleTitle),
+            subtitle: Text(l10n.settingsSampleDescription),
             onTap: () => _populateWithSampleData(context, rootContext),
           ),
           const SizedBox(height: 12),
+          Text(
+            l10n.settingsLanguageTitle,
+            style: AppTextStyles.eventTitle(context),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.settingsLanguageSubtitle,
+            style: AppTextStyles.body(context),
+          ),
+          const SizedBox(height: 20),
+          ...languageOptions.map(
+            (option) => RadioListTile<String?>(
+              value: option.code,
+              groupValue: selectedLanguageCode,
+              onChanged: (value) {
+                controller.setLocale(value == null ? null : Locale(value));
+              },
+              title: Text(option.label),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+          const Divider(height: 24),
           FutureBuilder<PackageInfo>(
             future: PackageInfo.fromPlatform(),
             builder: (context, snapshot) {
@@ -314,9 +351,7 @@ class _SettingsSheet extends StatelessWidget {
                     fontSize: 12,
                   );
               final data = snapshot.data;
-              final text = data == null
-                  ? 'Version: …'
-                  : 'Version ${data.version}';
+              final text = l10n.settingsVersionLabel(data?.version ?? '…');
               return Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Align(
@@ -345,21 +380,20 @@ Future<void> _showMailSettings(BuildContext sheetContext, BuildContext rootConte
 
 Future<void> _populateWithSampleData(BuildContext sheetContext, BuildContext rootContext) async {
   final controller = rootContext.read<EventController>();
+  final l10n = rootContext.l10n;
   final confirm = await showDialog<bool>(
     context: sheetContext,
     builder: (ctx) => AlertDialog(
-      title: const Text('Populate with sample data?'),
-      content: const Text(
-        'This will add demo events and logs to your current list. Existing data will remain untouched.',
-      ),
+      title: Text(l10n.sampleDialogTitle),
+      content: Text(l10n.sampleDialogMessage),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: const Text('Add sample data'),
+          child: Text(l10n.sampleDialogConfirm),
         ),
       ],
     ),
@@ -383,9 +417,8 @@ Future<void> _populateWithSampleData(BuildContext sheetContext, BuildContext roo
     AppMessage.show(
       rootContext,
       message: summary.eventsAdded == 0 && summary.logsAdded == 0
-          ? 'Sample data already present.'
-          : 'Added ${summary.eventsAdded} sample event${summary.eventsAdded == 1 ? '' : 's'} '
-              'with ${summary.logsAdded} log${summary.logsAdded == 1 ? '' : 's'}.',
+          ? l10n.sampleSnackAlready
+          : l10n.sampleSnackAdded(summary.eventsAdded, summary.logsAdded),
     );
   } catch (error) {
     if (!rootContext.mounted) {
@@ -393,7 +426,7 @@ Future<void> _populateWithSampleData(BuildContext sheetContext, BuildContext roo
     }
     AppMessage.show(
       rootContext,
-      message: 'Could not add sample data: $error',
+      message: l10n.sampleSnackError('$error'),
       isError: true,
     );
   }
@@ -401,19 +434,20 @@ Future<void> _populateWithSampleData(BuildContext sheetContext, BuildContext roo
 
 Future<void> _importFromCsv(BuildContext sheetContext, BuildContext rootContext) async {
   final controller = rootContext.read<EventController>();
+  final l10n = rootContext.l10n;
   try {
     final content = await pickCsvFile();
     if (content == null) {
       if (!rootContext.mounted) return;
       AppMessage.show(
         rootContext,
-        message: 'CSV import is currently supported on web browsers.',
+        message: l10n.importUnsupported,
       );
       return;
     }
     final imports = parseEventCsv(content);
     if (imports.isEmpty) {
-      throw Exception('No events found in the CSV file.');
+      throw Exception(l10n.importNoEvents);
     }
 
     final summary = await controller.importEventsData(imports);
@@ -423,8 +457,7 @@ Future<void> _importFromCsv(BuildContext sheetContext, BuildContext rootContext)
     Navigator.of(sheetContext).pop();
     AppMessage.show(
       rootContext,
-      message:
-          'Imported ${summary.eventNames.join(', ')} (${summary.logsAdded} log${summary.logsAdded == 1 ? '' : 's'}).',
+      message: l10n.importSuccess(summary.eventNames.join(', '), summary.logsAdded),
     );
   } catch (error) {
     if (!rootContext.mounted) {
@@ -432,7 +465,7 @@ Future<void> _importFromCsv(BuildContext sheetContext, BuildContext rootContext)
     }
     AppMessage.show(
       rootContext,
-      message: 'CSV import failed: $error',
+      message: l10n.importError('$error'),
       isError: true,
     );
   }
@@ -450,6 +483,7 @@ class _UserMenuSheet extends StatelessWidget {
         final users = controller.users;
         final theme = Theme.of(context);
         final textTheme = theme.textTheme;
+        final l10n = context.l10n;
         return ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: Padding(
@@ -462,12 +496,12 @@ class _UserMenuSheet extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Users',
+                      l10n.usersSheetTitle,
                       style: AppTextStyles.eventTitle(context),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close),
-                      tooltip: 'Close',
+                      tooltip: l10n.tooltipClose,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -477,7 +511,7 @@ class _UserMenuSheet extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Text(
-                      'No users yet. Add a user to start attributing logs.',
+                      l10n.usersEmpty,
                       style: textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
                       ),
@@ -498,7 +532,7 @@ class _UserMenuSheet extends StatelessWidget {
                           title: Text(user.name),
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline),
-                            tooltip: 'Delete',
+                            tooltip: l10n.tooltipDelete,
                             onPressed: () async {
                               await _confirmDeleteUser(rootContext, user);
                             },
@@ -513,7 +547,7 @@ class _UserMenuSheet extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: () => _showAddUserDialog(rootContext),
                     icon: const Icon(Icons.person_add_alt),
-                    label: const Text('Add user'),
+                    label: Text(l10n.usersAddButton),
                   ),
                 ),
               ],
@@ -527,24 +561,25 @@ class _UserMenuSheet extends StatelessWidget {
 
 Future<void> _showAddUserDialog(BuildContext context) async {
   final controller = context.read<EventController>();
+  final l10n = context.l10n;
   final formKey = GlobalKey<FormState>();
   String nameValue = '';
   final result = await showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Add user'),
+      title: Text(l10n.usersAddDialogTitle),
       content: Form(
         key: formKey,
         child: TextFormField(
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Name',
-            hintText: 'Enter user name',
+          decoration: InputDecoration(
+            labelText: l10n.usersNameLabel,
+            hintText: l10n.usersNameHint,
           ),
           textInputAction: TextInputAction.done,
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return 'Please enter a name';
+              return l10n.usersNameValidation;
             }
             return null;
           },
@@ -559,7 +594,7 @@ Future<void> _showAddUserDialog(BuildContext context) async {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: () {
@@ -567,7 +602,7 @@ Future<void> _showAddUserDialog(BuildContext context) async {
               Navigator.of(ctx).pop(nameValue.trim());
             }
           },
-          child: const Text('Add'),
+          child: Text(l10n.usersAddButton),
         ),
       ],
     ),
@@ -580,19 +615,20 @@ Future<void> _showAddUserDialog(BuildContext context) async {
 
 Future<void> _confirmDeleteUser(BuildContext context, AppUser user) async {
   final controller = context.read<EventController>();
+  final l10n = context.l10n;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Remove user'),
-      content: Text('Delete "${user.name}"? Logs will stay but without user attribution.'),
+      title: Text(l10n.usersDeleteTitle),
+      content: Text(l10n.usersDeleteMessage(user.name)),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: const Text('Delete'),
+          child: Text(l10n.commonDelete),
         ),
       ],
     ),

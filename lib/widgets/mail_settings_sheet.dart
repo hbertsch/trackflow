@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/mail_settings.dart';
+import '../utils/app_localizations_extension.dart';
 import '../utils/app_message.dart';
 import '../state/event_controller.dart';
 
@@ -65,6 +66,7 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final controller = context.watch<EventController>();
     final initial = controller.mailSettings;
     final bottomPadding = media.viewInsets.bottom + 24;
@@ -83,20 +85,20 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Configure mail service',
+                        l10n.settingsMailTitle,
                         style: theme.textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close),
-                      tooltip: 'Close',
+                      tooltip: l10n.tooltipClose,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Enter the SMTP credentials that TrackFlow should use to send CSV exports.',
+                  l10n.mailConfigureDescription,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -104,28 +106,28 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _hostController,
-                  decoration: const InputDecoration(
-                    labelText: 'SMTP host',
-                    hintText: 'smtp.example.com',
+                  decoration: InputDecoration(
+                    labelText: l10n.mailHostLabel,
+                    hintText: l10n.mailHostHint,
                   ),
                   validator: (value) =>
-                      (value == null || value.trim().isEmpty) ? 'Host is required' : null,
+                      (value == null || value.trim().isEmpty) ? l10n.mailHostValidation : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _portController,
-                  decoration: const InputDecoration(
-                    labelText: 'Port',
-                    hintText: '587',
+                  decoration: InputDecoration(
+                    labelText: l10n.mailPortLabel,
+                    hintText: l10n.mailPortHint,
                   ),
                   keyboardType: TextInputType.number,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Port is required';
+                      return l10n.mailPortValidationEmpty;
                     }
                     final parsed = int.tryParse(value.trim());
                     if (parsed == null || parsed <= 0) {
-                      return 'Enter a valid port number';
+                      return l10n.mailPortValidationInvalid;
                     }
                     return null;
                   },
@@ -133,40 +135,40 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
                 const SizedBox(height: 12),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Use TLS/SSL'),
+                  title: Text(l10n.mailUseTls),
                   value: _useTls,
                   onChanged: (value) => setState(() => _useTls = value),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _usernameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Username',
-                    hintText: 'Optional',
+                  decoration: InputDecoration(
+                    labelText: l10n.mailUsernameLabel,
+                    hintText: l10n.mailOptionalHint,
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _passwordController,
-                  decoration: const InputDecoration(
-                    labelText: 'Password',
-                    hintText: 'Optional',
+                  decoration: InputDecoration(
+                    labelText: l10n.mailPasswordLabel,
+                    hintText: l10n.mailOptionalHint,
                   ),
                   obscureText: true,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _fromController,
-                  decoration: const InputDecoration(
-                    labelText: 'From email',
-                    hintText: 'timegap@example.com',
+                  decoration: InputDecoration(
+                    labelText: l10n.mailFromEmailLabel,
+                    hintText: l10n.mailFromEmailHint,
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Sender email is required';
+                      return l10n.mailFromEmailValidation;
                     }
                     if (!_looksLikeEmail(value.trim())) {
-                      return 'Enter a valid email address';
+                      return l10n.mailEmailValidation;
                     }
                     return null;
                   },
@@ -174,16 +176,16 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _toController,
-                  decoration: const InputDecoration(
-                    labelText: 'Recipient email',
-                    hintText: 'you@example.com',
+                  decoration: InputDecoration(
+                    labelText: l10n.mailRecipientEmailLabel,
+                    hintText: l10n.mailRecipientEmailHint,
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Recipient email is required';
+                      return l10n.mailRecipientEmailValidation;
                     }
                     if (!_looksLikeEmail(value.trim())) {
-                      return 'Enter a valid email address';
+                      return l10n.mailEmailValidation;
                     }
                     return null;
                   },
@@ -191,23 +193,23 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
                 const SizedBox(height: 12),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Automatic exports'),
-                  subtitle: const Text('Send CSV exports on a schedule'),
+                  title: Text(l10n.mailAutomaticExportsTitle),
+                  subtitle: Text(l10n.mailAutomaticExportsSubtitle),
                   value: _autoSendEnabled,
                   onChanged: (value) => setState(() => _autoSendEnabled = value),
                 ),
                 if (_autoSendEnabled) ...[
                   const SizedBox(height: 8),
                   DropdownButtonFormField<MailSendFrequency>(
-                    decoration: const InputDecoration(
-                      labelText: 'Send frequency',
+                    decoration: InputDecoration(
+                      labelText: l10n.mailFrequencyLabel,
                     ),
                     value: _frequency,
                     items: MailSendFrequency.values
                         .map(
                           (frequency) => DropdownMenuItem(
                             value: frequency,
-                            child: Text(frequency.label),
+                            child: Text(frequency.localizedLabel(l10n)),
                           ),
                         )
                         .toList(),
@@ -228,7 +230,7 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.send),
-                  label: const Text('Send test mail'),
+                  label: Text(l10n.mailSendTest),
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -236,12 +238,12 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
                     if (initial != null)
                       TextButton(
                         onPressed: _saving ? null : _handleClear,
-                        child: const Text('Remove configuration'),
+                        child: Text(l10n.mailRemoveConfiguration),
                       ),
                     const Spacer(),
                     TextButton(
                       onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                      child: const Text('Cancel'),
+                      child: Text(l10n.commonCancel),
                     ),
                     const SizedBox(width: 12),
                     FilledButton(
@@ -252,7 +254,7 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
                               width: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Save'),
+                          : Text(l10n.commonSave),
                     ),
                   ],
                 ),
@@ -270,6 +272,7 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
     }
     setState(() => _saving = true);
     final rootContext = widget.rootContext;
+    final l10n = rootContext.l10n;
     final controller = widget.rootContext.read<EventController>();
     final settings = _buildSettings();
     final initial = controller.mailSettings;
@@ -284,13 +287,13 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
           : settings.copyWith(lastSentAt: initial.lastSentAt);
       await controller.saveMailSettings(adjusted);
       if (!mounted || !rootContext.mounted) return;
-      AppMessage.show(rootContext, message: 'Mail configuration saved.');
+      AppMessage.show(rootContext, message: l10n.mailConfigSaved);
       Navigator.of(context).pop();
     } catch (error) {
       if (!mounted || !rootContext.mounted) return;
       AppMessage.show(
         rootContext,
-        message: 'Could not save settings: $error',
+        message: l10n.mailConfigSaveError('$error'),
         isError: true,
       );
     } finally {
@@ -303,17 +306,18 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
   Future<void> _handleClear() async {
     setState(() => _saving = true);
     final rootContext = widget.rootContext;
+    final l10n = rootContext.l10n;
     final controller = widget.rootContext.read<EventController>();
     try {
       await controller.clearMailSettings();
       if (!mounted || !rootContext.mounted) return;
-      AppMessage.show(rootContext, message: 'Mail configuration removed.');
+      AppMessage.show(rootContext, message: l10n.mailConfigRemoved);
       Navigator.of(context).pop();
     } catch (error) {
       if (!mounted || !rootContext.mounted) return;
       AppMessage.show(
         rootContext,
-        message: 'Could not clear settings: $error',
+        message: l10n.mailConfigRemoveError('$error'),
         isError: true,
       );
     } finally {
@@ -329,16 +333,17 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
     }
     setState(() => _sendingTest = true);
     final rootContext = widget.rootContext;
+    final l10n = rootContext.l10n;
     final controller = widget.rootContext.read<EventController>();
     try {
       await controller.sendMailTest(tempSettings: _buildSettings());
       if (!mounted || !rootContext.mounted) return;
-      AppMessage.show(rootContext, message: 'Test mail sent.');
+      AppMessage.show(rootContext, message: l10n.mailConfigTestSuccess);
     } catch (error) {
       if (!mounted || !rootContext.mounted) return;
       AppMessage.show(
         rootContext,
-        message: 'Failed to send test mail: $error',
+        message: l10n.mailConfigTestError('$error'),
         isError: true,
       );
     } finally {

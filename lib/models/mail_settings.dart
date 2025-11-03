@@ -1,15 +1,17 @@
+import 'package:medi_tracker/l10n/app_localizations.dart';
+
 enum MailSendFrequency {
   weekly,
   monthly,
 }
 
 extension MailSendFrequencyLabel on MailSendFrequency {
-  String get label {
+  String localizedLabel(AppLocalizations l10n) {
     switch (this) {
       case MailSendFrequency.weekly:
-        return 'Weekly';
+        return l10n.mailFrequencyWeekly;
       case MailSendFrequency.monthly:
-        return 'Monthly';
+        return l10n.mailFrequencyMonthly;
     }
   }
 

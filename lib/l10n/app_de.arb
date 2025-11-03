@@ -1,0 +1,400 @@
+{
+  "@@locale": "de",
+  "appTitle": "TrackFlow",
+  "appTitleTrack": "Track",
+  "appTitleFlow": "Flow",
+  "commonCancel": "Abbrechen",
+  "commonDelete": "Löschen",
+  "commonClose": "Schließen",
+  "commonSave": "Speichern",
+  "commonSend": "Senden",
+  "commonRemove": "Entfernen",
+  "commonEdit": "Bearbeiten",
+  "commonExport": "Exportieren",
+  "homeAddEventButton": "Ereignis hinzufügen",
+  "homeEmptyTitle": "Erstelle deinen ersten Timer",
+  "homeEmptyDescription": "Füge eine Aktivität wie „Medikament genommen“ oder „Pflanzen gegossen“ hinzu. Tippe jederzeit auf die Kachel, um sie sofort zu protokollieren.",
+  "settingsTimelineTitle": "Punktedichte",
+  "settingsTimelineDescription": "Wähle, wie viele Punkte in jeder Ereigniskarte angezeigt werden.",
+  "settingsDotRangeWeek": "1 Woche",
+  "settingsDotRangeMonth": "1 Monat",
+  "settingsDotRangeYear": "1 Jahr",
+  "settingsDueRemindersTitle": "Fällige Erinnerungen",
+  "settingsDueRemindersDescription": "Benachrichtige mich, wenn ein Ereignis überfällig ist.",
+  "settingsMailTitle": "E-Mail-Dienst konfigurieren",
+  "settingsMailSubtitleDisabled": "Richte E-Mail-Exporte mit CSV-Anhängen ein.",
+  "settingsMailSubtitleAuto": "Sende {frequency} Exporte an {email}.",
+  "@settingsMailSubtitleAuto": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMailSubtitleManual": "Konfiguriert für {email} (nur manuell).",
+  "@settingsMailSubtitleManual": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLanguageTitle": "Sprache",
+  "settingsLanguageSubtitle": "Wähle die Sprache für TrackFlow.",
+  "settingsLanguageSystem": "Systemsprache",
+  "settingsLanguageEnglish": "Englisch",
+  "settingsLanguageGerman": "Deutsch",
+  "settingsImportTitle": "Ereignis aus CSV importieren",
+  "settingsImportDescription": "Importiere ein Ereignis und dessen Verlauf aus einem CSV-Export.",
+  "settingsSampleTitle": "App mit Beispieldaten füllen",
+  "settingsSampleDescription": "Fügt Demo-Ereignisse und Protokolle hinzu, ohne deine bestehenden Daten zu überschreiben.",
+  "settingsVersionLabel": "Version {version}",
+  "@settingsVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleDialogTitle": "Mit Beispieldaten füllen?",
+  "sampleDialogMessage": "Dadurch werden Demo-Ereignisse und Protokolle zu deiner aktuellen Liste hinzugefügt. Bestehende Daten bleiben erhalten.",
+  "sampleDialogConfirm": "Beispieldaten hinzufügen",
+  "sampleSnackAlready": "Beispieldaten bereits vorhanden.",
+  "sampleSnackAdded": "{eventCount, plural, one {# Beispielereignis} other {# Beispielereignisse}} mit {logCount, plural, one {# Protokoll} other {# Protokollen}} hinzugefügt.",
+  "@sampleSnackAdded": {
+    "placeholders": {
+      "eventCount": {
+        "type": "int"
+      },
+      "logCount": {
+        "type": "int"
+      }
+    }
+  },
+  "sampleSnackError": "Beispieldaten konnten nicht hinzugefügt werden: {error}",
+  "@sampleSnackError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importUnsupported": "CSV-Import wird derzeit nur in Webbrowsern unterstützt.",
+  "importNoEvents": "Im CSV wurden keine Ereignisse gefunden.",
+  "importSuccess": "{eventNames} importiert ({logCount, plural, one {# Protokoll} other {# Protokolle}}).",
+  "@importSuccess": {
+    "placeholders": {
+      "eventNames": {
+        "type": "String"
+      },
+      "logCount": {
+        "type": "int"
+      }
+    }
+  },
+  "importError": "CSV-Import fehlgeschlagen: {error}",
+  "@importError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "usersSheetTitle": "Benutzer",
+  "usersEmpty": "Noch keine Benutzer. Füge einen Benutzer hinzu, um Protokolle zuzuordnen.",
+  "usersAddButton": "Benutzer hinzufügen",
+  "usersAddDialogTitle": "Benutzer hinzufügen",
+  "usersNameLabel": "Name",
+  "usersNameHint": "Benutzernamen eingeben",
+  "usersNameValidation": "Bitte einen Namen eingeben",
+  "usersDeleteTitle": "Benutzer entfernen",
+  "usersDeleteMessage": "\"{name}\" löschen? Protokolle bleiben erhalten, jedoch ohne Benutzerzuordnung.",
+  "@usersDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tooltipClose": "Schließen",
+  "tooltipDelete": "Löschen",
+  "tooltipEdit": "Bearbeiten",
+  "tooltipExport": "CSV exportieren",
+  "tooltipUsers": "Benutzer",
+  "tooltipSettings": "Einstellungen",
+  "tooltipViewDetails": "Details anzeigen",
+  "snackbarEventCreated": "\"{eventName}\" erstellt",
+  "@snackbarEventCreated": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "snackbarEventLogged": "\"{eventName}\" protokolliert",
+  "@snackbarEventLogged": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "snackbarEventUpdated": "\"{eventName}\" aktualisiert",
+  "@snackbarEventUpdated": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMissingMessage": "Ereignis existiert nicht mehr.",
+  "logNoteSectionTitle": "Notiz protokollieren",
+  "intervalsSectionTitle": "Intervalle",
+  "historySectionTitle": "Verlauf",
+  "userPickerTitle": "Wer protokolliert?",
+  "dialogDeleteEventTitle": "Ereignis löschen",
+  "dialogDeleteEventMessage": "\"{eventName}\" und den Verlauf löschen? Dies kann nicht rückgängig gemacht werden.",
+  "@dialogDeleteEventMessage": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "errorExportNoLogs": "Protokolliere das Ereignis mindestens einmal, um den Verlauf zu exportieren.",
+  "shareHistoryTitle": "{eventName}-Verlauf",
+  "@shareHistoryTitle": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "shareHistorySubject": "Verlaufsexport für {eventName}",
+  "@shareHistorySubject": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "statusNeverTracked": "Noch nie protokolliert",
+  "timeAgoSuffix": "her",
+  "noteOptionalHint": "Optionale Notiz (Dosierung, Kontext usw.)",
+  "historyEmptyMessage": "Noch kein Verlauf. Beginne mit dem Protokollieren, um Einblicke zu erhalten.",
+  "historyHeaderTimestamp": "Zeitstempel",
+  "historyHeaderUser": "Benutzer",
+  "historyHeaderNote": "Notiz",
+  "historyDeleteDialogTitle": "Protokolleintrag löschen?",
+  "historyDeleteDialogMessage": "Diese Aktion kann nicht rückgängig gemacht werden.",
+  "historyPlaceholderDash": "—",
+  "mailConfigureDescription": "Gib die SMTP-Zugangsdaten ein, die TrackFlow zum Senden von CSV-Exporten verwenden soll.",
+  "mailHostLabel": "SMTP-Host",
+  "mailHostHint": "smtp.example.com",
+  "mailHostValidation": "Host ist erforderlich",
+  "mailPortLabel": "Port",
+  "mailPortHint": "587",
+  "mailPortValidationEmpty": "Port ist erforderlich",
+  "mailPortValidationInvalid": "Gültige Portnummer eingeben",
+  "mailUseTls": "TLS/SSL verwenden",
+  "mailUsernameLabel": "Benutzername",
+  "mailPasswordLabel": "Passwort",
+  "mailOptionalHint": "Optional",
+  "mailFromEmailLabel": "Absender-E-Mail",
+  "mailFromEmailHint": "trackflow@example.com",
+  "mailFromEmailValidation": "Absender-E-Mail ist erforderlich",
+  "mailRecipientEmailLabel": "Empfänger-E-Mail",
+  "mailRecipientEmailHint": "du@example.com",
+  "mailRecipientEmailValidation": "Empfänger-E-Mail ist erforderlich",
+  "mailEmailValidation": "Gültige E-Mail-Adresse eingeben",
+  "mailAutomaticExportsTitle": "Automatische Exporte",
+  "mailAutomaticExportsSubtitle": "CSV-Exporte nach Zeitplan senden",
+  "mailFrequencyLabel": "Sendeintervall",
+  "mailSendTest": "Testmail senden",
+  "mailRemoveConfiguration": "Konfiguration entfernen",
+  "mailConfigSaved": "Mailkonfiguration gespeichert.",
+  "mailConfigSaveError": "Konfiguration konnte nicht gespeichert werden: {error}",
+  "@mailConfigSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mailConfigRemoved": "Mailkonfiguration entfernt.",
+  "mailConfigRemoveError": "Konfiguration konnte nicht entfernt werden: {error}",
+  "@mailConfigRemoveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mailConfigTestSuccess": "Testmail gesendet.",
+  "mailConfigTestError": "Testmail konnte nicht gesendet werden: {error}",
+  "@mailConfigTestError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mailWebUnsupported": "E-Mail-Versand wird in Web-Builds nicht unterstützt.",
+  "mailFrequencyWeekly": "Wöchentlich",
+  "mailFrequencyMonthly": "Monatlich",
+  "mailSubjectTest": "TrackFlow-Testexport",
+  "mailSubjectAuto": "TrackFlow-{frequency}-Export",
+  "@mailSubjectAuto": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      }
+    }
+  },
+  "mailBodyGreeting": "Hallo,",
+  "mailBodyTestIntro": "Dies ist eine Test-E-Mail von TrackFlow mit deinen aktuellen Ereignisprotokollen.",
+  "mailBodyAutoIntro": "Im Anhang findest du den {frequency}-Export deiner TrackFlow-Ereignisse.",
+  "@mailBodyAutoIntro": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      }
+    }
+  },
+  "mailBodyGeneratedAt": "Erstellt am {timestamp}.",
+  "@mailBodyGeneratedAt": {
+    "placeholders": {
+      "timestamp": {
+        "type": "String"
+      }
+    }
+  },
+  "mailBodyEventsIncluded": "Enthaltene Ereignisse: {eventList}.",
+  "@mailBodyEventsIncluded": {
+    "placeholders": {
+      "eventList": {
+        "type": "String"
+      }
+    }
+  },
+  "mailBodyEventsNone": "Es waren keine Protokolle vorhanden, daher wurden keine CSV-Anhänge hinzugefügt.",
+  "dotRangeDescriptionWeek": "1 Woche",
+  "dotRangeDescriptionMonth": "1 Monat",
+  "dotRangeDescriptionYear": "1 Jahr",
+  "dotRangeShortWeek": "1W",
+  "dotRangeShortMonth": "1M",
+  "dotRangeShortYear": "1J",
+  "timelineTooltipNoLogs": "{date}\nKeine Protokolle",
+  "timelineTooltipLogs": "{date}\n{count, plural, one {# Protokoll} other {# Protokolle}}",
+  "@timelineTooltipNoLogs": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@timelineTooltipLogs": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueStatusNotLogged": "Noch nicht protokolliert",
+  "dueStatusOverdue": "Überfällig seit {duration}",
+  "@dueStatusOverdue": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "dueStatusRemaining": "Fällig in {duration}",
+  "@dueStatusRemaining": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "timeNever": "Nie",
+  "timeNeverLogged": "Noch nie protokolliert",
+  "timeLastToday": "Zuletzt: Heute {time}",
+  "@timeLastToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeLastYesterday": "Zuletzt: Gestern {time}",
+  "@timeLastYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeLastOn": "Zuletzt: {timestamp}",
+  "@timeLastOn": {
+    "placeholders": {
+      "timestamp": {
+        "type": "String"
+      }
+    }
+  },
+  "intervalEveryDay": "jeden Tag",
+  "intervalEveryDays": "alle {count} Tage",
+  "@intervalEveryDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "intervalEveryHour": "jede Stunde",
+  "intervalEveryHours": "alle {count} Stunden",
+  "@intervalEveryHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "intervalEveryMinute": "jede Minute",
+  "intervalEveryMinutes": "alle {count} Minuten",
+  "@intervalEveryMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeUnitMinutes": "Minuten",
+  "timeUnitHours": "Stunden",
+  "timeUnitDays": "Tage",
+  "timeUnitShortMinutes": "Min",
+  "timeUnitShortHours": "Std",
+  "timeUnitShortDays": "Tag",
+  "eventFormEditTitle": "Ereignis bearbeiten",
+  "eventFormCreateTitle": "Neues Ereignis",
+  "eventFormNameLabel": "Name",
+  "eventFormNameHint": "z. B. Medikamente nehmen",
+  "eventFormNameValidation": "Name ist erforderlich",
+  "eventFormIconSection": "Symbol",
+  "eventFormColorSection": "Farbe",
+  "eventFormTargetSection": "Zielintervall",
+  "eventFormTargetSubtitle": "Optionale Erinnerungsfrequenz",
+  "eventFormTargetHintValue": "z. B. 30",
+  "eventFormSaveChanges": "Änderungen speichern",
+  "eventFormCreateEvent": "Ereignis erstellen",
+  "eventFormInvalidInterval": "Das Zielintervall muss eine positive Zahl sein.",
+  "userPickerCancel": "Abbrechen",
+  "userPickerTitleSelect": "Benutzer auswählen"
+}

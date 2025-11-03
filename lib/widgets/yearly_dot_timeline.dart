@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../models/dot_range.dart';
 import '../models/event_log.dart';
+import '../utils/app_localizations_extension.dart';
 
 const double _kMinDotSize = 12.0;
 const double _kMaxDotSize = 12.0;
@@ -26,6 +27,7 @@ class YearlyDotTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final today = _stripToDate(DateTime.now());
     final span = _TimelineSpan.resolve(today, dotRange);
     final totalDays = span.totalDays;
@@ -72,6 +74,7 @@ class YearlyDotTimeline extends StatelessWidget {
                 (layout.rows > 1 ? _kBaseSpacing * (layout.rows - 1) : 0);
 
         final theme = Theme.of(context);
+        final dateFormatter = DateFormat.yMMMd(l10n.localeName);
         final labelStyle = theme.textTheme.labelSmall?.copyWith(
               fontWeight: FontWeight.w600,
               color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
@@ -83,7 +86,7 @@ class YearlyDotTimeline extends StatelessWidget {
             );
 
         final labelPainter = TextPainter(
-          text: TextSpan(text: dotRange.shortLabel, style: labelStyle),
+          text: TextSpan(text: dotRange.localizedShortLabel(l10n), style: labelStyle),
           textDirection: ui.TextDirection.ltr,
         )..layout();
 
@@ -102,7 +105,7 @@ class YearlyDotTimeline extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    dotRange.shortLabel,
+                    dotRange.localizedShortLabel(l10n),
                     style: labelStyle,
                   ),
                 ),
@@ -130,9 +133,10 @@ class YearlyDotTimeline extends StatelessWidget {
                       final intensity = maxCount == 0 ? 0.0 : count / maxCount;
                       final fillBase = Color.lerp(grey, baseColor, intensity.clamp(0.0, 1.0)) ?? grey;
                       final alpha = intensity == 0 ? 0.35 : (0.55 + (0.35 * intensity)).clamp(0.0, 1.0);
-                      final label = DateFormat('MMM d, yyyy').format(date);
-                      final tooltip =
-                          count == 0 ? '$label\nNo logs' : '$label\n$count log${count == 1 ? '' : 's'}';
+                      final label = dateFormatter.format(date);
+                      final tooltip = count == 0
+                          ? l10n.timelineTooltipNoLogs(label)
+                          : l10n.timelineTooltipLogs(label, count);
 
                       return Tooltip(
                         message: tooltip,

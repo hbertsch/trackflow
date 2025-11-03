@@ -23,6 +23,7 @@ class FileStorage {
             'dotRange': 'month',
             'notificationsEnabled': false,
             'mail': null,
+            'languageCode': null,
           }
         }),
       );
@@ -39,6 +40,7 @@ class FileStorage {
         'dotRange': 'month',
         'notificationsEnabled': false,
         'mail': null,
+        'languageCode': null,
       }
     };
     if (kIsWeb) {
