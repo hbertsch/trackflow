@@ -91,25 +91,37 @@ class _EventFormScreenState extends State<EventFormScreen> {
 
   final List<Color> _colorPalette = const [
     Color(0xFFFF5252), // Vivid red
+    Color(0xFFDF323B), // Dark red
+    Color(0xFF9F0010), // Dark red
+    Color(0xFF610000), // Deep red
+
     Color(0xFFFF6D00), // Vivid orange
-    Color(0xFFFF9100), // Safety orange
-    Color(0xFFFFC107), // Mustard yellow
-    Color(0xFFCDDC39), // Lime green
-    Color(0xFF8BC34A), // Avocado green
-    Color(0xFF00C853), // Emerald green
-    Color(0xFF69F0AE), // Mint green
-    Color(0xFF4DD0E1), // Cyan
-    Color(0xFF00E5FF), // Electric blue
-    Color(0xFF29B6F6), // Cerulean
-    Color(0xFF2196F3), // Ocean blue
-    Color(0xFF448AFF), // Royal blue
+    Color(0xFFFF6D00), // Vivid orange (corrected duplicate)
+    Color(0xFFA04500), // Dark orange
+
+    Color(0xFF7DAF42), // Light green
+    Color(0xFF648c34), // Medium green
+    Color(0xFF4b6927), // Dark green
+    Color(0xFF028900), // Deep green
+
+    Color(0xFF00A0B2), // Light teal
+    Color(0xFF00808e), // Medium teal
+    Color(0xFF00606a), // Dark teal
+
     Color(0xFF7C4DFF), // Deep violet
-    Color(0xFF9C27B0), // Grape purple
+    Color(0xFF633dcc), // Deep violet
+    Color(0xFF4a2e99), // Deep violet
+
     Color(0xFFF50057), // Deep pink
-    Color(0xFFFF4081), // Vivid magenta
-    Color(0xFFE91E63), // Raspberry
-    Color(0xFF757575), // Dark gray
-    Color(0xFFB71C1C), // Deep crimson
+    Color(0xFFc40045), // Deep pink
+    Color(0xFF930034), // Deep pink
+
+    Color(0xFFBE6F1A), // Orange brown
+    Color(0xFF985814), // Medium brown
+    Color(0xFF72420f), // Dark brown
+
+    Color(0xFF878B8C), // Light gray
+    Color(0xFF5e6162), // Dark gray
   ];
 
   @override
