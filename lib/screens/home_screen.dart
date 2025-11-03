@@ -225,10 +225,54 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-class _SettingsSheet extends StatelessWidget {
+class _SettingsSheet extends StatefulWidget {
   const _SettingsSheet({required this.rootContext});
 
   final BuildContext rootContext;
+
+  @override
+  State<_SettingsSheet> createState() => _SettingsSheetState();
+}
+
+class _SettingsSheetState extends State<_SettingsSheet> {
+  final ScrollController _scrollController = ScrollController();
+  bool _showScrollHint = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_handleScrollChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _updateScrollHint());
+  }
+
+  @override
+  void didUpdateWidget(covariant _SettingsSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _updateScrollHint());
+  }
+
+  void _handleScrollChanged() => _updateScrollHint();
+
+  void _updateScrollHint() {
+    if (!_scrollController.hasClients) {
+      if (_showScrollHint) {
+        setState(() => _showScrollHint = false);
+      }
+      return;
+    }
+    final position = _scrollController.position;
+    final shouldShow = position.maxScrollExtent - position.pixels > 8;
+    if (shouldShow != _showScrollHint) {
+      setState(() => _showScrollHint = shouldShow);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_handleScrollChanged);
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -246,123 +290,146 @@ class _SettingsSheet extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-          Text(
-            l10n.settingsTimelineTitle,
-            style: AppTextStyles.eventTitle(context),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.settingsTimelineDescription,
-            style: AppTextStyles.body(context),
-          ),
-          const SizedBox(height: 20),
-          ...DotRangeOption.values.map(
-            (option) => RadioListTile<DotRangeOption>(
-              value: option,
-              groupValue: current,
-              onChanged: (value) {
-                if (value == null) return;
-                controller.setDotRange(value);
-              },
-              title: Text(option.localizedLabel(l10n)),
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Divider(height: 24),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.settingsDueRemindersTitle),
-            subtitle: Text(l10n.settingsDueRemindersDescription),
-            value: notificationsEnabled,
-            onChanged: (value) => controller.setNotificationsEnabled(value),
-          ),
-          const Divider(height: 24),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.mail_outline),
-            title: Text(l10n.settingsMailTitle),
-            subtitle: Text(() {
-              if (mailSettings == null) {
-                return l10n.settingsMailSubtitleDisabled;
-              }
-              if (mailSettings.autoSendEnabled) {
-                final frequencyLabel = mailSettings.frequency.localizedLabel(l10n);
-                return l10n.settingsMailSubtitleAuto(frequencyLabel, mailSettings.toAddress);
-              }
-              return l10n.settingsMailSubtitleManual(mailSettings.toAddress);
-            }()),
-            onTap: () => _showMailSettings(context, rootContext),
-          ),
-          const Divider(height: 24),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.upload_file),
-            title: Text(l10n.settingsImportTitle),
-            subtitle: Text(l10n.settingsImportDescription),
-            onTap: () => _importFromCsv(context, rootContext),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.auto_awesome),
-            title: Text(l10n.settingsSampleTitle),
-            subtitle: Text(l10n.settingsSampleDescription),
-            onTap: () => _populateWithSampleData(context, rootContext),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            l10n.settingsLanguageTitle,
-            style: AppTextStyles.eventTitle(context),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.settingsLanguageSubtitle,
-            style: AppTextStyles.body(context),
-          ),
-          const SizedBox(height: 20),
-          ...languageOptions.map(
-            (option) => RadioListTile<String?>(
-              value: option.code,
-              groupValue: selectedLanguageCode,
-              onChanged: (value) {
-                controller.setLocale(value == null ? null : Locale(value));
-              },
-              title: Text(option.label),
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
-          const Divider(height: 24),
-          FutureBuilder<PackageInfo>(
-            future: PackageInfo.fromPlatform(),
-            builder: (context, snapshot) {
-              final theme = Theme.of(context);
-              final textStyle = theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-                  ) ??
-                  TextStyle(
-                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-                    fontSize: 12,
-                  );
-              final data = snapshot.data;
-              final text = l10n.settingsVersionLabel(data?.version ?? '…');
-              return Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(text, style: textStyle),
+      child: Stack(
+        children: [
+          SingleChildScrollView(
+            controller: _scrollController,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.settingsTimelineTitle,
+                  style: AppTextStyles.eventTitle(context),
                 ),
-              );
-            },
+                const SizedBox(height: 8),
+                Text(
+                  l10n.settingsTimelineDescription,
+                  style: AppTextStyles.body(context),
+                ),
+                const SizedBox(height: 20),
+                ...DotRangeOption.values.map(
+                  (option) => RadioListTile<DotRangeOption>(
+                    value: option,
+                    groupValue: current,
+                    onChanged: (value) {
+                      if (value == null) return;
+                      controller.setDotRange(value);
+                    },
+                    title: Text(option.localizedLabel(l10n)),
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const Divider(height: 24),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.settingsDueRemindersTitle),
+                  subtitle: Text(l10n.settingsDueRemindersDescription),
+                  value: notificationsEnabled,
+                  onChanged: (value) => controller.setNotificationsEnabled(value),
+                ),
+                const Divider(height: 24),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.mail_outline),
+                  title: Text(l10n.settingsMailTitle),
+                  subtitle: Text(() {
+                    if (mailSettings == null) {
+                      return l10n.settingsMailSubtitleDisabled;
+                    }
+                    if (mailSettings.autoSendEnabled) {
+                      final frequencyLabel = mailSettings.frequency.localizedLabel(l10n);
+                      return l10n.settingsMailSubtitleAuto(frequencyLabel, mailSettings.toAddress);
+                    }
+                    return l10n.settingsMailSubtitleManual(mailSettings.toAddress);
+                  }()),
+                  onTap: () => _showMailSettings(context, widget.rootContext),
+                ),
+                const Divider(height: 24),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.upload_file),
+                  title: Text(l10n.settingsImportTitle),
+                  subtitle: Text(l10n.settingsImportDescription),
+                  onTap: () => _importFromCsv(context, widget.rootContext),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.auto_awesome),
+                  title: Text(l10n.settingsSampleTitle),
+                  subtitle: Text(l10n.settingsSampleDescription),
+                  onTap: () => _populateWithSampleData(context, widget.rootContext),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.settingsLanguageTitle,
+                  style: AppTextStyles.eventTitle(context),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.settingsLanguageSubtitle,
+                  style: AppTextStyles.body(context),
+                ),
+                const SizedBox(height: 20),
+                ...languageOptions.map(
+                  (option) => RadioListTile<String?>(
+                    value: option.code,
+                    groupValue: selectedLanguageCode,
+                    onChanged: (value) {
+                      controller.setLocale(value == null ? null : Locale(value));
+                    },
+                    title: Text(option.label),
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+                const Divider(height: 24),
+                FutureBuilder<PackageInfo>(
+                  future: PackageInfo.fromPlatform(),
+                  builder: (context, snapshot) {
+                    final theme = Theme.of(context);
+                    final textStyle = theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                        ) ??
+                        TextStyle(
+                          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                          fontSize: 12,
+                        );
+                    final data = snapshot.data;
+                    final text = l10n.settingsVersionLabel(data?.version ?? '…');
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(text, style: textStyle),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 8,
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: _showScrollHint ? 1 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: const Center(
+                  child: Icon(
+                    Icons.keyboard_arrow_down,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
-        ),
       ),
     );
   }
