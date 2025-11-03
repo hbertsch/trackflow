@@ -63,10 +63,12 @@ class EventTile extends StatefulWidget {
     super.key,
     required this.event,
     required this.onOpenDetails,
+    this.trailing,
   });
 
   final EventType event;
   final VoidCallback onOpenDetails;
+  final Widget? trailing;
 
   @override
   State<EventTile> createState() => _EventTileState();
@@ -91,16 +93,18 @@ class _EventTileState extends State<EventTile> {
 
   Widget _buildEventCard(BuildContext context, _EventTileData data) {
     final l10n = context.l10n;
+    final trailing = widget.trailing ??
+        IconButton(
+          icon: const Icon(Icons.insights_outlined),
+          tooltip: l10n.tooltipViewDetails,
+          onPressed: widget.onOpenDetails,
+        );
 
     return EventCard(
       event: widget.event,
       onTap: () => _logEvent(context),
       bodyPadding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-      trailing: IconButton(
-        icon: const Icon(Icons.insights_outlined),
-        tooltip: l10n.tooltipViewDetails,
-        onPressed: widget.onOpenDetails,
-      ),
+      trailing: trailing,
       title: Text(
         widget.event.name,
         style: AppTextStyles.eventTitle(context),

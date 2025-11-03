@@ -247,6 +247,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tooltipViewDetails => 'Details anzeigen';
 
   @override
+  String get homeReorderTooltip => 'Zum Neuordnen ziehen';
+
+  @override
   String snackbarEventCreated(String eventName) {
     return '\"$eventName\" erstellt';
   }

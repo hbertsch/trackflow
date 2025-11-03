@@ -7,6 +7,7 @@ class EventType {
     required this.iconName,
     required this.colorValue,
     this.targetIntervalMinutes,
+    required this.sortOrder,
   });
 
   final String id;
@@ -14,6 +15,7 @@ class EventType {
   final String iconName;
   final int colorValue;
   final int? targetIntervalMinutes;
+  final int sortOrder;
 
   Color get color => Color(colorValue);
 
@@ -26,6 +28,7 @@ class EventType {
     String? iconName,
     int? colorValue,
     int? targetIntervalMinutes,
+    int? sortOrder,
   }) {
     return EventType(
       id: id ?? this.id,
@@ -33,6 +36,7 @@ class EventType {
       iconName: iconName ?? this.iconName,
       colorValue: colorValue ?? this.colorValue,
       targetIntervalMinutes: targetIntervalMinutes ?? this.targetIntervalMinutes,
+      sortOrder: sortOrder ?? this.sortOrder,
     );
   }
 
@@ -43,6 +47,7 @@ class EventType {
       'iconName': iconName,
       'colorValue': colorValue,
       'targetIntervalMinutes': targetIntervalMinutes,
+      'sortOrder': sortOrder,
     };
   }
 
@@ -53,6 +58,7 @@ class EventType {
       iconName: json['iconName'] as String,
       colorValue: json['colorValue'] as int,
       targetIntervalMinutes: json['targetIntervalMinutes'] as int?,
+      sortOrder: json['sortOrder'] is int ? json['sortOrder'] as int : (json['sortOrder'] as num?)?.toInt() ?? 0,
     );
   }
 }

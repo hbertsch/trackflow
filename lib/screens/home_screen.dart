@@ -54,15 +54,45 @@ class HomeScreen extends StatelessWidget {
           if (events.isEmpty) {
             return const _EmptyState();
           }
-          return ListView.builder(
+          return ReorderableListView.builder(
             itemCount: events.length,
-            physics: const BouncingScrollPhysics(), // Better scroll feel
+            padding: const EdgeInsets.only(top: 8, bottom: 112),
+            onReorder: controller.reorderEvents,
+            buildDefaultDragHandles: false,
+            proxyDecorator: (child, index, animation) {
+              return Material(
+                elevation: 10,
+                borderRadius: BorderRadius.circular(24),
+                color: Colors.transparent,
+                child: child,
+              );
+            },
             itemBuilder: (context, index) {
               final event = events[index];
-              return EventTile(
-                key: ValueKey(event.id), // Add keys for better widget recycling
-                event: event,
-                onOpenDetails: () => _openDetails(context, event),
+              return Container(
+                key: ValueKey(event.id),
+                child: EventTile(
+                  event: event,
+                  onOpenDetails: () => _openDetails(context, event),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Semantics(
+                        label: context.l10n.tooltipViewDetails,
+                        button: true,
+                        child: IconButton(
+                          icon: const Icon(Icons.insights_outlined),
+                          onPressed: () => _openDetails(context, event),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      ReorderableDragStartListener(
+                        index: index,
+                        child: const _DragHandle(),
+                      ),
+                    ],
+                  ),
+                ),
               );
             },
           );
@@ -155,6 +185,21 @@ class HomeScreen extends StatelessWidget {
       context: context,
       showDragHandle: true,
       builder: (_) => _SettingsSheet(rootContext: context),
+    );
+  }
+}
+
+class _DragHandle extends StatelessWidget {
+  const _DragHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: context.l10n.homeReorderTooltip,
+      child: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 4),
+        child: Icon(Icons.drag_indicator_rounded),
+      ),
     );
   }
 }

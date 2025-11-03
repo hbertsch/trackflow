@@ -136,6 +136,7 @@
   "tooltipUsers": "Benutzer",
   "tooltipSettings": "Einstellungen",
   "tooltipViewDetails": "Details anzeigen",
+  "homeReorderTooltip": "Zum Neuordnen ziehen",
   "snackbarEventCreated": "\"{eventName}\" erstellt",
   "@snackbarEventCreated": {
     "placeholders": {

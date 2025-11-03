@@ -90,12 +90,14 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> initialize() async {
     final data = await repository.load();
     _events = data.events;
+    _events.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     _logs = data.logs;
     _users = data.users;
     _dotRange = data.dotRange;
     _notificationsEnabled = data.notificationsEnabled;
     _mailSettings = data.mailSettings;
     _locale = _localeFromCode(data.languageCode);
+    _normalizeEventOrder();
     
     // Invalidate caches when loading new data
     _cachedEvents = null;
@@ -190,6 +192,21 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  void _normalizeEventOrder() {
+    if (_events.isEmpty) return;
+    bool changed = false;
+    for (var i = 0; i < _events.length; i++) {
+      final event = _events[i];
+      if (event.sortOrder != i) {
+        _events[i] = event.copyWith(sortOrder: i);
+        changed = true;
+      }
+    }
+    if (changed) {
+      _cachedEvents = null;
+    }
+  }
+
   Future<EventType> createEvent({
     required String name,
     required String iconName,
@@ -202,9 +219,11 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       iconName: iconName,
       colorValue: colorValue,
       targetIntervalMinutes: targetInterval?.inMinutes,
+      sortOrder: _events.length,
     );
     _events = [..._events, event];
     _cachedEvents = null; // Invalidate cache
+    _normalizeEventOrder();
     await _persist();
     notifyListeners();
     _notifiedEvents.remove(event.id);
@@ -224,6 +243,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _events = _events.where((event) => event.id != eventId).toList();
     _logs = _logs.where((log) => log.eventTypeId != eventId).toList();
     _cachedEvents = null; // Invalidate cache
+    _normalizeEventOrder();
     await _persist();
     notifyListeners();
     _notifiedEvents.remove(eventId);
@@ -311,6 +331,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
           name: data.name,
           iconName: iconName,
           colorValue: colorValue,
+          sortOrder: _events.length + newlyCreatedEvents.length,
         );
         _events = [..._events, event];
         _cachedEvents = null; // Invalidate cache when adding new events
@@ -336,6 +357,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     }
 
     if (newlyCreatedEvents.isNotEmpty || newlyCreatedLogs.isNotEmpty) {
+      _normalizeEventOrder();
       await _persist();
       notifyListeners();
       _checkNotifications();
@@ -428,6 +450,26 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  Future<void> reorderEvents(int oldIndex, int newIndex) async {
+    if (oldIndex == newIndex) return;
+    if (newIndex > oldIndex) {
+      newIndex -= 1;
+    }
+    final updated = [..._events];
+    final moving = updated.removeAt(oldIndex);
+    updated.insert(newIndex, moving);
+    _events = updated;
+    _cachedEvents = null;
+    _normalizeEventOrder();
+    notifyListeners();
+    try {
+      await _persist();
+    } catch (error) {
+      // If persistence fails we keep the in-memory order; caller can surface error.
+      debugPrint('Failed to persist reordered events: $error');
+    }
+  }
+
   String _normalizeIconName(String? iconName) {
     if (iconName == null || iconName.trim().isEmpty) {
       return kIconOptions.first.name;
@@ -468,6 +510,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _persist() async {
+    _normalizeEventOrder();
     await repository.persist(
       _events,
       _users,

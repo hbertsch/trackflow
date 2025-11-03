@@ -34,7 +34,8 @@ class EventRepository {
     final raw = await _storage.read();
     final events = (raw['events'] as List<dynamic>? ?? [])
         .map((e) => EventType.fromJson(Map<String, dynamic>.from(e as Map)))
-        .toList();
+        .toList()
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     final logs = (raw['logs'] as List<dynamic>? ?? [])
         .map((e) => EventLog.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList()
@@ -72,8 +73,9 @@ class EventRepository {
     MailSettings? mailSettings,
     String? languageCode,
   ) {
+    final orderedEvents = [...events]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     return _storage.write({
-      'events': events.map((e) => e.toJson()).toList(),
+      'events': orderedEvents.map((e) => e.toJson()).toList(),
       'logs': logs.map((e) => e.toJson()).toList(),
       'users': users.map((e) => e.toJson()).toList(),
       'settings': {

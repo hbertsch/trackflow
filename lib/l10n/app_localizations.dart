@@ -482,6 +482,12 @@ abstract class AppLocalizations {
   /// **'View details'**
   String get tooltipViewDetails;
 
+  /// No description provided for @homeReorderTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get homeReorderTooltip;
+
   /// No description provided for @snackbarEventCreated.
   ///
   /// In en, this message translates to:

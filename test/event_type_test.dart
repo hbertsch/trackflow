@@ -10,6 +10,7 @@ void main() {
       iconName: 'water',
       colorValue: 0xFF4285F4,
       targetIntervalMinutes: 120,
+      sortOrder: 3,
     );
 
     final restored = EventType.fromJson(original.toJson());
@@ -19,5 +20,6 @@ void main() {
     expect(restored.iconName, original.iconName);
     expect(restored.colorValue, original.colorValue);
     expect(restored.targetIntervalMinutes, original.targetIntervalMinutes);
+    expect(restored.sortOrder, original.sortOrder);
   });
 }
