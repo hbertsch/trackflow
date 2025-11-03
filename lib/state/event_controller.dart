@@ -311,6 +311,14 @@ class EventController extends ChangeNotifier {
     return const ListToCsvConverter().convert(rows);
   }
 
+  bool isEventOverdue(EventType event) {
+    final target = event.targetInterval;
+    if (target == null) return false;
+    final elapsed = elapsedSinceLast(event.id);
+    if (elapsed == null) return false;
+    return elapsed >= target;
+  }
+
   EventType? _findEventByName(String name) {
     final target = name.toLowerCase().trim();
     try {

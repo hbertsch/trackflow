@@ -12,7 +12,7 @@ import 'event_card.dart';
 import 'yearly_dot_timeline.dart';
 import 'user_picker_dialog.dart';
 
-class EventTile extends StatelessWidget {
+class EventTile extends StatefulWidget {
   const EventTile({
     super.key,
     required this.event,
@@ -23,37 +23,49 @@ class EventTile extends StatelessWidget {
   final VoidCallback onOpenDetails;
 
   @override
+  State<EventTile> createState() => _EventTileState();
+}
+
+class _EventTileState extends State<EventTile> {
+
+  @override
   Widget build(BuildContext context) {
     final controller = context.watch<EventController>();
     final l10n = context.l10n;
-    final elapsed = controller.elapsedSinceLast(event.id);
-    final logs = controller.logsForEvent(event.id);
+    final elapsed = controller.elapsedSinceLast(widget.event.id);
+    final logs = controller.logsForEvent(widget.event.id);
     final dotRange = controller.dotRange;
-    final dueText = controller.dueStatusFor(event, l10n);
+    final dueText = controller.dueStatusFor(widget.event, l10n);
+    final isOverdue = controller.isEventOverdue(widget.event);
 
     return EventCard(
-      event: event,
+      event: widget.event,
       onTap: () => _logEvent(context),
       bodyPadding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       trailing: IconButton(
         icon: const Icon(Icons.insights_outlined),
         tooltip: l10n.tooltipViewDetails,
-        onPressed: onOpenDetails,
+        onPressed: widget.onOpenDetails,
       ),
       title: Text(
-        event.name,
+        widget.event.name,
         style: AppTextStyles.eventTitle(context),
       ),
-      subtitle: _buildSubtitleWithDue(context, elapsed, dueText, event),
+      subtitle: _buildSubtitleWithDue(
+        context,
+        elapsed,
+        dueText,
+        widget.event,
+        isOverdue,
+      ),
       body: [
         YearlyDotTimeline(
           logs: logs,
-          baseColor: event.color,
+          baseColor: widget.event.color,
           dotRange: dotRange,
         ),
       ],
     );
-
   }
 
   Future<void> _logEvent(BuildContext context) async {
@@ -74,15 +86,21 @@ class EventTile extends StatelessWidget {
       userId = users.first.id;
     }
 
-    await controller.logEvent(event.id, userId: userId);
+    await controller.logEvent(widget.event.id, userId: userId);
     if (!context.mounted) return;
     AppMessage.show(
       context,
-      message: l10n.snackbarEventLogged(event.name),
+      message: l10n.snackbarEventLogged(widget.event.name),
     );
   }
 
-  Widget _buildSubtitleWithDue(BuildContext context, Duration? elapsed, String? dueText, EventType event) {
+  Widget _buildSubtitleWithDue(
+    BuildContext context,
+    Duration? elapsed,
+    String? dueText,
+    EventType event,
+    bool isOverdue,
+  ) {
     final l10n = context.l10n;
     if (elapsed == null) {
       return Text(
@@ -94,7 +112,7 @@ class EventTile extends StatelessWidget {
     final timeStyle = AppTextStyles.elapsedTime(context);
     final labelStyle = AppTextStyles.label(context);
     final defaultStyle = DefaultTextStyle.of(context).style;
-    
+
     final resolvedLabelStyle = labelStyle.copyWith(
       color: (labelStyle.color ?? timeStyle.color ?? defaultStyle.color)?.withValues(alpha: 0.8),
     );
@@ -116,7 +134,6 @@ class EventTile extends StatelessWidget {
       ),
     ];
 
-    // Add due status chip inline if available
     if (dueText != null && dueText.isNotEmpty) {
       widgets.addAll([
         const SizedBox(width: 8),
@@ -125,6 +142,7 @@ class EventTile extends StatelessWidget {
           child: DueStatusChip(
             text: dueText,
             eventColor: event.color,
+            attention: isOverdue,
           ),
         ),
       ]);

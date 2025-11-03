@@ -278,6 +278,7 @@ class _StatusHeader extends StatelessWidget {
     final l10n = context.l10n;
     final controller = Provider.of<EventController>(context, listen: false);
     final dueText = controller.dueStatusFor(event, l10n);
+    final isOverdue = controller.isEventOverdue(event);
     return EventCard(
       event: event,
       margin: EdgeInsets.zero,
@@ -285,7 +286,7 @@ class _StatusHeader extends StatelessWidget {
         event.name,
         style: AppTextStyles.eventTitle(context),
       ),
-      subtitle: _buildSubtitleWithDue(context, elapsed, dueText, event),
+      subtitle: _buildSubtitleWithDue(context, elapsed, dueText, event, isOverdue),
       body: [
         const SizedBox(height: 12),
         Text(
@@ -302,7 +303,13 @@ class _StatusHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildSubtitleWithDue(BuildContext context, Duration? elapsed, String? dueText, EventType event) {
+  Widget _buildSubtitleWithDue(
+    BuildContext context,
+    Duration? elapsed,
+    String? dueText,
+    EventType event,
+    bool isOverdue,
+  ) {
     final l10n = context.l10n;
     if (elapsed == null) {
       return Text(
@@ -345,6 +352,7 @@ class _StatusHeader extends StatelessWidget {
           child: DueStatusChip(
             text: dueText,
             eventColor: event.color,
+            attention: isOverdue,
           ),
         ),
       ]);
