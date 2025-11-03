@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/event_type.dart';
+import '../models/event_log.dart';
+import '../models/dot_range.dart';
 import '../state/event_controller.dart';
 import '../utils/app_localizations_extension.dart';
 import '../utils/app_text_styles.dart';
@@ -11,6 +13,50 @@ import 'due_status_chip.dart';
 import 'event_card.dart';
 import 'yearly_dot_timeline.dart';
 import 'user_picker_dialog.dart';
+
+// Data class for selective rebuilding
+class _EventTileData {
+  const _EventTileData({
+    required this.elapsed,
+    required this.logs,
+    required this.dotRange,
+    required this.dueText,
+    required this.isOverdue,
+  });
+
+  final Duration? elapsed;
+  final List<EventLog> logs;
+  final DotRangeOption dotRange;
+  final String? dueText;
+  final bool isOverdue;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _EventTileData &&
+          runtimeType == other.runtimeType &&
+          elapsed == other.elapsed &&
+          dotRange == other.dotRange &&
+          dueText == other.dueText &&
+          isOverdue == other.isOverdue &&
+          _listsEqual(logs, other.logs);
+
+  @override
+  int get hashCode =>
+      elapsed.hashCode ^
+      logs.length.hashCode ^
+      dotRange.hashCode ^
+      dueText.hashCode ^
+      isOverdue.hashCode;
+
+  bool _listsEqual(List<EventLog> a, List<EventLog> b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i].id != b[i].id) return false;
+    }
+    return true;
+  }
+}
 
 class EventTile extends StatefulWidget {
   const EventTile({
@@ -30,13 +76,21 @@ class _EventTileState extends State<EventTile> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.watch<EventController>();
+    // Use Selector to only rebuild when specific data changes
+    return Selector<EventController, _EventTileData>(
+      selector: (context, controller) => _EventTileData(
+        elapsed: controller.elapsedSinceLast(widget.event.id),
+        logs: controller.logsForEvent(widget.event.id),
+        dotRange: controller.dotRange,
+        dueText: controller.dueStatusFor(widget.event, context.l10n),
+        isOverdue: controller.isEventOverdue(widget.event),
+      ),
+      builder: (context, data, child) => _buildEventCard(context, data),
+    );
+  }
+
+  Widget _buildEventCard(BuildContext context, _EventTileData data) {
     final l10n = context.l10n;
-    final elapsed = controller.elapsedSinceLast(widget.event.id);
-    final logs = controller.logsForEvent(widget.event.id);
-    final dotRange = controller.dotRange;
-    final dueText = controller.dueStatusFor(widget.event, l10n);
-    final isOverdue = controller.isEventOverdue(widget.event);
 
     return EventCard(
       event: widget.event,
@@ -53,16 +107,16 @@ class _EventTileState extends State<EventTile> {
       ),
       subtitle: _buildSubtitleWithDue(
         context,
-        elapsed,
-        dueText,
+        data.elapsed,
+        data.dueText,
         widget.event,
-        isOverdue,
+        data.isOverdue,
       ),
       body: [
         YearlyDotTimeline(
-          logs: logs,
+          logs: data.logs,
           baseColor: widget.event.color,
-          dotRange: dotRange,
+          dotRange: data.dotRange,
         ),
       ],
     );

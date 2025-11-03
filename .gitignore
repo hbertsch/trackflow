@@ -31,7 +31,6 @@ build/
 coverage/
 
 # Generated plugin registrants
-lib/generated_plugin_registrant.dart
 
 # Android artifacts
 android/.gradle/

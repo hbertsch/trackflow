@@ -19,7 +19,7 @@ import '../utils/icon_utils.dart';
 import '../utils/time_utils.dart';
 import '../services/notification_service.dart';
 
-class EventController extends ChangeNotifier {
+class EventController extends ChangeNotifier with WidgetsBindingObserver {
   EventController({required this.repository});
 
   final EventRepository repository;
@@ -37,10 +37,15 @@ class EventController extends ChangeNotifier {
   MailSettings? _mailSettings;
   bool _mailSendInProgress = false;
   Locale? _locale;
+  bool _appInBackground = false; // Track app state
+
+  // Cached unmodifiable views
+  List<EventType>? _cachedEvents;
+  List<AppUser>? _cachedUsers;
 
   bool get isInitialized => _isInitialized;
-  List<EventType> get events => List.unmodifiable(_events);
-  List<AppUser> get users => List.unmodifiable(_users);
+  List<EventType> get events => _cachedEvents ??= List.unmodifiable(_events);
+  List<AppUser> get users => _cachedUsers ??= List.unmodifiable(_users);
   DateTime get currentTime => _now;
   DotRangeOption get dotRange => _dotRange;
   bool get hasMultipleUsers => _users.length > 1;
@@ -91,21 +96,98 @@ class EventController extends ChangeNotifier {
     _notificationsEnabled = data.notificationsEnabled;
     _mailSettings = data.mailSettings;
     _locale = _localeFromCode(data.languageCode);
+    
+    // Invalidate caches when loading new data
+    _cachedEvents = null;
+    _cachedUsers = null;
+    
     _isInitialized = true;
     _startTicker();
     notifyListeners();
     _checkNotifications();
     _checkScheduledMail();
+    
+    // Listen for app lifecycle changes
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+        _appInBackground = true;
+        // Timer keeps running for notifications, but UI updates are paused
+        break;
+      case AppLifecycleState.resumed:
+        _appInBackground = false;
+        // Trigger immediate UI update when returning to foreground
+        _now = DateTime.now();
+        notifyListeners();
+        break;
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+        break;
+    }
   }
 
   void _startTicker() {
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      _now = DateTime.now();
-      notifyListeners();
+      final newNow = DateTime.now();
+      _now = newNow;
+      
+      // Always check notifications and mail - these work in background
       _checkNotifications();
       _checkScheduledMail();
+      
+      // Only notify UI updates when app is in foreground and time display should update
+      if (!_appInBackground && _shouldNotifyTimeUpdate(newNow)) {
+        notifyListeners();
+      }
     });
+  }
+
+  bool _shouldNotifyTimeUpdate(DateTime newNow) {
+    // Check if any events need second-level precision by checking the actual formatting logic
+    final needsSecondPrecision = _events.any((event) {
+      final elapsed = elapsedSinceLast(event.id);
+      if (elapsed == null) return false;
+      
+      // Based on formatElapsed logic in time_utils.dart:
+      // - Under 60 seconds: shows "30s" (needs second updates)
+      // - 1-9 minutes with non-zero seconds: shows "1m 30s" (needs second updates)
+      // - 10+ minutes OR exact minutes: shows "10m" (minute updates sufficient)
+      // - Hours+: shows "2h 30m" (minute updates sufficient)
+      
+      if (elapsed.inSeconds < 60) {
+        return true; // Shows "30s" format
+      }
+      
+      if (elapsed.inMinutes < 10) {
+        final seconds = elapsed.inSeconds % 60;
+        return seconds > 0; // Shows "1m 30s" format when seconds > 0
+      }
+      
+      return false; // Shows "10m", "2h 30m" etc. - no seconds displayed
+    });
+    
+    if (needsSecondPrecision) {
+      // Update every second when any event shows seconds
+      return true;
+    } else {
+      // Update every minute when all events only show minutes/hours/days
+      final oldMinutes = _now.millisecondsSinceEpoch ~/ 60000;
+      final newMinutes = newNow.millisecondsSinceEpoch ~/ 60000;
+      return oldMinutes != newMinutes;
+    }
   }
 
   Future<EventType> createEvent({
@@ -122,6 +204,7 @@ class EventController extends ChangeNotifier {
       targetIntervalMinutes: targetInterval?.inMinutes,
     );
     _events = [..._events, event];
+    _cachedEvents = null; // Invalidate cache
     await _persist();
     notifyListeners();
     _notifiedEvents.remove(event.id);
@@ -131,6 +214,7 @@ class EventController extends ChangeNotifier {
 
   Future<void> updateEvent(EventType updated) async {
     _events = _events.map((event) => event.id == updated.id ? updated : event).toList();
+    _cachedEvents = null; // Invalidate cache
     await _persist();
     notifyListeners();
     _checkNotifications();
@@ -139,6 +223,7 @@ class EventController extends ChangeNotifier {
   Future<void> deleteEvent(String eventId) async {
     _events = _events.where((event) => event.id != eventId).toList();
     _logs = _logs.where((log) => log.eventTypeId != eventId).toList();
+    _cachedEvents = null; // Invalidate cache
     await _persist();
     notifyListeners();
     _notifiedEvents.remove(eventId);
@@ -228,6 +313,7 @@ class EventController extends ChangeNotifier {
           colorValue: colorValue,
         );
         _events = [..._events, event];
+        _cachedEvents = null; // Invalidate cache when adding new events
         newlyCreatedEvents.add(event);
       }
 
@@ -337,6 +423,7 @@ class EventController extends ChangeNotifier {
     } catch (_) {
       final user = AppUser(id: _uuid.v4(), name: trimmed);
       _users = [..._users, user];
+      _cachedUsers = null; // Invalidate cache when adding new users
       return user.id;
     }
   }
@@ -558,12 +645,6 @@ class EventController extends ChangeNotifier {
         _notifiedEvents.remove(event.id);
       }
     }
-  }
-
-  @override
-  void dispose() {
-    _ticker?.cancel();
-    super.dispose();
   }
 }
 

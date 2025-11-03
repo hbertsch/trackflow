@@ -53,9 +53,11 @@ class HomeScreen extends StatelessWidget {
           }
           return ListView.builder(
             itemCount: events.length,
+            physics: const BouncingScrollPhysics(), // Better scroll feel
             itemBuilder: (context, index) {
               final event = events[index];
               return EventTile(
+                key: ValueKey(event.id), // Add keys for better widget recycling
                 event: event,
                 onOpenDetails: () => _openDetails(context, event),
               );
