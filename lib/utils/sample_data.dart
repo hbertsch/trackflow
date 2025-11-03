@@ -8,8 +8,24 @@ String _buildSampleCsv({
   final buffer = StringBuffer('Event,Timestamp (ISO8601),User,Note,Icon,Color\n');
   for (final entry in plan) {
     final dayBase = DateTime(now.year, now.month, now.day).subtract(Duration(days: entry.daysAgo));
+    final rawSpan = now.difference(dayBase);
+    final maxOffset = entry.daysAgo == 0
+        ? (rawSpan.isNegative ? Duration.zero : rawSpan)
+        : null;
+    final offsets = entry.offsets.isEmpty && entry.count > 0 ? [Duration.zero] : entry.offsets;
     for (var i = 0; i < entry.count; i++) {
-      final timestamp = dayBase.add(entry.offsets[i % entry.offsets.length]);
+      var offset = offsets[i % offsets.length];
+      if (entry.daysAgo == 0 && maxOffset != null) {
+        if (offset > maxOffset) {
+          final adjustment = maxOffset - Duration(minutes: 5 * (i + 1));
+          offset = adjustment.isNegative ? Duration.zero : adjustment;
+        }
+      }
+      var timestamp = dayBase.add(offset);
+      if (timestamp.isAfter(now)) {
+        final fallback = now.subtract(Duration(minutes: (i + 1) * 3));
+        timestamp = fallback.isBefore(dayBase) ? dayBase : fallback;
+      }
       final user = (entry.daysAgo + i).isEven ? 'User 1' : 'User 2';
       final note = (i == 0 && entry.note != null) ? entry.note! : '';
       buffer.writeln(
@@ -33,6 +49,14 @@ List<String> generateSampleCsvs() {
         _DailyLogPlan(daysAgo: 4, count: 2, offsets: _atHours([9, 20])),
         const _DailyLogPlan(daysAgo: 5, count: 0, offsets: []),
         _DailyLogPlan(daysAgo: 6, count: 5, offsets: _everyHours([1, 2, 5])),
+        _DailyLogPlan(daysAgo: 7, count: 2, offsets: _atHours([10, 19])),
+        const _DailyLogPlan(daysAgo: 8, count: 0, offsets: []),
+        _DailyLogPlan(daysAgo: 9, count: 3, offsets: _atHours([8, 12, 18])),
+        _DailyLogPlan(daysAgo: 10, count: 1, offsets: _atHours([17])),
+        const _DailyLogPlan(daysAgo: 11, count: 0, offsets: []),
+        _DailyLogPlan(daysAgo: 12, count: 2, offsets: _atHours([9, 16])),
+        _DailyLogPlan(daysAgo: 13, count: 1, offsets: _atHours([8])),
+        _DailyLogPlan(daysAgo: 14, count: 3, offsets: _atHours([7, 13, 20])),
       ],
     ),
     _buildSampleCsv(
@@ -47,6 +71,14 @@ List<String> generateSampleCsvs() {
         const _DailyLogPlan(daysAgo: 4, count: 0, offsets: []),
         _DailyLogPlan(daysAgo: 5, count: 1, offsets: _atHours([8])),
         _DailyLogPlan(daysAgo: 6, count: 3, offsets: _atHours([7, 12, 20])),
+        _DailyLogPlan(daysAgo: 7, count: 2, offsets: _atHours([9, 18])),
+        const _DailyLogPlan(daysAgo: 8, count: 0, offsets: []),
+        _DailyLogPlan(daysAgo: 9, count: 1, offsets: _atHours([21])),
+        _DailyLogPlan(daysAgo: 10, count: 2, offsets: _atHours([7, 19])),
+        const _DailyLogPlan(daysAgo: 11, count: 0, offsets: []),
+        _DailyLogPlan(daysAgo: 12, count: 3, offsets: _atHours([6, 13, 20])),
+        _DailyLogPlan(daysAgo: 13, count: 1, offsets: _atHours([7])),
+        _DailyLogPlan(daysAgo: 14, count: 2, offsets: _atHours([8, 22])),
       ],
     ),
     _buildSampleCsv(
@@ -61,6 +93,14 @@ List<String> generateSampleCsvs() {
         const _DailyLogPlan(daysAgo: 4, count: 0, offsets: []),
         _DailyLogPlan(daysAgo: 5, count: 2, offsets: _atHours([7, 21])),
         _DailyLogPlan(daysAgo: 6, count: 3, offsets: _atHours([6, 14, 22])),
+        _DailyLogPlan(daysAgo: 7, count: 1, offsets: _atHours([9])),
+        _DailyLogPlan(daysAgo: 8, count: 2, offsets: _atHours([8, 18])),
+        const _DailyLogPlan(daysAgo: 9, count: 0, offsets: []),
+        _DailyLogPlan(daysAgo: 10, count: 3, offsets: _atHours([7, 13, 21])),
+        _DailyLogPlan(daysAgo: 11, count: 1, offsets: _atHours([20])),
+        const _DailyLogPlan(daysAgo: 12, count: 0, offsets: []),
+        _DailyLogPlan(daysAgo: 13, count: 2, offsets: _atHours([6, 19])),
+        _DailyLogPlan(daysAgo: 14, count: 1, offsets: _atHours([8])),
       ],
     ),
   ];
