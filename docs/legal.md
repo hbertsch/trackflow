@@ -36,6 +36,8 @@ Diese Datenschutzerklärung informiert Sie darüber, welche personenbezogenen Da
 
 Die App synchronisiert keine Daten mit einem zentralen Server. Sämtliche Inhalte verbleiben auf dem Endgerät, außer Sie nutzen freiwillig die Exportfunktionen.
 
+**Speicherung & Sicherheit:** Die Daten werden in einer lokalen JSON-Datei bzw. in SharedPreferences (Web) abgelegt. SMTP-Zugangsdaten werden dabei im Klartext gespeichert, da die App ausschließlich auf den lokalen Speicher zugreift. Bitte schützen Sie Ihr Gerät (Sperrbildschirm, verschlüsselte Festplatte), wenn Sie sensible Zugangsdaten hinterlegen.
+
 ### 2. Benachrichtigungen
 
 Wenn Benachrichtigungen aktiviert werden, setzt die App das Betriebssystem-eigene Benachrichtigungssystem ein. Dabei werden keine personenbezogenen Daten an Dritte übermittelt. Die Zustellung findet ausschließlich lokal auf dem Gerät statt.
@@ -70,7 +72,3 @@ Sie haben gegenüber dem Verantwortlichen folgende Rechte hinsichtlich Ihrer per
 - Recht auf Widerspruch (Art. 21 DSGVO)
 
 Zur Ausübung Ihrer Rechte genügt eine E-Mail an [TrackFlow@henningbertsch.com](mailto:TrackFlow@henningbertsch.com). Darüber hinaus haben Sie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Für Baden-Württemberg ist dies z. B. der Landesbeauftragte für den Datenschutz und die Informationsfreiheit (LfDI BW).
-
-### 7. Anpassungen dieser Datenschutzerklärung
-
-Bei Änderungen der App oder gesetzlicher Vorgaben wird die Datenschutzerklärung aktualisiert. Die jeweils aktuelle Fassung finden Sie unter der oben genannten URL.
