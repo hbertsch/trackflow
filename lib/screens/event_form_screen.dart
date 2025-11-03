@@ -95,8 +95,8 @@ class _EventFormScreenState extends State<EventFormScreen> {
     Color(0xFF9F0010), // Dark red
     Color(0xFF610000), // Deep red
 
+    Color(0xFFE5AC00), // Vivid orange
     Color(0xFFFF6D00), // Vivid orange
-    Color(0xFFFF6D00), // Vivid orange (corrected duplicate)
     Color(0xFFA04500), // Dark orange
 
     Color(0xFF7DAF42), // Light green
