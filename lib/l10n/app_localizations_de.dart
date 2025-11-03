@@ -121,6 +121,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Fügt Demo-Ereignisse und Protokolle hinzu, ohne deine bestehenden Daten zu überschreiben.';
 
   @override
+  String get settingsLegalTitle => 'Impressum & Datenschutz';
+
+  @override
+  String get settingsLegalDescription =>
+      'Rechtliche Hinweise und Datenschutzerklärung ansehen.';
+
+  @override
+  String settingsLegalOpenError(String url) {
+    return 'Link konnte nicht geöffnet werden. Bitte kopiere: $url';
+  }
+
+  @override
   String settingsVersionLabel(String version) {
     return 'Version $version';
   }

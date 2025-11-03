@@ -51,6 +51,16 @@
   "settingsImportDescription": "Import an event and its history from a CSV export.",
   "settingsSampleTitle": "Populate app with sample data",
   "settingsSampleDescription": "Adds demo events and logs without removing your existing data.",
+  "settingsLegalTitle": "Imprint & Privacy",
+  "settingsLegalDescription": "View legal notice and privacy policy.",
+  "settingsLegalOpenError": "Could not open the link. Please copy: {url}",
+  "@settingsLegalOpenError": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
   "settingsVersionLabel": "Version {version}",
   "@settingsVersionLabel": {
     "placeholders": {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/dot_range.dart';
 import '../models/event_type.dart';
@@ -19,6 +20,8 @@ import '../utils/csv_importer.dart';
 import '../utils/csv_picker_stub.dart'
     if (dart.library.html) '../utils/csv_picker_web.dart';
 import '../utils/sample_data.dart';
+
+const _kLegalUrl = 'https://github.com/hbertsch/trackflow';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -275,6 +278,16 @@ class _SettingsSheetState extends State<_SettingsSheet> {
     _scrollController.dispose();
     super.dispose();
   }
+  
+  Future<void> _launchLegalUrl() async {
+    final uri = Uri.parse(_kLegalUrl);
+    final l10n = context.l10n;
+    final didLaunch = await launchUrl(uri, mode: LaunchMode.platformDefault);
+    if (!didLaunch && mounted) {
+      final message = l10n.settingsLegalOpenError(_kLegalUrl);
+      AppMessage.show(context, message: message, isError: true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -386,6 +399,20 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                   ),
+                ),
+                const Divider(height: 24),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.article_outlined),
+                  title: Text(l10n.settingsLegalTitle),
+                  subtitle: SelectableText(
+                    _kLegalUrl,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                        ),
+                  ),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: _launchLegalUrl,
                 ),
                 const Divider(height: 24),
                 FutureBuilder<PackageInfo>(

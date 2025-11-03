@@ -121,6 +121,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adds demo events and logs without removing your existing data.';
 
   @override
+  String get settingsLegalTitle => 'Imprint & Privacy';
+
+  @override
+  String get settingsLegalDescription =>
+      'View legal notice and privacy policy.';
+
+  @override
+  String settingsLegalOpenError(String url) {
+    return 'Could not open the link. Please copy: $url';
+  }
+
+  @override
   String settingsVersionLabel(String version) {
     return 'Version $version';
   }

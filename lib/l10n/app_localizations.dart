@@ -302,6 +302,24 @@ abstract class AppLocalizations {
   /// **'Adds demo events and logs without removing your existing data.'**
   String get settingsSampleDescription;
 
+  /// No description provided for @settingsLegalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Imprint & Privacy'**
+  String get settingsLegalTitle;
+
+  /// No description provided for @settingsLegalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'View legal notice and privacy policy.'**
+  String get settingsLegalDescription;
+
+  /// No description provided for @settingsLegalOpenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link. Please copy: {url}'**
+  String settingsLegalOpenError(String url);
+
   /// No description provided for @settingsVersionLabel.
   ///
   /// In en, this message translates to:

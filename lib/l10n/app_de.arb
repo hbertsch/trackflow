@@ -51,6 +51,16 @@
   "settingsImportDescription": "Importiere ein Ereignis und dessen Verlauf aus einem CSV-Export.",
   "settingsSampleTitle": "App mit Beispieldaten füllen",
   "settingsSampleDescription": "Fügt Demo-Ereignisse und Protokolle hinzu, ohne deine bestehenden Daten zu überschreiben.",
+  "settingsLegalTitle": "Impressum & Datenschutz",
+  "settingsLegalDescription": "Rechtliche Hinweise und Datenschutzerklärung ansehen.",
+  "settingsLegalOpenError": "Link konnte nicht geöffnet werden. Bitte kopiere: {url}",
+  "@settingsLegalOpenError": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
   "settingsVersionLabel": "Version {version}",
   "@settingsVersionLabel": {
     "placeholders": {

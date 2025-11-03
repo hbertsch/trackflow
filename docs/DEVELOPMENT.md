@@ -52,6 +52,11 @@ or build iOS/macOS/Windows releases with the standard Flutter commands after con
 - The version bump script increments patch + build (e.g. `1.0.0+1 → 1.0.1+2`).
 - After bumping, the app version is shown at the bottom of the settings sheet.
 
+## Legal link
+
+- The settings sheet links to the public legal page: <https://github.com/hbertsch/trackflow/blob/main/docs/legal.md>.
+- Update `docs/legal.md` whenever contact details or privacy disclosures change.
+
 ---
 
 ## Localisation workflow

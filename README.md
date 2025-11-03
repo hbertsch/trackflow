@@ -77,6 +77,7 @@ The version bump script updates `pubspec.yaml` (from `1.0.0+1` → `1.0.1+2`, et
 | **CSV import** | Import TrackFlow exports or samples. |
 | **Sample data** | Populate three demo events with user activity. |
 | **Language** | System default, English, Deutsch. |
+| **Imprint & Privacy** | Opens the legal notice: <https://github.com/hbertsch/trackflow/blob/main/docs/legal.md>. |
 | **Version** | Shows current app version. |
 
 ---
@@ -143,6 +144,12 @@ flutter pub outdated
 - Widgets/shortcuts on Android & iOS.
 - Cloud sync & backups.
 - Additional analytics (average interval, longest gap, etc.).
+
+---
+
+## Legal
+
+Impressum & Datenschutzerklärung: <https://github.com/hbertsch/trackflow/blob/main/docs/legal.md>
 
 ---
 
