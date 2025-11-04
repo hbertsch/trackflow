@@ -75,7 +75,7 @@ List<String> generateSampleCsvs() {
         _DailyLogPlan(daysAgo: 3, count: 2, offsets: _atHours([6, 22]), note: 'Fertilizer day'),
         const _DailyLogPlan(daysAgo: 4, count: 0, offsets: []),
         _DailyLogPlan(daysAgo: 5, count: 1, offsets: _atHours([8])),
-        _DailyLogPlan(daysAgo: 6, count: 3, offsets: _atHourRs([7, 12, 20])),
+        _DailyLogPlan(daysAgo: 6, count: 3, offsets: _atHours([7, 12, 20])),
         _DailyLogPlan(daysAgo: 7, count: 2, offsets: _atHours([9, 18])),
         const _DailyLogPlan(daysAgo: 8, count: 0, offsets: []),
         _DailyLogPlan(daysAgo: 9, count: 1, offsets: _atHours([21])),
