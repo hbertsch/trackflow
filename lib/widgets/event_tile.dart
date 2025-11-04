@@ -105,9 +105,22 @@ class _EventTileState extends State<EventTile> {
       onTap: () => _logEvent(context),
       bodyPadding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       trailing: trailing,
-      title: Text(
-        widget.event.name,
-        style: AppTextStyles.eventTitle(context),
+      title: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < 300;
+          final titleStyle = isNarrow
+              ? AppTextStyles.eventTitle(context).copyWith(
+                  fontSize: (AppTextStyles.eventTitle(context).fontSize ?? 17.6) * 0.6,
+                )
+              : AppTextStyles.eventTitle(context);
+          
+          return Text(
+            widget.event.name,
+            style: titleStyle,
+            maxLines: isNarrow ? 2 : 1,
+            overflow: TextOverflow.ellipsis,
+          );
+        },
       ),
       subtitle: _buildSubtitleWithDue(
         context,
@@ -167,48 +180,87 @@ class _EventTileState extends State<EventTile> {
       );
     }
 
-    final timeStyle = AppTextStyles.elapsedTime(context);
-    final labelStyle = AppTextStyles.label(context);
-    final defaultStyle = DefaultTextStyle.of(context).style;
+    // Check if we need compact layout by measuring available width
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth;
+        final isNarrow = availableWidth < 300; // Threshold for narrow screens
+        
+        final timeStyle = isNarrow 
+            ? AppTextStyles.elapsedTime(context).copyWith(
+                fontSize: (AppTextStyles.elapsedTime(context).fontSize ?? 19.2) * 0.6,
+              )
+            : AppTextStyles.elapsedTime(context);
+        
+        final labelStyle = isNarrow
+            ? AppTextStyles.label(context).copyWith(
+                fontSize: (AppTextStyles.label(context).fontSize ?? 16) * 0.6,
+              )
+            : AppTextStyles.label(context);
+        
+        final defaultStyle = DefaultTextStyle.of(context).style;
+        final resolvedLabelStyle = labelStyle.copyWith(
+          color: (labelStyle.color ?? timeStyle.color ?? defaultStyle.color)?.withValues(alpha: 0.8),
+        );
 
-    final resolvedLabelStyle = labelStyle.copyWith(
-      color: (labelStyle.color ?? timeStyle.color ?? defaultStyle.color)?.withValues(alpha: 0.8),
-    );
-
-    final widgets = <Widget>[
-      Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: formatElapsed(elapsed, l10n),
-              style: timeStyle,
-            ),
-            TextSpan(
-              text: '  ${l10n.timeAgoSuffix}',
-              style: resolvedLabelStyle,
-            ),
-          ],
-        ),
-      ),
-    ];
-
-    if (dueText != null && dueText.isNotEmpty) {
-      widgets.addAll([
-        const SizedBox(width: 8),
-        Transform.scale(
-          scale: 0.85,
-          child: DueStatusChip(
-            text: dueText,
-            eventColor: event.color,
-            attention: isOverdue,
+        final timeWidget = Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: formatElapsed(elapsed, l10n),
+                style: timeStyle,
+              ),
+              TextSpan(
+                text: '  ${l10n.timeAgoSuffix}',
+                style: resolvedLabelStyle,
+              ),
+            ],
           ),
-        ),
-      ]);
-    }
+        );
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: widgets,
+        // For narrow screens, stack vertically
+        if (isNarrow && dueText != null && dueText.isNotEmpty) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              timeWidget,
+              const SizedBox(height: 4),
+              Transform.scale(
+                scale: 0.7, // Even smaller for narrow screens
+                alignment: Alignment.centerLeft,
+                child: DueStatusChip(
+                  text: dueText,
+                  eventColor: event.color,
+                  attention: isOverdue,
+                ),
+              ),
+            ],
+          );
+        }
+
+        // For wider screens, use horizontal layout
+        final widgets = <Widget>[timeWidget];
+        
+        if (dueText != null && dueText.isNotEmpty) {
+          widgets.addAll([
+            const SizedBox(width: 8),
+            Transform.scale(
+              scale: 0.85,
+              child: DueStatusChip(
+                text: dueText,
+                eventColor: event.color,
+                attention: isOverdue,
+              ),
+            ),
+          ]);
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: widgets,
+        );
+      },
     );
   }
 }

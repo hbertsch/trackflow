@@ -74,23 +74,48 @@ class HomeScreen extends StatelessWidget {
                 child: EventTile(
                   event: event,
                   onOpenDetails: () => _openDetails(context, event),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Semantics(
-                        label: context.l10n.tooltipViewDetails,
-                        button: true,
-                        child: IconButton(
-                          icon: const Icon(Icons.insights_outlined),
-                          onPressed: () => _openDetails(context, event),
+                  trailing: SizedBox(
+                    width: 96, // Fixed width for even distribution
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Semantics(
+                          label: context.l10n.tooltipViewDetails,
+                          button: true,
+                          child: IconButton(
+                            icon: const Icon(Icons.insights_outlined),
+                            onPressed: () => _openDetails(context, event),
+                            padding: const EdgeInsets.all(8),
+                            constraints: const BoxConstraints(
+                              minWidth: 40,
+                              minHeight: 40,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 4),
-                      ReorderableDragStartListener(
-                        index: index,
-                        child: const _DragHandle(),
-                      ),
-                    ],
+                        Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            ReorderableDragStartListener(
+                              index: index,
+                              child: const _DragHandle(),
+                            ),
+                            // Settings icon stacked on top, invisible but functional
+                            Positioned(
+                              child: IconButton(
+                                icon: const Icon(Icons.settings_outlined, 
+                                  color: Colors.transparent),
+                                onPressed: () => _showSettingsDialog(context),
+                                padding: const EdgeInsets.all(8),
+                                constraints: const BoxConstraints(
+                                  minWidth: 40,
+                                  minHeight: 40,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );

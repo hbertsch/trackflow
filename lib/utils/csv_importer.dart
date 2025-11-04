@@ -6,11 +6,13 @@ class ImportedEventData {
     required this.logs,
     this.iconName,
     this.colorValue,
+    this.targetIntervalMinutes,
   });
 
   final String name;
   final String? iconName;
   final int? colorValue;
+  final int? targetIntervalMinutes;
   final List<ImportedLogEntry> logs;
 }
 
@@ -56,6 +58,7 @@ List<ImportedEventData> parseEventCsv(String csvContent) {
   final noteIdx = indexOf('note');
   final iconIdx = indexOf('icon');
   final colorIdx = indexOf('color');
+  final intervalIdx = indexOf('target interval');
 
   if (eventIdx == -1 || timestampIdx == -1) {
     throw const FormatException('CSV must include Event and Timestamp columns.');
@@ -101,6 +104,14 @@ List<ImportedEventData> parseEventCsv(String csvContent) {
       }
     }
 
+    if (intervalIdx != -1 && row.length > intervalIdx) {
+      final intervalValue = _cleanString(row[intervalIdx]);
+      final parsedInterval = _parseIntervalMinutes(intervalValue);
+      if (parsedInterval != null && entry.targetIntervalMinutes == null) {
+        entry.targetIntervalMinutes = parsedInterval;
+      }
+    }
+
     String? userName;
     if (userIdx != -1 && row.length > userIdx) {
       final value = _cleanString(row[userIdx]);
@@ -133,6 +144,7 @@ List<ImportedEventData> parseEventCsv(String csvContent) {
           name: event.name,
           iconName: event.iconName,
           colorValue: event.colorValue,
+          targetIntervalMinutes: event.targetIntervalMinutes,
           logs: event.logs
             ..sort((a, b) => a.timestamp.compareTo(b.timestamp)),
         ),
@@ -146,6 +158,7 @@ class _EventAccumulator {
   final String name;
   String? iconName;
   int? colorValue;
+  int? targetIntervalMinutes;
   final List<ImportedLogEntry> logs = [];
 }
 
@@ -180,4 +193,68 @@ String? _cleanString(dynamic value) {
     return null;
   }
   return str;
+}
+
+int? _parseIntervalMinutes(String? value) {
+  if (value == null) return null;
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) return null;
+  final isoCandidate = trimmed.toUpperCase();
+  final isoMatch =
+      RegExp(r'^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$').firstMatch(isoCandidate);
+  if (isoMatch != null) {
+    int minutes = 0;
+    final days = isoMatch.group(1);
+    final hours = isoMatch.group(2);
+    final mins = isoMatch.group(3);
+    final seconds = isoMatch.group(4);
+    if (days != null) {
+      minutes += (int.tryParse(days) ?? 0) * 1440;
+    }
+    if (hours != null) {
+      minutes += (int.tryParse(hours) ?? 0) * 60;
+    }
+    if (mins != null) {
+      minutes += int.tryParse(mins) ?? 0;
+    }
+    if (minutes == 0 && seconds != null) {
+      final sec = int.tryParse(seconds) ?? 0;
+      if (sec > 0) {
+        minutes = (sec / 60).ceil();
+      }
+    }
+    if (minutes > 0) {
+      return minutes;
+    }
+  }
+
+  final lower = trimmed.toLowerCase();
+  final match = RegExp(r'^(\d+)\s*([a-z]*)').firstMatch(lower);
+  if (match != null) {
+    final amount = int.tryParse(match.group(1)!);
+    if (amount != null) {
+      final unit = match.group(2) ?? '';
+      switch (unit) {
+        case '':
+        case 'm':
+        case 'min':
+        case 'mins':
+        case 'minute':
+        case 'minutes':
+          return amount;
+        case 'h':
+        case 'hr':
+        case 'hrs':
+        case 'hour':
+        case 'hours':
+          return amount * 60;
+        case 'd':
+        case 'day':
+        case 'days':
+          return amount * 1440;
+      }
+    }
+  }
+  final digits = RegExp(r'\d+').firstMatch(lower)?.group(0);
+  return digits != null ? int.tryParse(digits) : null;
 }

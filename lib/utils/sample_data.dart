@@ -3,9 +3,12 @@ String _buildSampleCsv({
   required String iconName,
   required String color,
   required List<_DailyLogPlan> plan,
+  int? targetIntervalMinutes,
 }) {
   final now = DateTime.now();
-  final buffer = StringBuffer('Event,Timestamp (ISO8601),User,Note,Icon,Color\n');
+  final buffer =
+      StringBuffer('Event,Timestamp (ISO8601),User,Note,Icon,Color,Target Interval (minutes)\n');
+  final targetCell = targetIntervalMinutes?.toString() ?? '';
   for (final entry in plan) {
     final dayBase = DateTime(now.year, now.month, now.day).subtract(Duration(days: entry.daysAgo));
     final rawSpan = now.difference(dayBase);
@@ -29,7 +32,7 @@ String _buildSampleCsv({
       final user = (entry.daysAgo + i).isEven ? 'User 1' : 'User 2';
       final note = (i == 0 && entry.note != null) ? entry.note! : '';
       buffer.writeln(
-        '$eventName,${timestamp.toIso8601String()},$user,$note,$iconName,$color',
+        '$eventName,${timestamp.toIso8601String()},$user,$note,$iconName,$color,$targetCell',
       );
     }
   }
@@ -41,7 +44,8 @@ List<String> generateSampleCsvs() {
     _buildSampleCsv(
       eventName: 'Checked the postbox',
       iconName: 'documents',
-      color: '#FF9C27B0',
+      color: '#FFDF323B',
+      targetIntervalMinutes: 2 * 24 * 60,
       plan: [
         _DailyLogPlan(daysAgo: 0, count: 3, offsets: _everyHours([1, 3, 6]), note: 'Morning mail sweep'),
         _DailyLogPlan(daysAgo: 1, count: 1, offsets: _atHours([8])),
@@ -62,7 +66,8 @@ List<String> generateSampleCsvs() {
     _buildSampleCsv(
       eventName: 'Watered the plants',
       iconName: 'plant',
-      color: '#FFFF4081',
+      color: '#FF648c34',
+      targetIntervalMinutes: 3 * 24 * 60,
       plan: [
         _DailyLogPlan(daysAgo: 0, count: 1, offsets: _atHours([7]), note: 'Morning watering round'),
         const _DailyLogPlan(daysAgo: 1, count: 0, offsets: []),
@@ -84,7 +89,8 @@ List<String> generateSampleCsvs() {
     _buildSampleCsv(
       eventName: 'Cleaned the bath',
       iconName: 'cleaning',
-      color: '#FF8BC34A',
+      color: '#FF7C4DFF',
+      targetIntervalMinutes: 7 * 24 * 60,
       plan: [
         _DailyLogPlan(daysAgo: 0, count: 2, offsets: _atHours([7, 19]), note: 'Deep scrub session'),
         _DailyLogPlan(daysAgo: 1, count: 2, offsets: _atHours([8, 20])),

@@ -322,8 +322,9 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     final List<EventLog> newlyCreatedLogs = [];
 
     for (final data in imports) {
-      var event = _findEventByName(data.name);
-      if (event == null) {
+      final existing = _findEventByName(data.name);
+      late EventType event;
+      if (existing == null) {
         final iconName = _normalizeIconName(data.iconName);
         final colorValue = data.colorValue ?? _pickColor();
         event = EventType(
@@ -332,10 +333,36 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
           iconName: iconName,
           colorValue: colorValue,
           sortOrder: _events.length + newlyCreatedEvents.length,
+          targetIntervalMinutes: data.targetIntervalMinutes,
         );
         _events = [..._events, event];
         _cachedEvents = null; // Invalidate cache when adding new events
         newlyCreatedEvents.add(event);
+      } else {
+        var updatedEvent = existing;
+        bool changed = false;
+        if (data.colorValue != null && data.colorValue != existing.colorValue) {
+          updatedEvent = updatedEvent.copyWith(colorValue: data.colorValue);
+          changed = true;
+        }
+        if (data.iconName != null &&
+            data.iconName!.isNotEmpty &&
+            data.iconName != existing.iconName) {
+          final iconName = _normalizeIconName(data.iconName);
+          updatedEvent = updatedEvent.copyWith(iconName: iconName);
+          changed = true;
+        }
+        if (data.targetIntervalMinutes != null &&
+            data.targetIntervalMinutes != existing.targetIntervalMinutes) {
+          updatedEvent =
+              updatedEvent.copyWith(targetIntervalMinutes: data.targetIntervalMinutes);
+          changed = true;
+        }
+        if (changed) {
+          _events = _events.map((e) => e.id == existing.id ? updatedEvent : e).toList();
+          _cachedEvents = null;
+        }
+        event = updatedEvent;
       }
 
       for (final log in data.logs) {
@@ -406,13 +433,24 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
 
   String buildCsvFor(EventType event, List<EventLog> logs) {
     final rows = <List<String>>[
-      ['Event', 'Timestamp (ISO8601)', 'User', 'Note'],
+      [
+        'Event',
+        'Timestamp (ISO8601)',
+        'User',
+        'Note',
+        'Icon',
+        'Color',
+        'Target Interval (minutes)',
+      ],
       ...logs.map(
         (log) => [
           event.name,
           log.timestamp.toIso8601String(),
           userById(log.userId)?.name ?? '',
           log.note ?? '',
+          event.iconName,
+          _formatColorHex(event.colorValue),
+          event.targetIntervalMinutes?.toString() ?? '',
         ],
       ),
     ];
@@ -491,6 +529,10 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       }
     }
     return _fallbackColors[_events.length % _fallbackColors.length];
+  }
+
+  String _formatColorHex(int colorValue) {
+    return '#${colorValue.toRadixString(16).padLeft(8, '0').toUpperCase()}';
   }
 
   Future<void> setDotRange(DotRangeOption range) async {
