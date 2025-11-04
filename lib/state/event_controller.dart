@@ -306,6 +306,8 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       _notifiedEvents.clear();
       await NotificationService.instance.cancelAll();
     } else {
+      // Reset permission flag so user gets prompted again if they enable notifications
+      await NotificationService.instance.resetPermissionAsked();
       await NotificationService.instance.requestPermissions();
     }
     await _persist();

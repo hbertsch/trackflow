@@ -12,6 +12,10 @@ import 'state/event_controller.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await NotificationService.instance.initialize();
+  
+  // Check and request notification permissions on app startup
+  await NotificationService.instance.checkAndRequestPermissionsOnStartup();
+  
   final repository = EventRepository(FileStorage());
   runApp(
     ChangeNotifierProvider(

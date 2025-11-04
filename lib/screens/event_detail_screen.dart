@@ -378,7 +378,7 @@ class _StatusHeader extends StatelessWidget {
               timeWidget,
               const SizedBox(height: 4),
               Transform.scale(
-                scale: 0.7, // Even smaller for narrow screens
+                scale: 0.8, // Slightly larger for better readability
                 alignment: Alignment.centerLeft,
                 child: DueStatusChip(
                   text: dueText,
@@ -391,17 +391,25 @@ class _StatusHeader extends StatelessWidget {
         }
 
         // For wider screens, use horizontal layout
-        final widgets = <Widget>[timeWidget];
+        final widgets = <Widget>[
+          Expanded(
+            flex: 2,
+            child: timeWidget,
+          ),
+        ];
         
         if (dueText != null && dueText.isNotEmpty) {
           widgets.addAll([
-            const SizedBox(width: 8),
-            Transform.scale(
-              scale: 0.85,
-              child: DueStatusChip(
-                text: dueText,
-                eventColor: event.color,
-                attention: isOverdue,
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 1, // Give the due status chip more relative space
+              child: Transform.scale(
+                scale: 0.95, // Less aggressive scaling to preserve readability
+                child: DueStatusChip(
+                  text: dueText,
+                  eventColor: event.color,
+                  attention: isOverdue,
+                ),
               ),
             ),
           ]);

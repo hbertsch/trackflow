@@ -5,7 +5,17 @@ class NotificationService {
 
   Future<void> initialize() async {}
 
-  Future<void> requestPermissions() async {}
+  Future<bool> requestPermissions() async => true;
+
+  Future<bool> areNotificationsEnabled() async => true;
+
+  Future<bool> hasAskedForPermissions() async => false;
+
+  Future<void> markPermissionAsked() async {}
+
+  Future<void> resetPermissionAsked() async {}
+
+  Future<void> checkAndRequestPermissionsOnStartup() async {}
 
   Future<void> showDueNotification(String eventName) async {}
 
