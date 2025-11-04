@@ -128,25 +128,47 @@ class _HistoryHeaderRow extends StatelessWidget {
           color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
         );
     final l10n = context.l10n;
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Match the exact flex structure of _HistoryRow
           Expanded(
             flex: 2,
-            child: Text(l10n.historyHeaderTimestamp, style: textStyle),
+            child: Text(
+              l10n.historyHeaderTimestamp, 
+              style: textStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             flex: 1,
-            child: Text(l10n.historyHeaderUser, style: textStyle),
+            child: Text(
+              l10n.historyHeaderUser, 
+              style: textStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             flex: 2,
-            child: Text(l10n.historyHeaderNote, style: textStyle),
+            child: Text(
+              l10n.historyHeaderNote, 
+              style: textStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-          const SizedBox(width: 36), // space for trailing icon
+          // Match the exact IconButton width from _HistoryRow
+          SizedBox(
+            width: 48, // Standard IconButton width
+            child: Container(), // Empty space to align with IconButton in rows
+          ),
         ],
       ),
     );

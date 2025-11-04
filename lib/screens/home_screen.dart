@@ -95,22 +95,21 @@ class HomeScreen extends StatelessWidget {
                         Stack(
                           alignment: Alignment.center,
                           children: [
+                            // Settings icon underneath - tap areas outside drag handle
+                            Positioned.fill(
+                              child: GestureDetector(
+                                onTap: () => _showSettingsDialog(context),
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            // Drag handle on top - always receives drag events
                             ReorderableDragStartListener(
                               index: index,
                               child: const _DragHandle(),
-                            ),
-                            // Settings icon stacked on top, invisible but functional
-                            Positioned(
-                              child: IconButton(
-                                icon: const Icon(Icons.settings_outlined, 
-                                  color: Colors.transparent),
-                                onPressed: () => _showSettingsDialog(context),
-                                padding: const EdgeInsets.all(8),
-                                constraints: const BoxConstraints(
-                                  minWidth: 40,
-                                  minHeight: 40,
-                                ),
-                              ),
                             ),
                           ],
                         ),

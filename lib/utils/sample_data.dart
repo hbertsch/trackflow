@@ -45,7 +45,7 @@ List<String> generateSampleCsvs() {
       eventName: 'Checked the postbox',
       iconName: 'documents',
       color: '#FFDF323B',
-      targetIntervalMinutes: 2 * 24 * 60,
+      targetIntervalMinutes: 2 * 24 * 60, // Only this one has a target interval
       plan: [
         _DailyLogPlan(daysAgo: 0, count: 3, offsets: _everyHours([1, 3, 6]), note: 'Morning mail sweep'),
         _DailyLogPlan(daysAgo: 1, count: 1, offsets: _atHours([8])),
@@ -66,8 +66,8 @@ List<String> generateSampleCsvs() {
     _buildSampleCsv(
       eventName: 'Watered the plants',
       iconName: 'plant',
-      color: '#FF648c34',
-      targetIntervalMinutes: 3 * 24 * 60,
+      color: '#FF7DAF42',
+      // No target interval for this event
       plan: [
         _DailyLogPlan(daysAgo: 0, count: 1, offsets: _atHours([7]), note: 'Morning watering round'),
         const _DailyLogPlan(daysAgo: 1, count: 0, offsets: []),
@@ -90,7 +90,7 @@ List<String> generateSampleCsvs() {
       eventName: 'Cleaned the bath',
       iconName: 'cleaning',
       color: '#FF7C4DFF',
-      targetIntervalMinutes: 7 * 24 * 60,
+      // No target interval for this event
       plan: [
         _DailyLogPlan(daysAgo: 0, count: 2, offsets: _atHours([7, 19]), note: 'Deep scrub session'),
         _DailyLogPlan(daysAgo: 1, count: 2, offsets: _atHours([8, 20])),
