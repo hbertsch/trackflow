@@ -22,6 +22,10 @@ Future<void> main() async {
   // Check and request notification permissions on app startup
   await NotificationService.instance.checkAndRequestPermissionsOnStartup();
   
+  // DEBUG: Test notification scheduling (remove this after testing)
+  print('DEBUG: Testing notification in 10 seconds...');
+  await NotificationService.instance.testScheduleNotification();
+  
   final repository = EventRepository(FileStorage());
   runApp(
     ChangeNotifierProvider(

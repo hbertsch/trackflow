@@ -31,5 +31,7 @@ class NotificationService {
     required List<({String eventId, String eventName, DateTime dueTime})> dueEvents,
   }) async {}
 
+  Future<void> testScheduleNotification() async {}
+
   Future<void> cancelAll() async {}
 }

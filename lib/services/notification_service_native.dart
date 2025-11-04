@@ -92,8 +92,22 @@ class NotificationService {
     if (Platform.isAndroid) {
       final androidPlugin =
           _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      final result = await androidPlugin?.requestNotificationsPermission();
-      return result ?? false;
+      
+      // Request notification permission
+      final notificationResult = await androidPlugin?.requestNotificationsPermission();
+      print('DEBUG: Notification permission result: $notificationResult');
+      
+      // For Android 12+, also check exact alarm permission
+      if (Platform.isAndroid) {
+        try {
+          final exactAlarmResult = await androidPlugin?.requestExactAlarmsPermission();
+          print('DEBUG: Exact alarm permission result: $exactAlarmResult');
+        } catch (e) {
+          print('DEBUG: Exact alarm permission not available or error: $e');
+        }
+      }
+      
+      return notificationResult ?? false;
     }
     // For iOS/macOS, the permission is requested during initialization
     // Return true as we assume initialization succeeded
@@ -130,6 +144,7 @@ class NotificationService {
     required DateTime dueTime,
     required String eventId,
   }) async {
+    print('DEBUG: scheduleDueNotification called for $eventName at $dueTime');
     const androidDetails = AndroidNotificationDetails(
       'due_events',
       'Due Events',
@@ -147,18 +162,25 @@ class NotificationService {
 
     // Use eventId hash for unique notification ID
     final notificationId = eventId.hashCode;
+    print('DEBUG: Using notification ID: $notificationId');
     
     // Convert DateTime to TZDateTime
     final tzDueTime = tz.TZDateTime.from(dueTime, tz.local);
+    print('DEBUG: Converted to TZDateTime: $tzDueTime');
     
-    await _plugin.zonedSchedule(
-      notificationId,
-      '$eventName is due',
-      'Tap to view details.',
-      tzDueTime,
-      notificationDetails,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle, // Important for reliable delivery
-    );
+    try {
+      await _plugin.zonedSchedule(
+        notificationId,
+        '$eventName is due',
+        'Tap to view details.',
+        tzDueTime,
+        notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle, // Important for reliable delivery
+      );
+      print('DEBUG: Successfully scheduled notification for $eventName');
+    } catch (e) {
+      print('DEBUG: Error scheduling notification: $e');
+    }
   }
 
   /// Cancel a scheduled notification for an event
@@ -172,22 +194,41 @@ class NotificationService {
     await _plugin.cancelAll();
   }
 
+  /// Test method - schedule a notification for 10 seconds from now
+  Future<void> testScheduleNotification() async {
+    print('DEBUG: Testing notification scheduling for 10 seconds from now');
+    final testTime = DateTime.now().add(const Duration(seconds: 10));
+    await scheduleDueNotification(
+      eventName: 'Test Event',
+      dueTime: testTime,
+      eventId: 'test-event-id',
+    );
+    print('DEBUG: Test notification scheduled for $testTime');
+  }
+
   /// Reschedule all notifications for events
   Future<void> rescheduleAllNotifications({
     required List<({String eventId, String eventName, DateTime dueTime})> dueEvents,
   }) async {
+    print('DEBUG: rescheduleAllNotifications called with ${dueEvents.length} events');
     // Cancel all existing notifications first
     await cancelAll();
+    print('DEBUG: Cancelled all existing notifications');
     
     // Schedule new notifications for each due event
     for (final event in dueEvents) {
       if (event.dueTime.isAfter(DateTime.now())) {
+        print('DEBUG: Scheduling notification for ${event.eventName} at ${event.dueTime}');
         await scheduleDueNotification(
           eventName: event.eventName,
           dueTime: event.dueTime,
           eventId: event.eventId,
         );
+        print('DEBUG: Successfully scheduled notification for ${event.eventName}');
+      } else {
+        print('DEBUG: Skipping ${event.eventName} - already overdue');
       }
     }
+    print('DEBUG: Finished scheduling all notifications');
   }
 }
