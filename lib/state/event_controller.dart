@@ -291,6 +291,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     }
     final user = AppUser(id: _uuid.v4(), name: trimmed);
     _users = [..._users, user];
+    _cachedUsers = null; // Invalidate cache when users change
     await _persist();
     notifyListeners();
     return user;
@@ -301,6 +302,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _logs = _logs
         .map((log) => log.userId == userId ? log.copyWith(userId: null) : log)
         .toList();
+    _cachedUsers = null; // Invalidate cache when users change
     await _persist();
     notifyListeners();
     _checkNotifications();
@@ -745,22 +747,18 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Schedule notifications for all events that have due times
   Future<void> _scheduleAllNotifications() async {
-    print('DEBUG: _scheduleAllNotifications called, notificationsEnabled: $notificationsEnabled');
     if (!notificationsEnabled) return;
 
     final dueEvents = <({String eventId, String eventName, DateTime dueTime})>[];
     
     for (final event in _events) {
       final target = event.targetInterval;
-      print('DEBUG: Event ${event.name}, target: $target');
       if (target == null) continue;
       
       final lastLog = _getLastLogForEvent(event.id);
-      print('DEBUG: Event ${event.name}, lastLog: ${lastLog?.timestamp}');
       if (lastLog == null) continue;
       
       final dueTime = lastLog.timestamp.add(target);
-      print('DEBUG: Event ${event.name}, dueTime: $dueTime, now: ${DateTime.now()}');
       
       // Only schedule future notifications
       if (dueTime.isAfter(DateTime.now())) {
@@ -769,16 +767,11 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
           eventName: event.name,
           dueTime: dueTime,
         ));
-        print('DEBUG: Added event ${event.name} for scheduling at $dueTime');
-      } else {
-        print('DEBUG: Event ${event.name} is already overdue, not scheduling');
       }
     }
     
-    print('DEBUG: Total events to schedule: ${dueEvents.length}');
     // Reschedule all notifications
     await NotificationService.instance.rescheduleAllNotifications(dueEvents: dueEvents);
-    print('DEBUG: Finished rescheduling notifications');
   }
 
   /// Helper method to get the last log for an event

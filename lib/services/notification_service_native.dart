@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -95,15 +96,13 @@ class NotificationService {
       
       // Request notification permission
       final notificationResult = await androidPlugin?.requestNotificationsPermission();
-      print('DEBUG: Notification permission result: $notificationResult');
       
       // For Android 12+, also check exact alarm permission
       if (Platform.isAndroid) {
         try {
-          final exactAlarmResult = await androidPlugin?.requestExactAlarmsPermission();
-          print('DEBUG: Exact alarm permission result: $exactAlarmResult');
+          await androidPlugin?.requestExactAlarmsPermission();
         } catch (e) {
-          print('DEBUG: Exact alarm permission not available or error: $e');
+          // Exact alarm permission not available or error - continue anyway
         }
       }
       
@@ -144,7 +143,6 @@ class NotificationService {
     required DateTime dueTime,
     required String eventId,
   }) async {
-    print('DEBUG: scheduleDueNotification called for $eventName at $dueTime');
     const androidDetails = AndroidNotificationDetails(
       'due_events',
       'Due Events',
@@ -162,11 +160,9 @@ class NotificationService {
 
     // Use eventId hash for unique notification ID
     final notificationId = eventId.hashCode;
-    print('DEBUG: Using notification ID: $notificationId');
     
     // Convert DateTime to TZDateTime
     final tzDueTime = tz.TZDateTime.from(dueTime, tz.local);
-    print('DEBUG: Converted to TZDateTime: $tzDueTime');
     
     try {
       await _plugin.zonedSchedule(
@@ -177,9 +173,9 @@ class NotificationService {
         notificationDetails,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle, // Important for reliable delivery
       );
-      print('DEBUG: Successfully scheduled notification for $eventName');
     } catch (e) {
-      print('DEBUG: Error scheduling notification: $e');
+      // Log error but don't throw - notification scheduling is optional
+      debugPrint('Error scheduling notification: $e');
     }
   }
 
@@ -210,25 +206,18 @@ class NotificationService {
   Future<void> rescheduleAllNotifications({
     required List<({String eventId, String eventName, DateTime dueTime})> dueEvents,
   }) async {
-    print('DEBUG: rescheduleAllNotifications called with ${dueEvents.length} events');
     // Cancel all existing notifications first
     await cancelAll();
-    print('DEBUG: Cancelled all existing notifications');
     
     // Schedule new notifications for each due event
     for (final event in dueEvents) {
       if (event.dueTime.isAfter(DateTime.now())) {
-        print('DEBUG: Scheduling notification for ${event.eventName} at ${event.dueTime}');
         await scheduleDueNotification(
           eventName: event.eventName,
           dueTime: event.dueTime,
           eventId: event.eventId,
         );
-        print('DEBUG: Successfully scheduled notification for ${event.eventName}');
-      } else {
-        print('DEBUG: Skipping ${event.eventName} - already overdue');
       }
     }
-    print('DEBUG: Finished scheduling all notifications');
   }
 }
