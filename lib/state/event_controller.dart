@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:csv/csv.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, unawaited;
 import 'package:flutter/material.dart';
 import 'package:medi_tracker/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
@@ -155,6 +155,9 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
         notifyListeners();
       }
     });
+    
+    // Schedule notifications for all events when ticker starts
+    _scheduleAllNotifications();
   }
 
   bool _shouldNotifyTimeUpdate(DateTime newNow) {
@@ -267,6 +270,8 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
     _notifiedEvents.remove(eventId);
     _checkNotifications();
+    // Reschedule notifications since due times have changed
+    unawaited(_scheduleAllNotifications());
     return log;
   }
 
@@ -275,6 +280,8 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     await _persist();
     notifyListeners();
     _checkNotifications();
+    // Reschedule notifications since due times may have changed
+    unawaited(_scheduleAllNotifications());
   }
 
   Future<AppUser> addUser(String name) async {
@@ -309,6 +316,8 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       // Reset permission flag so user gets prompted again if they enable notifications
       await NotificationService.instance.resetPermissionAsked();
       await NotificationService.instance.requestPermissions();
+      // Schedule notifications for all events
+      unawaited(_scheduleAllNotifications());
     }
     await _persist();
     notifyListeners();
@@ -732,6 +741,45 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
         _notifiedEvents.remove(event.id);
       }
     }
+  }
+
+  /// Schedule notifications for all events that have due times
+  Future<void> _scheduleAllNotifications() async {
+    if (!notificationsEnabled) return;
+
+    final dueEvents = <({String eventId, String eventName, DateTime dueTime})>[];
+    
+    for (final event in _events) {
+      final target = event.targetInterval;
+      if (target == null) continue;
+      
+      final lastLog = _getLastLogForEvent(event.id);
+      if (lastLog == null) continue;
+      
+      final dueTime = lastLog.timestamp.add(target);
+      
+      // Only schedule future notifications
+      if (dueTime.isAfter(DateTime.now())) {
+        dueEvents.add((
+          eventId: event.id,
+          eventName: event.name,
+          dueTime: dueTime,
+        ));
+      }
+    }
+    
+    // Reschedule all notifications
+    await NotificationService.instance.rescheduleAllNotifications(dueEvents: dueEvents);
+  }
+
+  /// Helper method to get the last log for an event
+  EventLog? _getLastLogForEvent(String eventId) {
+    for (final log in _logs) {
+      if (log.eventTypeId == eventId) {
+        return log;
+      }
+    }
+    return null;
   }
 }
 

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:medi_tracker/l10n/app_localizations.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 
 import 'screens/home_screen.dart';
 import 'services/event_repository.dart';
@@ -11,6 +13,10 @@ import 'state/event_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize timezone data for scheduled notifications
+  tz.initializeTimeZones();
+  
   await NotificationService.instance.initialize();
   
   // Check and request notification permissions on app startup

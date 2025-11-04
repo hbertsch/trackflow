@@ -19,5 +19,17 @@ class NotificationService {
 
   Future<void> showDueNotification(String eventName) async {}
 
+  Future<void> scheduleDueNotification({
+    required String eventName,
+    required DateTime dueTime,
+    required String eventId,
+  }) async {}
+
+  Future<void> cancelScheduledNotification(String eventId) async {}
+
+  Future<void> rescheduleAllNotifications({
+    required List<({String eventId, String eventName, DateTime dueTime})> dueEvents,
+  }) async {}
+
   Future<void> cancelAll() async {}
 }

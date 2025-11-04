@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
   NotificationService._();
@@ -123,7 +124,70 @@ class NotificationService {
     );
   }
 
+  /// Schedule a notification for when an event becomes due
+  Future<void> scheduleDueNotification({
+    required String eventName,
+    required DateTime dueTime,
+    required String eventId,
+  }) async {
+    const androidDetails = AndroidNotificationDetails(
+      'due_events',
+      'Due Events',
+      channelDescription: 'Notifications for events that are overdue',
+      importance: Importance.high,
+      priority: Priority.high,
+    );
+    const darwinDetails = DarwinNotificationDetails();
+    const notificationDetails = NotificationDetails(
+      android: androidDetails,
+      iOS: darwinDetails,
+      macOS: darwinDetails,
+      linux: LinuxNotificationDetails(),
+    );
+
+    // Use eventId hash for unique notification ID
+    final notificationId = eventId.hashCode;
+    
+    // Convert DateTime to TZDateTime
+    final tzDueTime = tz.TZDateTime.from(dueTime, tz.local);
+    
+    await _plugin.zonedSchedule(
+      notificationId,
+      '$eventName is due',
+      'Tap to view details.',
+      tzDueTime,
+      notificationDetails,
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle, // Important for reliable delivery
+    );
+  }
+
+  /// Cancel a scheduled notification for an event
+  Future<void> cancelScheduledNotification(String eventId) async {
+    final notificationId = eventId.hashCode;
+    await _plugin.cancel(notificationId);
+  }
+
+  /// Cancel all scheduled notifications
   Future<void> cancelAll() async {
     await _plugin.cancelAll();
+  }
+
+  /// Reschedule all notifications for events
+  Future<void> rescheduleAllNotifications({
+    required List<({String eventId, String eventName, DateTime dueTime})> dueEvents,
+  }) async {
+    // Cancel all existing notifications first
+    await cancelAll();
+    
+    // Schedule new notifications for each due event
+    for (final event in dueEvents) {
+      if (event.dueTime.isAfter(DateTime.now())) {
+        await scheduleDueNotification(
+          eventName: event.eventName,
+          dueTime: event.dueTime,
+          eventId: event.eventId,
+        );
+      }
+    }
   }
 }
