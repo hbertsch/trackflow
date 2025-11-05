@@ -8,6 +8,7 @@ import '../models/event_type.dart';
 import '../models/mail_settings.dart';
 import '../models/user.dart';
 import '../state/event_controller.dart';
+import '../services/awesome_notification_service.dart';
 import '../utils/app_localizations_extension.dart';
 import '../utils/app_message.dart';
 import '../utils/app_text_styles.dart';
@@ -358,6 +359,17 @@ class _SettingsSheetState extends State<_SettingsSheet> {
     }
   }
 
+  Future<void> _testNotification(BuildContext context) async {
+    await AwesomeNotificationService.instance.testScheduleNotification();
+    if (mounted) {
+      // ignore: use_build_context_synchronously
+      AppMessage.show(
+        context,
+        message: 'Test notification scheduled for 10 seconds from now',
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -414,6 +426,14 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                   value: notificationsEnabled,
                   onChanged: (value) => controller.setNotificationsEnabled(value),
                 ),
+                if (notificationsEnabled)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.notifications_active),
+                    title: const Text('Test Notification'),
+                    subtitle: const Text('Schedule a test notification in 10 seconds'),
+                    onTap: () => _testNotification(context),
+                  ),
                 const Divider(height: 24),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
