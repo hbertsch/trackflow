@@ -5,6 +5,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+import org.gradle.api.tasks.compile.JavaCompile
+
 android {
     namespace = "com.example.medi_tracker"
     compileSdk = flutter.compileSdkVersion
@@ -18,6 +20,12 @@ android {
 
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_11.toString()
+        freeCompilerArgs += listOf("-Xlint:-options")
+    }
+
+    // Suppress Java version deprecation warnings
+    tasks.withType<JavaCompile> {
+        options.compilerArgs.addAll(listOf("-Xlint:-options"))
     }
 
     defaultConfig {
