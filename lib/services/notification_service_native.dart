@@ -81,9 +81,14 @@ class NotificationService {
     final hasAsked = await hasAskedForPermissions();
     final areEnabled = await areNotificationsEnabled();
     
+    debugPrint('Startup permission check - hasAsked: $hasAsked, areEnabled: $areEnabled');
+    
     // Only ask if we haven't asked before and notifications aren't already enabled
     if (!hasAsked && !areEnabled) {
+      debugPrint('Requesting notification permissions...');
       await requestPermissions();
+    } else {
+      debugPrint('Skipping permission request');
     }
   }
 
@@ -96,17 +101,23 @@ class NotificationService {
       
       // Request notification permission
       final notificationResult = await androidPlugin?.requestNotificationsPermission();
+      debugPrint('Notification permission result: $notificationResult');
       
-      // For Android 12+, also check exact alarm permission
+      // For Android 12+, also request exact alarm permission
       if (Platform.isAndroid) {
         try {
-          await androidPlugin?.requestExactAlarmsPermission();
+          final exactAlarmResult = await androidPlugin?.requestExactAlarmsPermission();
+          debugPrint('Exact alarm permission result: $exactAlarmResult');
+          
+          // Check if exact alarms are allowed
+          final canScheduleExact = await androidPlugin?.canScheduleExactNotifications();
+          debugPrint('Can schedule exact notifications: $canScheduleExact');
         } catch (e) {
-          // Exact alarm permission not available or error - continue anyway
+          debugPrint('Exact alarm permission error: $e');
         }
       }
       
-      return notificationResult ?? false;
+      return notificationResult ?? true;
     }
     // For iOS/macOS, the permission is requested during initialization
     // Return true as we assume initialization succeeded
@@ -121,8 +132,8 @@ class NotificationService {
       importance: Importance.high,
       priority: Priority.high,
     );
-    const darwinDetails = DarwinNotificationDetails();
-    const notificationDetails = NotificationDetails(
+    final darwinDetails = DarwinNotificationDetails();
+    final notificationDetails = NotificationDetails(
       android: androidDetails,
       iOS: darwinDetails,
       macOS: darwinDetails,
@@ -143,19 +154,40 @@ class NotificationService {
     required DateTime dueTime,
     required String eventId,
   }) async {
-    const androidDetails = AndroidNotificationDetails(
+    debugPrint('Scheduling notification for $eventName at $dueTime');
+
+    AndroidScheduleMode scheduleMode = AndroidScheduleMode.exactAllowWhileIdle;
+    final androidPlugin =
+        _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+    if (androidPlugin != null) {
+      try {
+        final canScheduleExact = await androidPlugin.canScheduleExactNotifications();
+        debugPrint('Can schedule exact notifications: $canScheduleExact');
+        if (canScheduleExact == false) {
+          scheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
+          debugPrint('Falling back to inexact scheduling for $eventName');
+        }
+      } catch (error) {
+        debugPrint('Error checking exact alarm capability: $error');
+      }
+    }
+
+    final androidDetails = const AndroidNotificationDetails(
       'due_events',
       'Due Events',
       channelDescription: 'Notifications for events that are overdue',
       importance: Importance.high,
       priority: Priority.high,
+      enableVibration: true,
+      enableLights: true,
     );
-    const darwinDetails = DarwinNotificationDetails();
-    const notificationDetails = NotificationDetails(
+    final darwinDetails = const DarwinNotificationDetails();
+    final notificationDetails = NotificationDetails(
       android: androidDetails,
       iOS: darwinDetails,
       macOS: darwinDetails,
-      linux: LinuxNotificationDetails(),
+      linux: const LinuxNotificationDetails(),
     );
 
     // Use eventId hash for unique notification ID
@@ -171,10 +203,10 @@ class NotificationService {
         'Tap to view details.',
         tzDueTime,
         notificationDetails,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle, // Important for reliable delivery
+        androidScheduleMode: scheduleMode,
       );
+      debugPrint('Successfully scheduled notification for $eventName');
     } catch (e) {
-      // Log error but don't throw - notification scheduling is optional
       debugPrint('Error scheduling notification: $e');
     }
   }
@@ -192,14 +224,14 @@ class NotificationService {
 
   /// Test method - schedule a notification for 10 seconds from now
   Future<void> testScheduleNotification() async {
-    print('DEBUG: Testing notification scheduling for 10 seconds from now');
+    debugPrint('Testing notification scheduling for 10 seconds from now');
     final testTime = DateTime.now().add(const Duration(seconds: 10));
     await scheduleDueNotification(
       eventName: 'Test Event',
       dueTime: testTime,
       eventId: 'test-event-id',
     );
-    print('DEBUG: Test notification scheduled for $testTime');
+    debugPrint('Test notification scheduled for $testTime');
   }
 
   /// Reschedule all notifications for events

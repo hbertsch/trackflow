@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:csv/csv.dart';
-import 'package:flutter/foundation.dart' show kIsWeb, unawaited;
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:medi_tracker/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
@@ -271,6 +271,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _notifiedEvents.remove(eventId);
     _checkNotifications();
     // Reschedule notifications since due times have changed
+    debugPrint('Event logged, scheduling notifications...');
     unawaited(_scheduleAllNotifications());
     return log;
   }
@@ -317,13 +318,19 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     } else {
       // Reset permission flag so user gets prompted again if they enable notifications
       await NotificationService.instance.resetPermissionAsked();
-      await NotificationService.instance.requestPermissions();
-      // Schedule notifications for all events
-      unawaited(_scheduleAllNotifications());
+      final granted = await NotificationService.instance.requestPermissions();
+      if (!granted) {
+        _notificationsEnabled = false;
+        await NotificationService.instance.cancelAll();
+      } else {
+        // Schedule notifications for all events now that reminders are enabled
+        unawaited(_scheduleAllNotifications());
+      }
     }
     await _persist();
     notifyListeners();
     _checkNotifications();
+    _checkScheduledMail();
   }
 
   Future<ImportSummary> importEventsData(List<ImportedEventData> imports) async {
@@ -747,6 +754,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Schedule notifications for all events that have due times
   Future<void> _scheduleAllNotifications() async {
+    debugPrint('_scheduleAllNotifications called, notifications enabled: $notificationsEnabled');
     if (!notificationsEnabled) return;
 
     final dueEvents = <({String eventId, String eventName, DateTime dueTime})>[];
@@ -767,9 +775,13 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
           eventName: event.name,
           dueTime: dueTime,
         ));
+        debugPrint('Will schedule: ${event.name} due at $dueTime');
+      } else {
+        debugPrint('Event ${event.name} already overdue (due: $dueTime)');
       }
     }
     
+    debugPrint('Scheduling ${dueEvents.length} notifications');
     // Reschedule all notifications
     await NotificationService.instance.rescheduleAllNotifications(dueEvents: dueEvents);
   }

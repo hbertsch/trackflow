@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:provider/provider.dart';
 import 'package:medi_tracker/l10n/app_localizations.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -16,6 +17,13 @@ Future<void> main() async {
   
   // Initialize timezone data for scheduled notifications
   tz.initializeTimeZones();
+  try {
+    final timeZone = await FlutterTimezone.getLocalTimezone();
+    tz.setLocalLocation(tz.getLocation(timeZone.identifier));
+    debugPrint('Configured local timezone: ${timeZone.identifier}');
+  } catch (error) {
+    debugPrint('Failed to set local timezone, using default: $error');
+  }
   
   await NotificationService.instance.initialize();
   
