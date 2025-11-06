@@ -233,31 +233,60 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
                   label: Text(l10n.mailSendTest),
                 ),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    if (initial != null)
-                      TextButton(
-                        onPressed: _saving ? null : _handleClear,
-                        child: Text(l10n.mailRemoveConfiguration),
+                LayoutBuilder(builder: (context, constraints) {
+                  // The parent padding is EdgeInsets.fromLTRB(24, 16, 24, bottomPadding)
+                  // so available content width is (media.size.width - 48). We use
+                  // constraints.maxWidth here which already accounts for that padding.
+                  final available = constraints.maxWidth;
+                  const gap = 12.0;
+                  final btnWidth = (available - gap) / 2;
+
+                  return Row(
+                    children: [
+                      // Left slot: delete (or empty to preserve spacing)
+                      SizedBox(
+                        width: btnWidth,
+                        child: initial != null
+                            ? TextButton(
+                                style: TextButton.styleFrom(
+                                  foregroundColor: theme.colorScheme.error,
+                                ),
+                                onPressed: _saving ? null : _handleClear,
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    l10n.mailRemoveConfiguration,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
                       ),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                      child: Text(l10n.commonCancel),
-                    ),
-                    const SizedBox(width: 12),
-                    FilledButton(
-                      onPressed: _saving ? null : _handleSave,
-                      child: _saving
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(l10n.commonSave),
-                    ),
-                  ],
-                ),
+
+                      const SizedBox(width: gap),
+
+                      // Right slot: save button
+                      SizedBox(
+                        width: btnWidth,
+                        child: FilledButton(
+                          onPressed: _saving ? null : _handleSave,
+                          child: _saving
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : Text(
+                                  l10n.commonSave,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                        ),
+                      ),
+                    ],
+                  );
+                }),
               ],
             ),
           ),
