@@ -28,6 +28,7 @@ class EventType {
     String? iconName,
     int? colorValue,
     int? targetIntervalMinutes,
+    bool clearTargetInterval = false,
     int? sortOrder,
   }) {
     return EventType(
@@ -35,7 +36,8 @@ class EventType {
       name: name ?? this.name,
       iconName: iconName ?? this.iconName,
       colorValue: colorValue ?? this.colorValue,
-      targetIntervalMinutes: targetIntervalMinutes ?? this.targetIntervalMinutes,
+      targetIntervalMinutes:
+          clearTargetInterval ? null : (targetIntervalMinutes ?? this.targetIntervalMinutes),
       sortOrder: sortOrder ?? this.sortOrder,
     );
   }

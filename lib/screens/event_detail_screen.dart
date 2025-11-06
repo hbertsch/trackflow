@@ -187,6 +187,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               iconName: payload.iconName,
               colorValue: payload.colorValue,
               targetIntervalMinutes: payload.targetInterval?.inMinutes,
+              clearTargetInterval: payload.targetInterval == null,
             );
             await controller.updateEvent(edited);
             return edited;

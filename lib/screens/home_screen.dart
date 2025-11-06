@@ -359,15 +359,13 @@ class _SettingsSheetState extends State<_SettingsSheet> {
     }
   }
 
-  Future<void> _testNotification(BuildContext context) async {
+  Future<void> _testNotification() async {
     await AwesomeNotificationService.instance.testScheduleNotification();
-    if (mounted) {
-      // ignore: use_build_context_synchronously
-      AppMessage.show(
-        context,
-        message: 'Test notification scheduled for 10 seconds from now',
-      );
-    }
+    if (!mounted) return;
+    AppMessage.show(
+      context,
+      message: 'Test notification scheduled for 10 seconds from now',
+    );
   }
 
   @override
@@ -432,7 +430,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                     leading: const Icon(Icons.notifications_active),
                     title: const Text('Test Notification'),
                     subtitle: const Text('Schedule a test notification in 10 seconds'),
-                    onTap: () => _testNotification(context),
+                  onTap: _testNotification,
                   ),
                 const Divider(height: 24),
                 ListTile(
