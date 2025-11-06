@@ -9,7 +9,7 @@ class LocalNotificationService {
 
   static final LocalNotificationService instance = LocalNotificationService._();
 
-  final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
+  FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
   static const String _permissionAskedKey = 'notification_permission_asked';
@@ -84,6 +84,12 @@ class LocalNotificationService {
       await _flutterLocalNotificationsPlugin.cancelAll();
       debugPrint('🧹 Cleared notification badge');
     }
+  }
+
+  @visibleForTesting
+  void debugInitializeWithPlugin(FlutterLocalNotificationsPlugin plugin) {
+    _flutterLocalNotificationsPlugin = plugin;
+    _initialized = false;
   }
 
   /// Handle notification tap
