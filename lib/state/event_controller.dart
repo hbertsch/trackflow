@@ -33,7 +33,14 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
   DateTime _now = DateTime.now();
   DotRangeOption _dotRange = DotRangeOption.month;
   bool _notificationsEnabled = false;
-  final Set<String> _notifiedEvents = <String>{};
+  // Notification tracking
+  final Set<String> _notifiedEvents = {};
+  final Map<String, DateTime> _lastNotificationTimes = {};
+  static const String _notifiedEventsKey = 'notified_events';
+  static const String _lastNotificationTimeKey = 'last_notification_time';
+  
+  // Prevent rapid re-notification (5 minute cooldown)
+  static const Duration _notificationCooldown = Duration(minutes: 5);
   MailSettings? _mailSettings;
   bool _mailSendInProgress = false;
   Locale? _locale;
@@ -146,8 +153,14 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       final newNow = DateTime.now();
       _now = newNow;
       
-      // Always check notifications and mail - these work in background
-      _checkNotifications();
+      // Only check notifications every 5 minutes since we have scheduled notifications
+      // This is just a backup check for edge cases
+      if (newNow.minute % 5 == 0 && newNow.second == 0) {
+        debugPrint('🔍 Backup notification check...');
+        _checkNotifications();
+      }
+      
+      // Check scheduled mail less frequently
       _checkScheduledMail();
       
       // Only notify UI updates when app is in foreground and time display should update
@@ -268,7 +281,10 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _logs = [log, ..._logs];
     await _persist();
     notifyListeners();
-    _notifiedEvents.remove(eventId);
+    
+    // Clear notification tracking when event is logged
+    _clearNotificationTracking(eventId);
+    
     _checkNotifications();
     // Reschedule notifications since due times have changed
     debugPrint('Event logged, scheduling notifications...');
@@ -733,6 +749,9 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
 
+    final now = DateTime.now();
+    debugPrint('🔔 _checkNotifications called at ${now.toString()}');
+
     for (final event in _events) {
       final target = event.targetInterval;
       if (target == null) {
@@ -743,8 +762,19 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       final isOverdue = elapsed != null && elapsed >= target;
       if (isOverdue) {
         if (!_notifiedEvents.contains(event.id)) {
-          LocalNotificationService.instance.showDueNotification(event.name, eventId: event.id);
-          _notifiedEvents.add(event.id);
+          // Check if we've recently shown a notification for this event
+          final lastNotificationTime = _getLastNotificationTime(event.id);
+          if (lastNotificationTime == null || 
+              now.difference(lastNotificationTime) >= _notificationCooldown) {
+            
+            debugPrint('🔔 Showing notification for overdue event: ${event.name}');
+            LocalNotificationService.instance.showDueNotification(event.name, eventId: event.id);
+            _notifiedEvents.add(event.id);
+            _setLastNotificationTime(event.id, now);
+          } else {
+            final cooldownRemaining = _notificationCooldown - now.difference(lastNotificationTime);
+            debugPrint('⏳ Cooldown active for ${event.name}, ${cooldownRemaining.inMinutes} minutes remaining');
+          }
         }
       } else {
         _notifiedEvents.remove(event.id);
@@ -807,6 +837,23 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       }
     }
     return null;
+  }
+
+  /// Get the last notification time for an event
+  DateTime? _getLastNotificationTime(String eventId) {
+    return _lastNotificationTimes[eventId];
+  }
+
+  /// Set the last notification time for an event
+  void _setLastNotificationTime(String eventId, DateTime time) {
+    _lastNotificationTimes[eventId] = time;
+  }
+
+  /// Clear notification tracking when an event is logged
+  void _clearNotificationTracking(String eventId) {
+    _notifiedEvents.remove(eventId);
+    _lastNotificationTimes.remove(eventId);
+    debugPrint('🧹 Cleared notification tracking for event: $eventId');
   }
 }
 

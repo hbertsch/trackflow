@@ -88,8 +88,14 @@ class LocalNotificationService {
 
   /// Handle notification tap
   void _onDidReceiveNotificationResponse(NotificationResponse response) {
-    debugPrint('Notification tapped: ${response.payload}');
-    // Here you could navigate to specific screens based on the payload
+    debugPrint('🔔 Notification tapped: ${response.payload}');
+    
+    // Clear the notification tracking for this event to prevent re-showing
+    if (response.payload != null) {
+      // We'll need to access the EventController to clear tracking
+      // For now, just log it - the EventController will handle the logic
+      debugPrint('📋 User interacted with notification for event: ${response.payload}');
+    }
   }
 
   /// Check if notification permissions have been granted
