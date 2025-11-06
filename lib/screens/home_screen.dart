@@ -8,7 +8,7 @@ import '../models/event_type.dart';
 import '../models/mail_settings.dart';
 import '../models/user.dart';
 import '../state/event_controller.dart';
-import '../services/awesome_notification_service.dart';
+import '../services/local_notification_service.dart';
 import '../utils/app_localizations_extension.dart';
 import '../utils/app_message.dart';
 import '../utils/app_text_styles.dart';
@@ -360,7 +360,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
   }
 
   Future<void> _testNotification() async {
-    await AwesomeNotificationService.instance.testScheduleNotification();
+    await LocalNotificationService.instance.testScheduleNotification();
     if (!mounted) return;
     AppMessage.show(
       context,

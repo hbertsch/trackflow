@@ -17,7 +17,7 @@ import '../services/mail_service.dart';
 import '../utils/csv_importer.dart';
 import '../utils/icon_utils.dart';
 import '../utils/time_utils.dart';
-import '../services/awesome_notification_service.dart';
+import '../services/local_notification_service.dart';
 
 class EventController extends ChangeNotifier with WidgetsBindingObserver {
   EventController({required this.repository});
@@ -314,14 +314,14 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _notificationsEnabled = value;
     if (!_notificationsEnabled) {
       _notifiedEvents.clear();
-      await AwesomeNotificationService.instance.cancelAll();
+      await LocalNotificationService.instance.cancelAll();
     } else {
       // Reset permission flag so user gets prompted again if they enable notifications
-      await AwesomeNotificationService.instance.resetPermissionAsked();
-      final granted = await AwesomeNotificationService.instance.requestPermissions();
+      await LocalNotificationService.instance.resetPermissionAsked();
+      final granted = await LocalNotificationService.instance.requestPermissions();
       if (!granted) {
         _notificationsEnabled = false;
-        await AwesomeNotificationService.instance.cancelAll();
+        await LocalNotificationService.instance.cancelAll();
       } else {
         // Schedule notifications for all events now that reminders are enabled
         unawaited(_scheduleAllNotifications());
@@ -743,7 +743,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       final isOverdue = elapsed != null && elapsed >= target;
       if (isOverdue) {
         if (!_notifiedEvents.contains(event.id)) {
-          AwesomeNotificationService.instance.showDueNotification(event.name);
+          LocalNotificationService.instance.showDueNotification(event.name);
           _notifiedEvents.add(event.id);
         }
       } else {
@@ -783,7 +783,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     
     debugPrint('Scheduling ${dueEvents.length} notifications');
     // Reschedule all notifications
-    await AwesomeNotificationService.instance.rescheduleAllNotifications(dueEvents: dueEvents);
+    await LocalNotificationService.instance.rescheduleAllNotifications(dueEvents: dueEvents);
   }
 
   /// Helper method to get the last log for an event

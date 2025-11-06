@@ -33,7 +33,7 @@ android {
         applicationId = "com.example.medi_tracker"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 23  // Required for awesome_notifications
+        minSdk = flutter.minSdkVersion  // Back to default Flutter minSdk
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

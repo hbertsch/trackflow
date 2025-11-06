@@ -2,21 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:medi_tracker/l10n/app_localizations.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 
 import 'screens/home_screen.dart';
 import 'services/event_repository.dart';
-import 'services/awesome_notification_service.dart';
+import 'services/local_notification_service.dart';
 import 'services/storage/file_storage.dart';
 import 'state/event_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Initialize awesome notifications
-  await AwesomeNotificationService.instance.initialize();
+  // Initialize timezone data
+  tz.initializeTimeZones();
+  tz.setLocalLocation(tz.getLocation('Europe/Berlin')); // Adjust to your timezone
+  
+  // Initialize local notifications
+  await LocalNotificationService.instance.initialize();
   
   // Check and request notification permissions on app startup
-  await AwesomeNotificationService.instance.checkAndRequestPermissionsOnStartup();
+  await LocalNotificationService.instance.checkAndRequestPermissionsOnStartup();
   
   final repository = EventRepository(FileStorage());
   runApp(
