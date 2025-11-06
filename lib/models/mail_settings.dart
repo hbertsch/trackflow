@@ -15,12 +15,37 @@ extension MailSendFrequencyLabel on MailSendFrequency {
     }
   }
 
-  Duration get interval {
+  /// Compute the next scheduled send time after [from].
+  ///
+  /// - Weekly: adds 7 days.
+  /// - Monthly: adds one calendar month, preserving the day where possible.
+  ///   If the next month doesn't have the same day (e.g. Jan 31 -> Feb), the
+  ///   resulting date will be the last day of the next month.
+  DateTime nextScheduled(DateTime from) {
     switch (this) {
       case MailSendFrequency.weekly:
-        return const Duration(days: 7);
+        return from.add(const Duration(days: 7));
       case MailSendFrequency.monthly:
-        return const Duration(days: 30);
+        // Calculate target month/year
+        final targetMonthIndex = from.month + 1;
+        final targetYear = from.year + ((targetMonthIndex - 1) ~/ 12);
+        final targetMonth = ((targetMonthIndex - 1) % 12) + 1;
+
+        // Determine last day of target month
+        final lastDayOfTargetMonth = DateTime(targetYear, targetMonth + 1, 0).day;
+
+        final day = from.day <= lastDayOfTargetMonth ? from.day : lastDayOfTargetMonth;
+
+        return DateTime(
+          targetYear,
+          targetMonth,
+          day,
+          from.hour,
+          from.minute,
+          from.second,
+          from.millisecond,
+          from.microsecond,
+        );
     }
   }
 }
@@ -99,7 +124,8 @@ class MailSettings {
   bool isDue(DateTime now) {
     if (!canSchedule) return false;
     if (lastSentAt == null) return true;
-    return now.difference(lastSentAt!).abs() >= frequency.interval;
+    final next = frequency.nextScheduled(lastSentAt!);
+    return now.isAtSameMomentAs(next) || now.isAfter(next);
   }
 
   Map<String, dynamic> toJson() {

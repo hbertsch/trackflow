@@ -13,8 +13,22 @@ void main() {
     });
 
     test('interval values', () {
-      expect(MailSendFrequency.weekly.interval, const Duration(days: 7));
-      expect(MailSendFrequency.monthly.interval, const Duration(days: 30));
+      // Weekly advances by 7 days
+      final start = DateTime(2024, 1, 1);
+      expect(MailSendFrequency.weekly.nextScheduled(start), DateTime(2024, 1, 8));
+
+      // Monthly advances by one calendar month, preserving day when possible
+      // Jan 15 -> Feb 15
+      final jan15 = DateTime(2023, 1, 15);
+      expect(MailSendFrequency.monthly.nextScheduled(jan15), DateTime(2023, 2, 15));
+
+      // Jan 31 -> Feb 28 (non-leap year)
+      final jan31_2023 = DateTime(2023, 1, 31);
+      expect(MailSendFrequency.monthly.nextScheduled(jan31_2023), DateTime(2023, 2, 28));
+
+      // Jan 31 -> Feb 29 (leap year)
+      final jan31_2024 = DateTime(2024, 1, 31);
+      expect(MailSendFrequency.monthly.nextScheduled(jan31_2024), DateTime(2024, 2, 29));
     });
 
     test('mailSendFrequencyFromName handles variations', () {

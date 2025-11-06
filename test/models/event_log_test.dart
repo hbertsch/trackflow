@@ -43,4 +43,30 @@ void main() {
     expect(restored.note, original.note);
     expect(restored.userId, original.userId);
   });
+
+  test('handles null optional fields correctly', () {
+    final original = EventLog(
+      id: 'log-null',
+      eventTypeId: 'event-null',
+      timestamp: DateTime(2024, 2, 2, 14, 0),
+      note: null,
+      userId: null,
+    );
+
+    // Ensure optional fields are null on creation
+    expect(original.note, isNull);
+    expect(original.userId, isNull);
+
+    // JSON round-trip should preserve nulls
+    final restored = EventLog.fromJson(original.toJson());
+    expect(restored.note, isNull);
+    expect(restored.userId, isNull);
+
+    // copyWith should allow setting those fields without mutating original
+    final updated = original.copyWith(note: 'added note', userId: 'u-1');
+    expect(updated.note, 'added note');
+    expect(updated.userId, 'u-1');
+    expect(original.note, isNull);
+    expect(original.userId, isNull);
+  });
 }
