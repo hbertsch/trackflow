@@ -17,11 +17,14 @@ class LocalNotificationService {
 
   /// Initialize the notification service
   Future<void> initialize() async {
-    if (_initialized) return;
+    if (_initialized) {
+      debugPrint('🔔 LocalNotificationService already initialized');
+      return;
+    }
 
     // Skip initialization on web platform
     if (kIsWeb) {
-      debugPrint('Notifications not supported on web platform');
+      debugPrint('🌐 Notifications not supported on web platform');
       _initialized = true;
       return;
     }
@@ -53,9 +56,10 @@ class LocalNotificationService {
         'due_events_channel',
         'Due Events',
         description: 'Notifications for events that are overdue',
-        importance: Importance.high,
+        importance: Importance.max, // Changed from high to max
         enableVibration: true,
         playSound: true,
+        showBadge: true,
       );
 
       await _flutterLocalNotificationsPlugin
@@ -65,7 +69,7 @@ class LocalNotificationService {
     }
 
     _initialized = true;
-    debugPrint('LocalNotificationService initialized');
+    debugPrint('🔔 LocalNotificationService initialized successfully');
   }
 
   /// Handle notification tap
@@ -116,14 +120,14 @@ class LocalNotificationService {
     final hasAsked = await hasAskedForPermissions();
     final areEnabled = await areNotificationsEnabled();
     
-    debugPrint('Startup permission check - hasAsked: $hasAsked, areEnabled: $areEnabled');
+    debugPrint('📋 Startup permission check - hasAsked: $hasAsked, areEnabled: $areEnabled');
     
     // Only ask if we haven't asked before and notifications aren't already enabled
     if (!hasAsked && !areEnabled) {
-      debugPrint('Requesting notification permissions...');
+      debugPrint('🔔 Requesting notification permissions...');
       await requestPermissions();
     } else {
-      debugPrint('Skipping permission request');
+      debugPrint('⏭️  Skipping permission request');
     }
   }
 
@@ -170,16 +174,20 @@ class LocalNotificationService {
     final notificationId = eventId.hashCode.abs();
     
     try {
-      const NotificationDetails notificationDetails = NotificationDetails(
+      final NotificationDetails notificationDetails = NotificationDetails(
         android: AndroidNotificationDetails(
           'due_events_channel',
           'Due Events',
           channelDescription: 'Notifications for events that are overdue',
-          importance: Importance.high,
-          priority: Priority.high,
+          importance: Importance.max, // Changed from high to max
+          priority: Priority.max,     // Changed from high to max
           enableVibration: true,
           playSound: true,
           icon: '@mipmap/ic_launcher',
+          category: AndroidNotificationCategory.alarm, // Added alarm category
+          fullScreenIntent: true,    // Added for critical notifications
+          showWhen: true,
+          when: dueTime.millisecondsSinceEpoch,
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,
@@ -198,9 +206,16 @@ class LocalNotificationService {
         payload: eventId,
       );
       
-      debugPrint('Scheduled notification for $eventName at $dueTime');
+      // Enhanced debug output with local time formatting
+      final localTime = tz.TZDateTime.from(dueTime, tz.local);
+      final formattedTime = '${localTime.year}-${localTime.month.toString().padLeft(2, '0')}-${localTime.day.toString().padLeft(2, '0')} ${localTime.hour.toString().padLeft(2, '0')}:${localTime.minute.toString().padLeft(2, '0')}:${localTime.second.toString().padLeft(2, '0')}';
+      debugPrint('📅 Scheduled notification for $eventName');
+      debugPrint('   📱 Local phone time: $formattedTime');
+      debugPrint('   🆔 Notification ID: $notificationId');
+      debugPrint('   ⏰ Raw DateTime: $dueTime');
+      debugPrint('   🌍 Timezone: ${tz.local.name}');
     } catch (e) {
-      debugPrint('Error scheduling notification: $e');
+      debugPrint('❌ Error scheduling notification: $e');
     }
   }
 
@@ -235,14 +250,19 @@ class LocalNotificationService {
       }
     }
     
-    debugPrint('Rescheduled ${dueEvents.length} notifications');
+    debugPrint('🔄 Rescheduled ${dueEvents.length} notifications');
+    
+    // Debug: Show pending notifications count and details
+    debugPrint('🔍 Checking pending notifications after scheduling...');
+    await debugPendingNotifications();
   }
 
   /// Show an immediate notification (for when events are already overdue)
-  Future<void> showDueNotification(String eventName) async {
+  Future<void> showDueNotification(String eventName, {String? eventId}) async {
     if (kIsWeb) return; // Skip on web platform
     
-    final notificationId = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    // Use eventId hash for consistent notification ID, fallback to eventName hash
+    final notificationId = (eventId ?? eventName).hashCode.abs();
     
     const NotificationDetails notificationDetails = NotificationDetails(
       android: AndroidNotificationDetails(
@@ -268,22 +288,27 @@ class LocalNotificationService {
       'Tap to view details.',
       notificationDetails,
     );
+    
+    debugPrint('🔔 Showed immediate notification for $eventName (ID: $notificationId)');
   }
 
-  /// Test method - schedule a notification for 10 seconds from now
-  Future<void> testScheduleNotification() async {
-    if (kIsWeb) {
-      debugPrint('Test notifications not supported on web');
-      return;
+  /// Get the count of pending notifications
+  Future<int> getPendingNotificationCount() async {
+    if (kIsWeb) return 0;
+    final pendingRequests = await _flutterLocalNotificationsPlugin.pendingNotificationRequests();
+    return pendingRequests.length;
+  }
+
+  /// Get list of pending notifications for debugging
+  Future<void> debugPendingNotifications() async {
+    if (kIsWeb) return;
+    final pendingRequests = await _flutterLocalNotificationsPlugin.pendingNotificationRequests();
+    debugPrint('📋 Pending notifications: ${pendingRequests.length}');
+    for (final request in pendingRequests) {
+      debugPrint('   🔔 ID: ${request.id} | Title: "${request.title}" | Body: "${request.body}"');
+      if (request.payload != null) {
+        debugPrint('     📦 Payload: ${request.payload}');
+      }
     }
-    
-    debugPrint('Testing notification scheduling for 10 seconds from now');
-    final testTime = DateTime.now().add(const Duration(seconds: 10));
-    await scheduleDueNotification(
-      eventName: 'Test Event',
-      dueTime: testTime,
-      eventId: 'test-event-id',
-    );
-    debugPrint('Test notification scheduled for $testTime');
   }
 }

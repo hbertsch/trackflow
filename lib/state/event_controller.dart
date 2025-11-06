@@ -743,7 +743,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       final isOverdue = elapsed != null && elapsed >= target;
       if (isOverdue) {
         if (!_notifiedEvents.contains(event.id)) {
-          LocalNotificationService.instance.showDueNotification(event.name);
+          LocalNotificationService.instance.showDueNotification(event.name, eventId: event.id);
           _notifiedEvents.add(event.id);
         }
       } else {
@@ -754,7 +754,9 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Schedule notifications for all events that have due times
   Future<void> _scheduleAllNotifications() async {
-    debugPrint('_scheduleAllNotifications called, notifications enabled: $notificationsEnabled');
+    final now = DateTime.now();
+    final formattedNow = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
+    debugPrint('🔔 _scheduleAllNotifications called at $formattedNow, notifications enabled: $notificationsEnabled');
     if (!notificationsEnabled) return;
 
     final dueEvents = <({String eventId, String eventName, DateTime dueTime})>[];
@@ -767,6 +769,11 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       if (lastLog == null) continue;
       
       final dueTime = lastLog.timestamp.add(target);
+      final formattedLastLog = '${lastLog.timestamp.year}-${lastLog.timestamp.month.toString().padLeft(2, '0')}-${lastLog.timestamp.day.toString().padLeft(2, '0')} ${lastLog.timestamp.hour.toString().padLeft(2, '0')}:${lastLog.timestamp.minute.toString().padLeft(2, '0')}:${lastLog.timestamp.second.toString().padLeft(2, '0')}';
+      
+      debugPrint('📋 Event: ${event.name}');
+      debugPrint('   📝 Last logged: $formattedLastLog');
+      debugPrint('   ⏱️  Target interval: ${target.inMinutes} minutes');
       
       // Only schedule future notifications
       if (dueTime.isAfter(DateTime.now())) {
@@ -775,15 +782,21 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
           eventName: event.name,
           dueTime: dueTime,
         ));
-        debugPrint('Will schedule: ${event.name} due at $dueTime');
+        final timeUntilDue = dueTime.difference(DateTime.now());
+        final formattedDueTime = '${dueTime.year}-${dueTime.month.toString().padLeft(2, '0')}-${dueTime.day.toString().padLeft(2, '0')} ${dueTime.hour.toString().padLeft(2, '0')}:${dueTime.minute.toString().padLeft(2, '0')}:${dueTime.second.toString().padLeft(2, '0')}';
+        debugPrint('🎯 Will schedule: ${event.name}');
+        debugPrint('   ⏰ Due at: $formattedDueTime');
+        debugPrint('   ⏳ Time until due: ${timeUntilDue.inMinutes} minutes ${timeUntilDue.inSeconds % 60} seconds');
       } else {
-        debugPrint('Event ${event.name} already overdue (due: $dueTime)');
+        final overdueTime = DateTime.now().difference(dueTime);
+        debugPrint('❌ Event ${event.name} already overdue by ${overdueTime.inMinutes} minutes ${overdueTime.inSeconds % 60} seconds (due: $dueTime)');
       }
     }
     
-    debugPrint('Scheduling ${dueEvents.length} notifications');
+    debugPrint('⏰ Scheduling ${dueEvents.length} notifications');
     // Reschedule all notifications
     await LocalNotificationService.instance.rescheduleAllNotifications(dueEvents: dueEvents);
+    debugPrint('✅ Rescheduled ${dueEvents.length} notifications');
   }
 
   /// Helper method to get the last log for an event
