@@ -59,7 +59,7 @@ class LocalNotificationService {
         importance: Importance.max, // Changed from high to max
         enableVibration: true,
         playSound: true,
-        showBadge: true,
+        showBadge: false, // Disable badge entirely
       );
 
       await _flutterLocalNotificationsPlugin
@@ -70,6 +70,20 @@ class LocalNotificationService {
 
     _initialized = true;
     debugPrint('🔔 LocalNotificationService initialized successfully');
+    
+    // Clear any existing badge count on startup
+    await clearNotificationBadge();
+  }
+
+  /// Clear the notification badge count
+  Future<void> clearNotificationBadge() async {
+    if (kIsWeb) return; // Skip on web platform
+    
+    if (Platform.isAndroid) {
+      // Cancel all notifications to clear badge
+      await _flutterLocalNotificationsPlugin.cancelAll();
+      debugPrint('🧹 Cleared notification badge');
+    }
   }
 
   /// Handle notification tap
@@ -173,7 +187,7 @@ class LocalNotificationService {
     // Use eventId hash for unique notification ID
     final notificationId = eventId.hashCode.abs();
     
-    try {
+      try {
       final NotificationDetails notificationDetails = NotificationDetails(
         android: AndroidNotificationDetails(
           'due_events_channel',
@@ -188,10 +202,11 @@ class LocalNotificationService {
           fullScreenIntent: true,    // Added for critical notifications
           showWhen: true,
           when: dueTime.millisecondsSinceEpoch,
+          // number: 1, // Removed - no badge needed
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,
-          presentBadge: true,
+          presentBadge: false, // Disable iOS badge as well
           presentSound: true,
         ),
       );
@@ -229,7 +244,17 @@ class LocalNotificationService {
   /// Cancel all scheduled notifications
   Future<void> cancelAll() async {
     if (kIsWeb) return; // Skip on web platform
+    debugPrint('🗑️  Cancelling all notifications and clearing badge');
     await _flutterLocalNotificationsPlugin.cancelAll();
+    
+    // Try to explicitly clear notification badge on Android
+    if (Platform.isAndroid) {
+      final androidImplementation = _flutterLocalNotificationsPlugin
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      
+      // Clear any active notifications in the notification panel
+      await androidImplementation?.cancel(0); // Cancel any notification with ID 0
+    }
   }
 
   /// Reschedule all notifications for events
@@ -264,20 +289,25 @@ class LocalNotificationService {
     // Use eventId hash for consistent notification ID, fallback to eventName hash
     final notificationId = (eventId ?? eventName).hashCode.abs();
     
+    // Cancel any existing notification with this ID first
+    debugPrint('🗑️  Cancelling existing notification ID: $notificationId for $eventName');
+    await _flutterLocalNotificationsPlugin.cancel(notificationId);
+    
     const NotificationDetails notificationDetails = NotificationDetails(
       android: AndroidNotificationDetails(
         'due_events_channel',
         'Due Events',
         channelDescription: 'Notifications for events that are overdue',
-        importance: Importance.high,
-        priority: Priority.high,
+        importance: Importance.max,
+        priority: Priority.max,
         enableVibration: true,
         playSound: true,
         icon: '@mipmap/ic_launcher',
+        // number: 1, // Removed - no badge needed
       ),
       iOS: DarwinNotificationDetails(
         presentAlert: true,
-        presentBadge: true,
+        presentBadge: false, // Disable iOS badge as well
         presentSound: true,
       ),
     );
