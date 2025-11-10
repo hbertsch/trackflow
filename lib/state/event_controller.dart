@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui show PlatformDispatcher;
 
 import 'package:csv/csv.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
@@ -109,12 +110,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _isInitialized = true;
     _startTicker();
     notifyListeners();
-    _notificationScheduler.checkNotifications(
-      events: _events,
-      elapsedSinceLast: elapsedSinceLast,
-      notificationsEnabled: _notificationsEnabled,
-      now: _now,
-    );
+    _checkNotifications();
     _checkScheduledMail();
     
     // Listen for app lifecycle changes
@@ -171,10 +167,13 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     });
     
     // Schedule notifications for all events when ticker starts
+    final l10n = _notificationLocalizations;
     unawaited(_notificationScheduler.scheduleAllNotifications(
       events: _events,
       getLastLogForEvent: _getLastLogForEvent,
       notificationsEnabled: _notificationsEnabled,
+      titleBuilder: (event) => l10n.notificationDueTitle(event.name),
+      bodyBuilder: (_) => l10n.notificationDueBody,
     ));
   }
 
@@ -295,10 +294,13 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _checkNotifications();
     // Reschedule notifications since due times have changed
     debugPrint('Event logged, scheduling notifications...');
+    final l10n = _notificationLocalizations;
     unawaited(_notificationScheduler.scheduleAllNotifications(
       events: _events,
       getLastLogForEvent: _getLastLogForEvent,
       notificationsEnabled: _notificationsEnabled,
+      titleBuilder: (event) => l10n.notificationDueTitle(event.name),
+      bodyBuilder: (_) => l10n.notificationDueBody,
     ));
     return log;
   }
@@ -309,10 +311,13 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
     _checkNotifications();
     // Reschedule notifications since due times may have changed
+    final l10n = _notificationLocalizations;
     unawaited(_notificationScheduler.scheduleAllNotifications(
       events: _events,
       getLastLogForEvent: _getLastLogForEvent,
       notificationsEnabled: _notificationsEnabled,
+      titleBuilder: (event) => l10n.notificationDueTitle(event.name),
+      bodyBuilder: (_) => l10n.notificationDueBody,
     ));
   }
 
@@ -355,10 +360,13 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
         await LocalNotificationService.instance.cancelAll();
       } else {
         // Schedule notifications for all events now that reminders are enabled
+        final l10n = _notificationLocalizations;
         unawaited(_notificationScheduler.scheduleAllNotifications(
           events: _events,
           getLastLogForEvent: _getLastLogForEvent,
           notificationsEnabled: _notificationsEnabled,
+          titleBuilder: (event) => l10n.notificationDueTitle(event.name),
+          bodyBuilder: (_) => l10n.notificationDueBody,
         ));
       }
     }
@@ -749,11 +757,30 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _checkNotifications() {
+    final l10n = _notificationLocalizations;
     _notificationScheduler.checkNotifications(
       events: _events,
       elapsedSinceLast: elapsedSinceLast,
       notificationsEnabled: _notificationsEnabled,
+      titleBuilder: (event) => l10n.notificationDueTitle(event.name),
+      bodyBuilder: (_) => l10n.notificationDueBody,
     );
+  }
+
+  AppLocalizations get _notificationLocalizations {
+    final locale = _effectiveLocale();
+    return lookupAppLocalizations(locale);
+  }
+
+  Locale _effectiveLocale() {
+    final explicit = _locale;
+    if (explicit != null) {
+      return explicit;
+    }
+    final systemLocale = ui.PlatformDispatcher.instance.locale;
+    final languageCode =
+        _supportedLocaleCodes.contains(systemLocale.languageCode) ? systemLocale.languageCode : 'en';
+    return Locale(languageCode);
   }
 
   /// Helper method to get the last log for an event

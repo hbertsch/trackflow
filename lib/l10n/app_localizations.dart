@@ -362,6 +362,18 @@ abstract class AppLocalizations {
   /// **'Could not add sample data: {error}'**
   String sampleSnackError(String error);
 
+  /// No description provided for @notificationDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{eventName} is due'**
+  String notificationDueTitle(String eventName);
+
+  /// No description provided for @notificationDueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to view details.'**
+  String get notificationDueBody;
+
   /// No description provided for @sampleEventMailboxName.
   ///
   /// In en, this message translates to:

@@ -1,12 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../models/event_type.dart';
 import '../models/event_log.dart';
 import 'local_notification_service.dart';
 
-typedef ShowDueFn = void Function(String eventName, {String? eventId});
+typedef ShowDueFn = Future<void> Function({
+  required String title,
+  required String body,
+  String? eventId,
+  String? debugEventName,
+});
 typedef RescheduleFn = Future<void> Function({
-  required List<({String eventId, String eventName, DateTime dueTime})> dueEvents,
+  required List<({String eventId, String eventName, DateTime dueTime, String title, String body})>
+      dueEvents,
 });
 
 /// Small service responsible for deciding when to show or schedule local
@@ -51,6 +59,8 @@ class NotificationScheduler {
     required List<EventType> events,
     required Duration? Function(String eventId) elapsedSinceLast,
     required bool notificationsEnabled,
+    required String Function(EventType event) titleBuilder,
+    required String Function(EventType event) bodyBuilder,
     DateTime? now,
   }) {
     if (!notificationsEnabled) return;
@@ -71,7 +81,16 @@ class NotificationScheduler {
           final lastNotificationTime = _lastNotificationTimes[event.id];
           if (lastNotificationTime == null || current.difference(lastNotificationTime) >= _notificationCooldown) {
             debugPrint('🔔 Showing notification for overdue event: ${event.name}');
-            _showDue(event.name, eventId: event.id);
+            final title = titleBuilder(event);
+            final body = bodyBuilder(event);
+            unawaited(
+              _showDue(
+                title: title,
+                body: body,
+                eventId: event.id,
+                debugEventName: event.name,
+              ),
+            );
             _notifiedEvents.add(event.id);
             _lastNotificationTimes[event.id] = current;
           } else {
@@ -92,11 +111,13 @@ class NotificationScheduler {
     required List<EventType> events,
     required EventLog? Function(String eventId) getLastLogForEvent,
     required bool notificationsEnabled,
+    required String Function(EventType event) titleBuilder,
+    required String Function(EventType event) bodyBuilder,
   }) async {
     if (!notificationsEnabled) return;
 
     final now = DateTime.now();
-    final dueEvents = <({String eventId, String eventName, DateTime dueTime})>[];
+    final dueEvents = <({String eventId, String eventName, DateTime dueTime, String title, String body})>[];
 
     for (final event in events) {
       final target = event.targetInterval;
@@ -105,7 +126,13 @@ class NotificationScheduler {
       if (lastLog == null) continue;
       final dueTime = lastLog.timestamp.add(target);
       if (dueTime.isAfter(now)) {
-        dueEvents.add((eventId: event.id, eventName: event.name, dueTime: dueTime));
+        dueEvents.add((
+          eventId: event.id,
+          eventName: event.name,
+          dueTime: dueTime,
+          title: titleBuilder(event),
+          body: bodyBuilder(event),
+        ));
       }
     }
 

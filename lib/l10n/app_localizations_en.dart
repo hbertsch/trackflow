@@ -173,6 +173,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String notificationDueTitle(String eventName) {
+    return '$eventName is due';
+  }
+
+  @override
+  String get notificationDueBody => 'Tap to view details.';
+
+  @override
   String get sampleEventMailboxName => 'Checked the postbox';
 
   @override

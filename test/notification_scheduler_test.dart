@@ -12,7 +12,9 @@ void main() {
     final shown = <String>[];
     final reschedules = <List>[];
     final scheduler = NotificationScheduler(
-      showDueNotification: (name, {String? eventId}) => shown.add(eventId ?? name),
+      showDueNotification: ({required title, required body, String? eventId, String? debugEventName}) async {
+        shown.add(eventId ?? debugEventName ?? title);
+      },
       rescheduleAllNotifications: ({required dueEvents}) async => reschedules.add(dueEvents),
     );
 
@@ -41,17 +43,21 @@ void main() {
       },
       notificationsEnabled: true,
       now: DateTime.now(),
+      titleBuilder: (_) => 'Title',
+      bodyBuilder: (_) => 'Body',
     );
 
     expect(elapsedCalled, true);
-  expect(shown.length, 1);
-  expect(shown.first, 'e1');
+    expect(shown.length, 1);
+    expect(shown.first, 'e1');
   });
 
   test('cooldown prevents repeated notifications', () {
     final shown = <String>[];
     final scheduler = NotificationScheduler(
-      showDueNotification: (name, {String? eventId}) => shown.add(eventId ?? name),
+      showDueNotification: ({required title, required body, String? eventId, String? debugEventName}) async {
+        shown.add(eventId ?? debugEventName ?? title);
+      },
     );
 
     const event = EventType(
@@ -75,6 +81,8 @@ void main() {
       elapsedSinceLast: (id) => DateTime.now().difference(lastLog.timestamp),
       notificationsEnabled: true,
       now: DateTime.now(),
+      titleBuilder: (_) => 'Title',
+      bodyBuilder: (_) => 'Body',
     );
 
     // Second call within cooldown window
@@ -83,9 +91,11 @@ void main() {
       elapsedSinceLast: (id) => DateTime.now().difference(lastLog.timestamp),
       notificationsEnabled: true,
       now: DateTime.now().add(const Duration(minutes: 1)),
+      titleBuilder: (_) => 'Title',
+      bodyBuilder: (_) => 'Body',
     );
 
-  expect(shown.length, 1);
+    expect(shown.length, 1);
   });
 
   test('scheduleAllNotifications calls reschedule with expected entries', () async {
@@ -114,10 +124,12 @@ void main() {
       events: [event],
       getLastLogForEvent: (id) => id == event.id ? lastLog : null,
       notificationsEnabled: true,
+      titleBuilder: (_) => 'Title',
+      bodyBuilder: (_) => 'Body',
     );
 
-  expect(reschedules.isNotEmpty, true);
-  final dueEvents = reschedules.first;
-  expect(dueEvents.length, 1);
+    expect(reschedules.isNotEmpty, true);
+    final dueEvents = reschedules.first;
+    expect(dueEvents.length, 1);
   });
 }

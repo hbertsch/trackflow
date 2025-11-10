@@ -173,6 +173,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String notificationDueTitle(String eventName) {
+    return '$eventName ist fällig';
+  }
+
+  @override
+  String get notificationDueBody => 'Tippe, um Details zu sehen.';
+
+  @override
   String get sampleEventMailboxName => 'Briefkasten geprüft';
 
   @override

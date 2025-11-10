@@ -92,6 +92,15 @@
       }
     }
   },
+  "notificationDueTitle": "{eventName} is due",
+  "@notificationDueTitle": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationDueBody": "Tap to view details.",
   "sampleEventMailboxName": "Checked the postbox",
   "sampleEventMailboxNoteMorning": "Morning mail sweep",
   "sampleEventMailboxNotePackage": "Package pickup day",

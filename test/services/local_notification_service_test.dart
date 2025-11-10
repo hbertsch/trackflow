@@ -155,13 +155,15 @@ void main() {
       eventName: 'Test Event',
       dueTime: dueTime,
       eventId: 'event-123',
+      title: 'Test Event ist fällig',
+      body: 'Bitte prüfen.',
     );
 
     expect(fakePlatform.zonedCalls, hasLength(1));
     final call = fakePlatform.zonedCalls.single;
     expect(call.id, 'event-123'.hashCode.abs());
-    expect(call.title, 'Test Event is due');
-    expect(call.body, 'Tap to view details.');
+    expect(call.title, 'Test Event ist fällig');
+    expect(call.body, 'Bitte prüfen.');
     expect(call.date, tz.TZDateTime.from(dueTime, tz.local));
   });
 
@@ -172,8 +174,20 @@ void main() {
 
     await service.rescheduleAllNotifications(
       dueEvents: [
-        (eventId: 'future', eventName: 'Future', dueTime: now.add(const Duration(minutes: 5))),
-        (eventId: 'past', eventName: 'Past', dueTime: now.subtract(const Duration(minutes: 5))),
+        (
+          eventId: 'future',
+          eventName: 'Future',
+          dueTime: now.add(const Duration(minutes: 5)),
+          title: 'Future fällig',
+          body: 'Bitte prüfen.'
+        ),
+        (
+          eventId: 'past',
+          eventName: 'Past',
+          dueTime: now.subtract(const Duration(minutes: 5)),
+          title: 'Past fällig',
+          body: 'Bitte prüfen.'
+        ),
       ],
     );
 
@@ -185,15 +199,20 @@ void main() {
   test('showDueNotification cancels previous and shows immediate notification', () async {
     await service.initialize();
 
-    await service.showDueNotification('Reminder', eventId: 'rem-1');
+    await service.showDueNotification(
+      title: 'Reminder fällig',
+      body: 'Bitte prüfen.',
+      eventId: 'rem-1',
+      debugEventName: 'Reminder',
+    );
 
     final expectedId = 'rem-1'.hashCode.abs();
     expect(fakePlatform.cancelIds.contains(expectedId), isTrue);
     expect(fakePlatform.showCalls, hasLength(1));
     final call = fakePlatform.showCalls.single;
     expect(call.id, expectedId);
-    expect(call.title, 'Reminder is due');
-    expect(call.body, 'Tap to view details.');
+    expect(call.title, 'Reminder fällig');
+    expect(call.body, 'Bitte prüfen.');
   });
 
   test('cancelScheduledNotification delegates to platform', () async {

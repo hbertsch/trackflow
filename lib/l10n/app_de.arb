@@ -92,6 +92,15 @@
       }
     }
   },
+  "notificationDueTitle": "{eventName} ist fällig",
+  "@notificationDueTitle": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationDueBody": "Tippe, um Details zu sehen.",
   "sampleEventMailboxName": "Briefkasten geprüft",
   "sampleEventMailboxNoteMorning": "Morgendliche Postrunde",
   "sampleEventMailboxNotePackage": "Paketabholtag",

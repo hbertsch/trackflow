@@ -193,6 +193,8 @@ class LocalNotificationService {
     required String eventName,
     required DateTime dueTime,
     required String eventId,
+    required String title,
+    required String body,
   }) async {
     if (kIsWeb) return; // Skip on web platform
     
@@ -225,8 +227,8 @@ class LocalNotificationService {
 
       await _flutterLocalNotificationsPlugin.zonedSchedule(
         notificationId,
-        '$eventName is due',
-        'Tap to view details.',
+        title,
+        body,
         tz.TZDateTime.from(dueTime, tz.local),
         notificationDetails,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -271,7 +273,8 @@ class LocalNotificationService {
 
   /// Reschedule all notifications for events
   Future<void> rescheduleAllNotifications({
-    required List<({String eventId, String eventName, DateTime dueTime})> dueEvents,
+    required List<({String eventId, String eventName, DateTime dueTime, String title, String body})>
+        dueEvents,
   }) async {
     // Cancel all existing notifications first
     await cancelAll();
@@ -283,6 +286,8 @@ class LocalNotificationService {
           eventName: event.eventName,
           dueTime: event.dueTime,
           eventId: event.eventId,
+          title: event.title,
+          body: event.body,
         );
       }
     }
@@ -295,14 +300,19 @@ class LocalNotificationService {
   }
 
   /// Show an immediate notification (for when events are already overdue)
-  Future<void> showDueNotification(String eventName, {String? eventId}) async {
+  Future<void> showDueNotification({
+    required String title,
+    required String body,
+    String? eventId,
+    String? debugEventName,
+  }) async {
     if (kIsWeb) return; // Skip on web platform
     
     // Use eventId hash for consistent notification ID, fallback to eventName hash
-    final notificationId = (eventId ?? eventName).hashCode.abs();
+    final notificationId = (eventId ?? title).hashCode.abs();
     
     // Cancel any existing notification with this ID first
-    debugPrint('🗑️  Cancelling existing notification ID: $notificationId for $eventName');
+    debugPrint('🗑️  Cancelling existing notification ID: $notificationId for ${debugEventName ?? title}');
     await _flutterLocalNotificationsPlugin.cancel(notificationId);
     
     const NotificationDetails notificationDetails = NotificationDetails(
@@ -326,12 +336,12 @@ class LocalNotificationService {
     
     await _flutterLocalNotificationsPlugin.show(
       notificationId,
-      '$eventName is due',
-      'Tap to view details.',
+      title,
+      body,
       notificationDetails,
     );
     
-    debugPrint('🔔 Showed immediate notification for $eventName (ID: $notificationId)');
+    debugPrint('🔔 Showed immediate notification for ${debugEventName ?? title} (ID: $notificationId)');
   }
 
   /// Get the count of pending notifications
