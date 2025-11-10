@@ -92,6 +92,22 @@
       }
     }
   },
+  "sampleEventMailboxName": "Briefkasten geprüft",
+  "sampleEventMailboxNoteMorning": "Morgendliche Postrunde",
+  "sampleEventMailboxNotePackage": "Paketabholtag",
+  "sampleEventWateringName": "Pflanzen gegossen",
+  "sampleEventWateringNoteMorning": "Morgendliche Gießrunde",
+  "sampleEventWateringNoteFertilizer": "Düngertag",
+  "sampleEventCleaningName": "Bad gereinigt",
+  "sampleEventCleaningNoteDeep": "Gründliche Putzrunde",
+  "sampleUserName": "Benutzer {index}",
+  "@sampleUserName": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
   "importUnsupported": "CSV-Import wird derzeit nur in Webbrowsern unterstützt.",
   "importNoEvents": "Im CSV wurden keine Ereignisse gefunden.",
   "importSuccess": "{eventNames} importiert ({logCount, plural, one {# Protokoll} other {# Protokolle}}).",

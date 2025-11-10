@@ -569,7 +569,7 @@ Future<void> _populateWithSampleData(BuildContext sheetContext, BuildContext roo
   }
 
   try {
-    final contents = generateSampleCsvs();
+    final contents = generateSampleCsvs(l10n);
     final imports = <ImportedEventData>[];
     for (final content in contents) {
       imports.addAll(parseEventCsv(content));

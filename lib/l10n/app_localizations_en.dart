@@ -173,6 +173,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sampleEventMailboxName => 'Checked the postbox';
+
+  @override
+  String get sampleEventMailboxNoteMorning => 'Morning mail sweep';
+
+  @override
+  String get sampleEventMailboxNotePackage => 'Package pickup day';
+
+  @override
+  String get sampleEventWateringName => 'Watered the plants';
+
+  @override
+  String get sampleEventWateringNoteMorning => 'Morning watering round';
+
+  @override
+  String get sampleEventWateringNoteFertilizer => 'Fertilizer day';
+
+  @override
+  String get sampleEventCleaningName => 'Cleaned the bath';
+
+  @override
+  String get sampleEventCleaningNoteDeep => 'Deep scrub session';
+
+  @override
+  String sampleUserName(int index) {
+    return 'User $index';
+  }
+
+  @override
   String get importUnsupported =>
       'CSV import is currently supported on web browsers.';
 

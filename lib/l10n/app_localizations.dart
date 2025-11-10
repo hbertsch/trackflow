@@ -362,6 +362,60 @@ abstract class AppLocalizations {
   /// **'Could not add sample data: {error}'**
   String sampleSnackError(String error);
 
+  /// No description provided for @sampleEventMailboxName.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked the postbox'**
+  String get sampleEventMailboxName;
+
+  /// No description provided for @sampleEventMailboxNoteMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning mail sweep'**
+  String get sampleEventMailboxNoteMorning;
+
+  /// No description provided for @sampleEventMailboxNotePackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Package pickup day'**
+  String get sampleEventMailboxNotePackage;
+
+  /// No description provided for @sampleEventWateringName.
+  ///
+  /// In en, this message translates to:
+  /// **'Watered the plants'**
+  String get sampleEventWateringName;
+
+  /// No description provided for @sampleEventWateringNoteMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning watering round'**
+  String get sampleEventWateringNoteMorning;
+
+  /// No description provided for @sampleEventWateringNoteFertilizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fertilizer day'**
+  String get sampleEventWateringNoteFertilizer;
+
+  /// No description provided for @sampleEventCleaningName.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaned the bath'**
+  String get sampleEventCleaningName;
+
+  /// No description provided for @sampleEventCleaningNoteDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep scrub session'**
+  String get sampleEventCleaningNoteDeep;
+
+  /// No description provided for @sampleUserName.
+  ///
+  /// In en, this message translates to:
+  /// **'User {index}'**
+  String sampleUserName(int index);
+
   /// No description provided for @importUnsupported.
   ///
   /// In en, this message translates to:

@@ -92,6 +92,22 @@
       }
     }
   },
+  "sampleEventMailboxName": "Checked the postbox",
+  "sampleEventMailboxNoteMorning": "Morning mail sweep",
+  "sampleEventMailboxNotePackage": "Package pickup day",
+  "sampleEventWateringName": "Watered the plants",
+  "sampleEventWateringNoteMorning": "Morning watering round",
+  "sampleEventWateringNoteFertilizer": "Fertilizer day",
+  "sampleEventCleaningName": "Cleaned the bath",
+  "sampleEventCleaningNoteDeep": "Deep scrub session",
+  "sampleUserName": "User {index}",
+  "@sampleUserName": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
   "importUnsupported": "CSV import is currently supported on web browsers.",
   "importNoEvents": "No events found in the CSV file.",
   "importSuccess": "Imported {eventNames} ({logCount, plural, one {# log} other {# logs}}).",

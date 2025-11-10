@@ -173,6 +173,35 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get sampleEventMailboxName => 'Briefkasten geprüft';
+
+  @override
+  String get sampleEventMailboxNoteMorning => 'Morgendliche Postrunde';
+
+  @override
+  String get sampleEventMailboxNotePackage => 'Paketabholtag';
+
+  @override
+  String get sampleEventWateringName => 'Pflanzen gegossen';
+
+  @override
+  String get sampleEventWateringNoteMorning => 'Morgendliche Gießrunde';
+
+  @override
+  String get sampleEventWateringNoteFertilizer => 'Düngertag';
+
+  @override
+  String get sampleEventCleaningName => 'Bad gereinigt';
+
+  @override
+  String get sampleEventCleaningNoteDeep => 'Gründliche Putzrunde';
+
+  @override
+  String sampleUserName(int index) {
+    return 'Benutzer $index';
+  }
+
+  @override
   String get importUnsupported =>
       'CSV-Import wird derzeit nur in Webbrowsern unterstützt.';
 
