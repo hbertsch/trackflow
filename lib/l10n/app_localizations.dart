@@ -521,7 +521,7 @@ abstract class AppLocalizations {
   /// No description provided for @intervalsSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Intervals'**
+  /// **'Logs per day'**
   String get intervalsSectionTitle;
 
   /// No description provided for @historySectionTitle.
@@ -1061,7 +1061,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventFormNameHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Take medication'**
+  /// **'e.g. empty bostbox'**
   String get eventFormNameHint;
 
   /// No description provided for @eventFormNameValidation.

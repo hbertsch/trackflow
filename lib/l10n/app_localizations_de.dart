@@ -271,7 +271,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get logNoteSectionTitle => 'Notiz protokollieren';
 
   @override
-  String get intervalsSectionTitle => 'Intervalle';
+  String get intervalsSectionTitle => 'Logs pro Tag';
 
   @override
   String get historySectionTitle => 'Verlauf';
@@ -595,7 +595,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventFormNameLabel => 'Name';
 
   @override
-  String get eventFormNameHint => 'z. B. Medikamente nehmen';
+  String get eventFormNameHint => 'z. B. Briefkasten leeren';
 
   @override
   String get eventFormNameValidation => 'Name ist erforderlich';

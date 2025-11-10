@@ -11,7 +11,7 @@ import '../utils/app_text_styles.dart';
 import '../utils/time_utils.dart';
 import '../widgets/due_status_chip.dart';
 import '../widgets/history_list.dart';
-import '../widgets/interval_chart.dart';
+import '../widgets/log_count_chart.dart';
 import '../widgets/event_card.dart';
 import '../widgets/yearly_dot_timeline.dart';
 import '../widgets/user_picker_dialog.dart';
@@ -112,8 +112,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     style: AppTextStyles.sectionHeader(context),
                   ),
                   const SizedBox(height: 12),
-                  IntervalChart(
-                    intervals: _computeIntervals(logs),
+                  LogCountChart(
+                    logDates: logs.map((l) => l.timestamp).toList(),
                     barColor: event.color,
                   ),
                   const SizedBox(height: 24),
@@ -134,18 +134,6 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         );
       },
     );
-  }
-
-  List<Duration> _computeIntervals(List<EventLog> logs) {
-    if (logs.length < 2) {
-      return const [];
-    }
-    final sorted = [...logs]..sort((a, b) => a.timestamp.compareTo(b.timestamp));
-    final intervals = <Duration>[];
-    for (var i = 1; i < sorted.length; i++) {
-      intervals.add(sorted[i].timestamp.difference(sorted[i - 1].timestamp));
-    }
-    return intervals;
   }
 
   Future<void> _logEvent(BuildContext context, EventType event, String note) async {
