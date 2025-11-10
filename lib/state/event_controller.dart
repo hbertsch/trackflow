@@ -36,8 +36,6 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
   // Notification tracking
   final Set<String> _notifiedEvents = {};
   final Map<String, DateTime> _lastNotificationTimes = {};
-  static const String _notifiedEventsKey = 'notified_events';
-  static const String _lastNotificationTimeKey = 'last_notification_time';
   
   // Prevent rapid re-notification (5 minute cooldown)
   static const Duration _notificationCooldown = Duration(minutes: 5);
