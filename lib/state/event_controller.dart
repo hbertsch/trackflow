@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:csv/csv.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
@@ -18,6 +17,8 @@ import '../utils/csv_importer.dart';
 import '../utils/icon_utils.dart';
 import '../utils/time_utils.dart';
 import '../services/local_notification_service.dart';
+import '../services/mail_export_service.dart';
+import '../services/notification_scheduler.dart';
 
 class EventController extends ChangeNotifier with WidgetsBindingObserver {
   EventController({required this.repository});
@@ -33,12 +34,8 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
   DateTime _now = DateTime.now();
   DotRangeOption _dotRange = DotRangeOption.month;
   bool _notificationsEnabled = false;
-  // Notification tracking
-  final Set<String> _notifiedEvents = {};
-  final Map<String, DateTime> _lastNotificationTimes = {};
-  
-  // Prevent rapid re-notification (5 minute cooldown)
-  static const Duration _notificationCooldown = Duration(minutes: 5);
+  // Notification scheduler handles tracking and scheduling
+  final NotificationScheduler _notificationScheduler = NotificationScheduler();
   MailSettings? _mailSettings;
   bool _mailSendInProgress = false;
   Locale? _locale;
@@ -111,7 +108,12 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _isInitialized = true;
     _startTicker();
     notifyListeners();
-    _checkNotifications();
+    _notificationScheduler.checkNotifications(
+      events: _events,
+      elapsedSinceLast: elapsedSinceLast,
+      notificationsEnabled: _notificationsEnabled,
+      now: _now,
+    );
     _checkScheduledMail();
     
     // Listen for app lifecycle changes
@@ -168,7 +170,11 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     });
     
     // Schedule notifications for all events when ticker starts
-    _scheduleAllNotifications();
+    unawaited(_notificationScheduler.scheduleAllNotifications(
+      events: _events,
+      getLastLogForEvent: _getLastLogForEvent,
+      notificationsEnabled: _notificationsEnabled,
+    ));
   }
 
   bool _shouldNotifyTimeUpdate(DateTime newNow) {
@@ -240,7 +246,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _normalizeEventOrder();
     await _persist();
     notifyListeners();
-    _notifiedEvents.remove(event.id);
+  _notificationScheduler.clearNotificationTracking(event.id);
     _checkNotifications();
     return event;
   }
@@ -260,7 +266,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _normalizeEventOrder();
     await _persist();
     notifyListeners();
-    _notifiedEvents.remove(eventId);
+  _notificationScheduler.clearNotificationTracking(eventId);
   }
 
   Future<EventLog> logEvent(
@@ -282,13 +288,17 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     await _persist();
     notifyListeners();
     
-    // Clear notification tracking when event is logged
-    _clearNotificationTracking(eventId);
+  // Clear notification tracking when event is logged
+  _notificationScheduler.clearNotificationTracking(eventId);
     
     _checkNotifications();
     // Reschedule notifications since due times have changed
     debugPrint('Event logged, scheduling notifications...');
-    unawaited(_scheduleAllNotifications());
+    unawaited(_notificationScheduler.scheduleAllNotifications(
+      events: _events,
+      getLastLogForEvent: _getLastLogForEvent,
+      notificationsEnabled: _notificationsEnabled,
+    ));
     return log;
   }
 
@@ -298,7 +308,11 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
     _checkNotifications();
     // Reschedule notifications since due times may have changed
-    unawaited(_scheduleAllNotifications());
+    unawaited(_notificationScheduler.scheduleAllNotifications(
+      events: _events,
+      getLastLogForEvent: _getLastLogForEvent,
+      notificationsEnabled: _notificationsEnabled,
+    ));
   }
 
   Future<AppUser> addUser(String name) async {
@@ -329,7 +343,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     if (_notificationsEnabled == value) return;
     _notificationsEnabled = value;
     if (!_notificationsEnabled) {
-      _notifiedEvents.clear();
+      _notificationScheduler.clearAllTracking();
       await LocalNotificationService.instance.cancelAll();
     } else {
       // Reset permission flag so user gets prompted again if they enable notifications
@@ -340,7 +354,11 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
         await LocalNotificationService.instance.cancelAll();
       } else {
         // Schedule notifications for all events now that reminders are enabled
-        unawaited(_scheduleAllNotifications());
+        unawaited(_notificationScheduler.scheduleAllNotifications(
+          events: _events,
+          getLastLogForEvent: _getLastLogForEvent,
+          notificationsEnabled: _notificationsEnabled,
+        ));
       }
     }
     await _persist();
@@ -664,7 +682,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     required bool isTest,
     required AppLocalizations l10n,
   }) async {
-    final attachments = _buildMailAttachments();
+    final attachments = const MailExportService().buildAttachments(_events, logsForEvent);
     final frequencyLabel = settings.frequency.localizedLabel(l10n);
     final subject = isTest
         ? l10n.mailSubjectTest
@@ -715,32 +733,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_sendScheduledMail(settings));
   }
 
-  List<MailAttachment> _buildMailAttachments() {
-    final attachments = <MailAttachment>[];
-    for (final event in _events) {
-      final logs = logsForEvent(event.id);
-      if (logs.isEmpty) {
-        continue;
-      }
-      final csv = buildCsvFor(event, logs);
-      attachments.add(
-        MailAttachment(
-          filename: '${_sanitizeFileName(event.name)}.csv',
-          bytes: utf8.encode(csv),
-          mimeType: 'text/csv',
-        ),
-      );
-    }
-    return attachments;
-  }
-
-  String _sanitizeFileName(String input) {
-    final sanitized = input.replaceAll(RegExp(r'[^a-zA-Z0-9._-]+'), '_');
-    if (sanitized.isEmpty) {
-      return 'event';
-    }
-    return sanitized;
-  }
+  // Mail attachments are now provided by `MailExportService`.
 
   Locale? _localeFromCode(String? code) {
     if (code == null) return null;
@@ -755,88 +748,11 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _checkNotifications() {
-    if (!_notificationsEnabled) {
-      return;
-    }
-
-    final now = DateTime.now();
-    debugPrint('🔔 _checkNotifications called at ${now.toString()}');
-
-    for (final event in _events) {
-      final target = event.targetInterval;
-      if (target == null) {
-        _notifiedEvents.remove(event.id);
-        continue;
-      }
-      final elapsed = elapsedSinceLast(event.id);
-      final isOverdue = elapsed != null && elapsed >= target;
-      if (isOverdue) {
-        if (!_notifiedEvents.contains(event.id)) {
-          // Check if we've recently shown a notification for this event
-          final lastNotificationTime = _getLastNotificationTime(event.id);
-          if (lastNotificationTime == null || 
-              now.difference(lastNotificationTime) >= _notificationCooldown) {
-            
-            debugPrint('🔔 Showing notification for overdue event: ${event.name}');
-            LocalNotificationService.instance.showDueNotification(event.name, eventId: event.id);
-            _notifiedEvents.add(event.id);
-            _setLastNotificationTime(event.id, now);
-          } else {
-            final cooldownRemaining = _notificationCooldown - now.difference(lastNotificationTime);
-            debugPrint('⏳ Cooldown active for ${event.name}, ${cooldownRemaining.inMinutes} minutes remaining');
-          }
-        }
-      } else {
-        _notifiedEvents.remove(event.id);
-      }
-    }
-  }
-
-  /// Schedule notifications for all events that have due times
-  Future<void> _scheduleAllNotifications() async {
-    final now = DateTime.now();
-    final formattedNow = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
-    debugPrint('🔔 _scheduleAllNotifications called at $formattedNow, notifications enabled: $notificationsEnabled');
-    if (!notificationsEnabled) return;
-
-    final dueEvents = <({String eventId, String eventName, DateTime dueTime})>[];
-    
-    for (final event in _events) {
-      final target = event.targetInterval;
-      if (target == null) continue;
-      
-      final lastLog = _getLastLogForEvent(event.id);
-      if (lastLog == null) continue;
-      
-      final dueTime = lastLog.timestamp.add(target);
-      final formattedLastLog = '${lastLog.timestamp.year}-${lastLog.timestamp.month.toString().padLeft(2, '0')}-${lastLog.timestamp.day.toString().padLeft(2, '0')} ${lastLog.timestamp.hour.toString().padLeft(2, '0')}:${lastLog.timestamp.minute.toString().padLeft(2, '0')}:${lastLog.timestamp.second.toString().padLeft(2, '0')}';
-      
-      debugPrint('📋 Event: ${event.name}');
-      debugPrint('   📝 Last logged: $formattedLastLog');
-      debugPrint('   ⏱️  Target interval: ${target.inMinutes} minutes');
-      
-      // Only schedule future notifications
-      if (dueTime.isAfter(DateTime.now())) {
-        dueEvents.add((
-          eventId: event.id,
-          eventName: event.name,
-          dueTime: dueTime,
-        ));
-        final timeUntilDue = dueTime.difference(DateTime.now());
-        final formattedDueTime = '${dueTime.year}-${dueTime.month.toString().padLeft(2, '0')}-${dueTime.day.toString().padLeft(2, '0')} ${dueTime.hour.toString().padLeft(2, '0')}:${dueTime.minute.toString().padLeft(2, '0')}:${dueTime.second.toString().padLeft(2, '0')}';
-        debugPrint('🎯 Will schedule: ${event.name}');
-        debugPrint('   ⏰ Due at: $formattedDueTime');
-        debugPrint('   ⏳ Time until due: ${timeUntilDue.inMinutes} minutes ${timeUntilDue.inSeconds % 60} seconds');
-      } else {
-        final overdueTime = DateTime.now().difference(dueTime);
-        debugPrint('❌ Event ${event.name} already overdue by ${overdueTime.inMinutes} minutes ${overdueTime.inSeconds % 60} seconds (due: $dueTime)');
-      }
-    }
-    
-    debugPrint('⏰ Scheduling ${dueEvents.length} notifications');
-    // Reschedule all notifications
-    await LocalNotificationService.instance.rescheduleAllNotifications(dueEvents: dueEvents);
-    debugPrint('✅ Rescheduled ${dueEvents.length} notifications');
+    _notificationScheduler.checkNotifications(
+      events: _events,
+      elapsedSinceLast: elapsedSinceLast,
+      notificationsEnabled: _notificationsEnabled,
+    );
   }
 
   /// Helper method to get the last log for an event
@@ -847,23 +763,6 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       }
     }
     return null;
-  }
-
-  /// Get the last notification time for an event
-  DateTime? _getLastNotificationTime(String eventId) {
-    return _lastNotificationTimes[eventId];
-  }
-
-  /// Set the last notification time for an event
-  void _setLastNotificationTime(String eventId, DateTime time) {
-    _lastNotificationTimes[eventId] = time;
-  }
-
-  /// Clear notification tracking when an event is logged
-  void _clearNotificationTracking(String eventId) {
-    _notifiedEvents.remove(eventId);
-    _lastNotificationTimes.remove(eventId);
-    debugPrint('🧹 Cleared notification tracking for event: $eventId');
   }
 }
 
