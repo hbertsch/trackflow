@@ -4,7 +4,7 @@ import 'package:medi_tracker/models/event_type.dart';
 
 void main() {
   test('EventType round-trips through JSON', () {
-    final original = EventType(
+    const original = EventType(
       id: 'abc',
       name: 'Hydration',
       iconName: 'water',
@@ -24,7 +24,7 @@ void main() {
   });
 
   test('EventType.copyWith honours clearTargetInterval', () {
-    final original = EventType(
+    const original = EventType(
       id: 'id-1',
       name: 'Hydration',
       iconName: 'water',

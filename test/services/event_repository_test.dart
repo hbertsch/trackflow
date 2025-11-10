@@ -45,8 +45,8 @@ void main() {
   });
 
   test('persist and load maintain sorted events and logs', () async {
-    final events = [
-      EventType(
+  final events = [
+      const EventType(
         id: 'b',
         name: 'Second',
         iconName: 'star',
@@ -54,7 +54,7 @@ void main() {
         targetIntervalMinutes: 120,
         sortOrder: 5,
       ),
-      EventType(
+      const EventType(
         id: 'a',
         name: 'First',
         iconName: 'alarm',
@@ -64,7 +64,7 @@ void main() {
       ),
     ];
 
-    final logs = [
+  final logs = [
       EventLog(
         id: 'log-old',
         eventTypeId: 'a',
@@ -79,11 +79,9 @@ void main() {
       ),
     ];
 
-    final users = [
-      AppUser(id: 'user-1', name: 'Alice'),
-    ];
+  const users = [AppUser(id: 'user-1', name: 'Alice')];
 
-    final mailSettings = MailSettings(
+  const mailSettings = MailSettings(
       smtpHost: 'smtp.example.com',
       smtpPort: 587,
       useTls: true,

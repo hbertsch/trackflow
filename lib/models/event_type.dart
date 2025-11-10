@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class EventType {
-  EventType({
+  const EventType({
     required this.id,
     required this.name,
     required this.iconName,

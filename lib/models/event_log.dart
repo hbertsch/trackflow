@@ -1,5 +1,5 @@
 class EventLog {
-  EventLog({
+  const EventLog({
     required this.id,
     required this.eventTypeId,
     required this.timestamp,

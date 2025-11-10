@@ -1,5 +1,5 @@
 class AppUser {
-  AppUser({
+  const AppUser({
     required this.id,
     required this.name,
   });

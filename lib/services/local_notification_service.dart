@@ -216,7 +216,7 @@ class LocalNotificationService {
           when: dueTime.millisecondsSinceEpoch,
           // number: 1, // Removed - no badge needed
         ),
-        iOS: DarwinNotificationDetails(
+        iOS: const DarwinNotificationDetails(
           presentAlert: true,
           presentBadge: false, // Disable iOS badge as well
           presentSound: true,

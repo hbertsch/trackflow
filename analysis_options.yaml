@@ -2,4 +2,11 @@ include: package:flutter_lints/flutter.yaml
 
 linter:
   rules:
+    # Project-specific stricter rules in addition to flutter_lints
     prefer_final_locals: true
+    prefer_const_constructors: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_const_declarations: true
+    prefer_is_empty: true
+    annotate_overrides: true
+    prefer_final_fields: false
