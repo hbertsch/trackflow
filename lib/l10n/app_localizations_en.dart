@@ -222,7 +222,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String usersDeleteMessage(String name) {
-    return 'Delete \"$name\"? Logs will stay but without user attribution.';
+    return 'Delete \"$name\"? Existing logs keep their recorded name, but this user can\'t be selected anymore.';
   }
 
   @override

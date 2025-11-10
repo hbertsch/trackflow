@@ -121,7 +121,7 @@
   "usersNameHint": "Benutzernamen eingeben",
   "usersNameValidation": "Bitte einen Namen eingeben",
   "usersDeleteTitle": "Benutzer entfernen",
-  "usersDeleteMessage": "\"{name}\" löschen? Protokolle bleiben erhalten, jedoch ohne Benutzerzuordnung.",
+  "usersDeleteMessage": "\"{name}\" löschen? Bestehende Protokolle behalten den Namen, dieser Benutzer kann jedoch nicht mehr ausgewählt werden.",
   "@usersDeleteMessage": {
     "placeholders": {
       "name": {

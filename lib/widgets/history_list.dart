@@ -38,6 +38,7 @@ class HistoryList extends StatelessWidget {
           itemBuilder: (_, index) {
             final log = logs[index];
             final user = _resolveUser(log.userId);
+            final displayName = log.userName ?? user?.name;
             final note = log.note?.trim();
             return Dismissible(
               key: ValueKey(log.id),
@@ -55,7 +56,7 @@ class HistoryList extends StatelessWidget {
               onDismissed: (_) => onDelete(log),
               child: _HistoryRow(
                 timestamp: formatter.format(log.timestamp.toLocal()),
-                userName: user?.name,
+                userName: displayName,
                 note: note,
                 onDelete: () async {
                   final confirmed = await _confirmDeletion(context);

@@ -69,11 +69,13 @@ void main() {
         id: 'log-old',
         eventTypeId: 'a',
         timestamp: DateTime(2024, 1, 1, 8, 0),
+        userName: 'Alice',
       ),
       EventLog(
         id: 'log-new',
         eventTypeId: 'a',
         timestamp: DateTime(2024, 1, 2, 9, 0),
+        userName: 'Alice',
       ),
     ];
 

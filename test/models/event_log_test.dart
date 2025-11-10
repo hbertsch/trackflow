@@ -10,6 +10,7 @@ void main() {
       timestamp: DateTime(2024, 1, 1, 12, 0),
       note: 'initial',
       userId: 'user-1',
+      userName: 'Alice',
     );
 
     final updated = base.copyWith(
@@ -21,6 +22,7 @@ void main() {
     expect(updated.timestamp, base.timestamp);
     expect(updated.note, 'updated');
     expect(updated.userId, base.userId);
+    expect(updated.userName, base.userName);
     // Original remains unchanged
     expect(base.note, 'initial');
     expect(base.userId, 'user-1');
@@ -33,6 +35,7 @@ void main() {
       timestamp: DateTime.utc(2024, 6, 10, 8, 30, 15),
       note: 'Morning log',
       userId: 'user-42',
+      userName: 'Bob',
     );
 
     final restored = EventLog.fromJson(original.toJson());
@@ -42,6 +45,7 @@ void main() {
     expect(restored.timestamp, original.timestamp);
     expect(restored.note, original.note);
     expect(restored.userId, original.userId);
+    expect(restored.userName, original.userName);
   });
 
   test('handles null optional fields correctly', () {

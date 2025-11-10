@@ -271,12 +271,14 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     String? note,
     String? userId,
   }) async {
+    final userNameSnapshot = _userNameForId(userId);
     final log = EventLog(
       id: _uuid.v4(),
       eventTypeId: eventId,
       timestamp: timestamp ?? DateTime.now(),
       note: (note?.isNotEmpty ?? false) ? note : null,
       userId: userId,
+      userName: userNameSnapshot,
     );
     _logs = [log, ..._logs];
     await _persist();
@@ -409,6 +411,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
           timestamp: log.timestamp,
           note: log.note,
           userId: userId,
+          userName: log.userName ?? _userNameForId(userId),
         );
         newlyCreatedLogs.add(entry);
       }
@@ -482,7 +485,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
         (log) => [
           event.name,
           log.timestamp.toIso8601String(),
-          userById(log.userId)?.name ?? '',
+          userById(log.userId)?.name ?? log.userName ?? '',
           log.note ?? '',
           event.iconName,
           _formatColorHex(event.colorValue),
@@ -521,6 +524,15 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       _users = [..._users, user];
       _cachedUsers = null; // Invalidate cache when adding new users
       return user.id;
+    }
+  }
+
+  String? _userNameForId(String? userId) {
+    if (userId == null) return null;
+    try {
+      return _users.firstWhere((user) => user.id == userId).name;
+    } catch (_) {
+      return null;
     }
   }
 

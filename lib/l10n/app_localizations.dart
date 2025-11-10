@@ -437,7 +437,7 @@ abstract class AppLocalizations {
   /// No description provided for @usersDeleteMessage.
   ///
   /// In en, this message translates to:
-  /// **'Delete \"{name}\"? Logs will stay but without user attribution.'**
+  /// **'Delete \"{name}\"? Existing logs keep their recorded name, but this user can\'t be selected anymore.'**
   String usersDeleteMessage(String name);
 
   /// No description provided for @tooltipClose.

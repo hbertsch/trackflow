@@ -121,7 +121,7 @@
   "usersNameHint": "Enter user name",
   "usersNameValidation": "Please enter a name",
   "usersDeleteTitle": "Remove user",
-  "usersDeleteMessage": "Delete \"{name}\"? Logs will stay but without user attribution.",
+  "usersDeleteMessage": "Delete \"{name}\"? Existing logs keep their recorded name, but this user can't be selected anymore.",
   "@usersDeleteMessage": {
     "placeholders": {
       "name": {

@@ -5,6 +5,7 @@ class EventLog {
     required this.timestamp,
     this.note,
     this.userId,
+    this.userName,
   });
 
   final String id;
@@ -12,6 +13,7 @@ class EventLog {
   final DateTime timestamp;
   final String? note;
   final String? userId;
+  final String? userName;
 
   EventLog copyWith({
     String? id,
@@ -19,6 +21,7 @@ class EventLog {
     DateTime? timestamp,
     String? note,
     String? userId,
+    String? userName,
   }) {
     return EventLog(
       id: id ?? this.id,
@@ -26,6 +29,7 @@ class EventLog {
       timestamp: timestamp ?? this.timestamp,
       note: note ?? this.note,
       userId: userId ?? this.userId,
+      userName: userName ?? this.userName,
     );
   }
 
@@ -36,6 +40,7 @@ class EventLog {
       'timestamp': timestamp.toIso8601String(),
       'note': note,
       'userId': userId,
+      'userName': userName,
     };
   }
 
@@ -46,6 +51,7 @@ class EventLog {
       timestamp: DateTime.parse(json['timestamp'] as String),
       note: json['note'] as String?,
       userId: json['userId'] as String?,
+      userName: json['userName'] as String?,
     );
   }
 }

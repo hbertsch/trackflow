@@ -222,7 +222,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String usersDeleteMessage(String name) {
-    return '\"$name\" löschen? Protokolle bleiben erhalten, jedoch ohne Benutzerzuordnung.';
+    return '\"$name\" löschen? Bestehende Protokolle behalten den Namen, dieser Benutzer kann jedoch nicht mehr ausgewählt werden.';
   }
 
   @override
