@@ -21,7 +21,8 @@ import '../services/mail_export_service.dart';
 import '../services/notification_scheduler.dart';
 
 class EventController extends ChangeNotifier with WidgetsBindingObserver {
-  EventController({required this.repository});
+  EventController({required this.repository, NotificationScheduler? notificationScheduler})
+      : _notificationScheduler = notificationScheduler ?? NotificationScheduler();
 
   final EventRepository repository;
   final Uuid _uuid = const Uuid();
@@ -34,8 +35,8 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
   DateTime _now = DateTime.now();
   DotRangeOption _dotRange = DotRangeOption.month;
   bool _notificationsEnabled = false;
-  // Notification scheduler handles tracking and scheduling
-  final NotificationScheduler _notificationScheduler = NotificationScheduler();
+  // Notification scheduler handles tracking and scheduling (injected for tests)
+  final NotificationScheduler _notificationScheduler;
   MailSettings? _mailSettings;
   bool _mailSendInProgress = false;
   Locale? _locale;

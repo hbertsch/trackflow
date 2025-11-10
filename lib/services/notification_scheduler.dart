@@ -4,12 +4,25 @@ import '../models/event_type.dart';
 import '../models/event_log.dart';
 import 'local_notification_service.dart';
 
+typedef ShowDueFn = void Function(String eventName, {String? eventId});
+typedef RescheduleFn = Future<void> Function({
+  required List<({String eventId, String eventName, DateTime dueTime})> dueEvents,
+});
+
 /// Small service responsible for deciding when to show or schedule local
 /// notifications for events.
 class NotificationScheduler {
-  NotificationScheduler({LocalNotificationService? service}) : _service = service ?? LocalNotificationService.instance;
+  /// Provide either a [service] or the two function callbacks. Callbacks take
+  /// precedence when provided which makes testing easier.
+  NotificationScheduler({
+    LocalNotificationService? service,
+    ShowDueFn? showDueNotification,
+    RescheduleFn? rescheduleAllNotifications,
+  })  : _showDue = showDueNotification ?? service?.showDueNotification ?? LocalNotificationService.instance.showDueNotification,
+        _rescheduleAll = rescheduleAllNotifications ?? service?.rescheduleAllNotifications ?? LocalNotificationService.instance.rescheduleAllNotifications;
 
-  final LocalNotificationService _service;
+  final ShowDueFn _showDue;
+  final RescheduleFn _rescheduleAll;
 
   final Set<String> _notifiedEvents = {};
   final Map<String, DateTime> _lastNotificationTimes = {};
@@ -58,7 +71,7 @@ class NotificationScheduler {
           final lastNotificationTime = _lastNotificationTimes[event.id];
           if (lastNotificationTime == null || current.difference(lastNotificationTime) >= _notificationCooldown) {
             debugPrint('🔔 Showing notification for overdue event: ${event.name}');
-            _service.showDueNotification(event.name, eventId: event.id);
+            _showDue(event.name, eventId: event.id);
             _notifiedEvents.add(event.id);
             _lastNotificationTimes[event.id] = current;
           } else {
@@ -96,8 +109,8 @@ class NotificationScheduler {
       }
     }
 
-    debugPrint('⏰ Scheduling ${dueEvents.length} notifications');
-    await _service.rescheduleAllNotifications(dueEvents: dueEvents);
+  debugPrint('⏰ Scheduling ${dueEvents.length} notifications');
+  await _rescheduleAll(dueEvents: dueEvents);
     debugPrint('✅ Rescheduled ${dueEvents.length} notifications');
   }
 }
