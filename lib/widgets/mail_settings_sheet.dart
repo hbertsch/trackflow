@@ -312,8 +312,11 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
           initial.toAddress != settings.toAddress ||
           initial.frequency != settings.frequency;
       final adjusted = shouldResetLastSent
-          ? settings.copyWith(clearLastSentAt: true)
-          : settings.copyWith(lastSentAt: initial.lastSentAt);
+          ? settings.copyWith(clearLastSentAt: true, clearNextMailSendAt: true)
+          : settings.copyWith(
+              lastSentAt: initial.lastSentAt,
+              nextMailSendAt: initial.nextMailSendAt,
+            );
       await controller.saveMailSettings(adjusted);
       if (!mounted || !rootContext.mounted) return;
       AppMessage.show(rootContext, message: l10n.mailConfigSaved);
@@ -400,6 +403,7 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
       autoSendEnabled: _autoSendEnabled,
       frequency: _frequency,
       lastSentAt: _initialSettings?.lastSentAt,
+      nextMailSendAt: _initialSettings?.nextMailSendAt,
     );
   }
 

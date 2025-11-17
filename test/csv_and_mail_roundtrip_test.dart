@@ -9,6 +9,7 @@ import 'package:medi_tracker/models/user.dart';
 import 'package:medi_tracker/models/dot_range.dart';
 import 'package:medi_tracker/state/event_controller.dart';
 import 'package:medi_tracker/services/event_repository.dart';
+import 'package:medi_tracker/services/mail_export_service.dart';
 import 'package:medi_tracker/utils/csv_importer.dart';
 
 void main() {
@@ -40,7 +41,7 @@ void main() {
     );
 
     final logs = controller.logsForEvent(event.id);
-    final csv = controller.buildCsvFor(event, logs);
+    final csv = const MailExportService().buildCsvFor(event, logs);
 
     final imported = parseEventCsv(csv);
     expect(imported, hasLength(1));
@@ -75,7 +76,7 @@ void main() {
     );
 
     final logs = controller.logsForEvent(event.id);
-    final csv = controller.buildCsvFor(event, logs);
+    final csv = const MailExportService().buildCsvFor(event, logs);
 
     // Simulate attachment bytes as created in EventController._buildMailAttachments
     final bytes = utf8.encode(csv);

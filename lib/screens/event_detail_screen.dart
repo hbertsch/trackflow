@@ -9,6 +9,7 @@ import '../utils/app_localizations_extension.dart';
 import '../utils/app_message.dart';
 import '../utils/app_text_styles.dart';
 import '../utils/time_utils.dart';
+import '../services/mail_export_service.dart';
 import '../widgets/due_status_chip.dart';
 import '../widgets/history_list.dart';
 import '../widgets/log_count_chart.dart';
@@ -221,7 +222,6 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   }
 
   Future<void> _exportLogs(EventType event, List<EventLog> logs) async {
-    final controller = context.read<EventController>();
     if (logs.isEmpty) {
       AppMessage.show(
         context,
@@ -232,7 +232,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     }
     setState(() => _exporting = true);
     try {
-      final csv = controller.buildCsvFor(event, logs);
+      final csv = const MailExportService().buildCsvFor(event, logs);
       await saveCsv(
         event.name,
         csv,

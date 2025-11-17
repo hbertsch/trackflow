@@ -14,8 +14,8 @@ void main() {
 
     test('interval values', () {
       // Weekly advances by 7 days
-      final start = DateTime(2024, 1, 1);
-      expect(MailSendFrequency.weekly.nextScheduled(start), DateTime(2024, 1, 8));
+      final weekStart = DateTime(2024, 1, 1);
+      expect(MailSendFrequency.weekly.nextScheduled(weekStart), DateTime(2024, 1, 8));
 
       // Monthly advances by one calendar month, preserving day when possible
       // Jan 15 -> Feb 15
@@ -41,7 +41,7 @@ void main() {
   });
 
   group('MailSettings', () {
-    MailSettings buildBase({DateTime? lastSent}) => MailSettings(
+    MailSettings buildBase({DateTime? lastSent, DateTime? nextSend}) => MailSettings(
           smtpHost: 'smtp.example.com',
           smtpPort: 587,
           useTls: true,
@@ -52,6 +52,7 @@ void main() {
           autoSendEnabled: true,
           frequency: MailSendFrequency.weekly,
           lastSentAt: lastSent,
+          nextMailSendAt: nextSend,
         );
 
     test('hasCredentials && canSchedule reflect configuration', () {
@@ -64,16 +65,16 @@ void main() {
       expect(missing.canSchedule, isFalse);
     });
 
-    test('isDue respects frequency and lastSentAt', () {
+    test('isDue respects scheduled timestamps first', () {
       final now = DateTime(2024, 1, 1, 12);
-      final settings = buildBase(lastSent: now.subtract(const Duration(days: 8)));
-      expect(settings.isDue(now), isTrue);
+      final due = buildBase(nextSend: now.subtract(const Duration(minutes: 5)));
+      expect(due.isDue(now), isTrue);
 
-      final notYet = buildBase(lastSent: now.subtract(const Duration(days: 3)));
+      final notYet = buildBase(nextSend: now.add(const Duration(minutes: 10)));
       expect(notYet.isDue(now), isFalse);
 
-      final withoutLastSent = buildBase(lastSent: null);
-      expect(withoutLastSent.isDue(now), isTrue);
+      final fallback = buildBase(lastSent: now.subtract(const Duration(days: 8)), nextSend: null);
+      expect(fallback.isDue(now), isTrue);
     });
 
     test('copyWith supports clearing lastSentAt', () {
@@ -88,7 +89,10 @@ void main() {
     });
 
     test('json round-trip preserves values', () {
-      final original = buildBase(lastSent: DateTime.utc(2024, 6, 10, 8, 0));
+      final original = buildBase(
+        lastSent: DateTime.utc(2024, 6, 10, 8, 0),
+        nextSend: DateTime.utc(2024, 6, 17, 8, 0),
+      );
       final restored = MailSettings.fromJson(original.toJson());
 
       expect(restored.smtpHost, original.smtpHost);
@@ -101,6 +105,7 @@ void main() {
       expect(restored.autoSendEnabled, original.autoSendEnabled);
       expect(restored.frequency, original.frequency);
       expect(restored.lastSentAt, original.lastSentAt);
+      expect(restored.nextMailSendAt, original.nextMailSendAt);
     });
   });
 }

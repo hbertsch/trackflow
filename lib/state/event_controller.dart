@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:ui' as ui show PlatformDispatcher;
 
-import 'package:csv/csv.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:medi_tracker/l10n/app_localizations.dart';
@@ -100,6 +99,14 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _dotRange = data.dotRange;
     _notificationsEnabled = data.notificationsEnabled;
     _mailSettings = data.mailSettings;
+    var mailSettingsChanged = false;
+    if (_mailSettings != null) {
+      final normalized = _prepareMailSettings(_mailSettings!);
+      if (!identical(normalized, _mailSettings)) {
+        _mailSettings = normalized;
+        mailSettingsChanged = true;
+      }
+    }
     _locale = _localeFromCode(data.languageCode);
     _normalizeEventOrder();
     
@@ -107,6 +114,9 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _cachedEvents = null;
     _cachedUsers = null;
     
+    if (mailSettingsChanged) {
+      await _persist();
+    }
     _isInitialized = true;
     _startTicker();
     notifyListeners();
@@ -495,32 +505,6 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     return l10n.dueStatusRemaining(formatElapsed(remaining, l10n));
   }
 
-  String buildCsvFor(EventType event, List<EventLog> logs) {
-    final rows = <List<String>>[
-      [
-        'Event',
-        'Timestamp (ISO8601)',
-        'User',
-        'Note',
-        'Icon',
-        'Color',
-        'Target Interval (minutes)',
-      ],
-      ...logs.map(
-        (log) => [
-          event.name,
-          log.timestamp.toIso8601String(),
-          userById(log.userId)?.name ?? log.userName ?? '',
-          log.note ?? '',
-          event.iconName,
-          _formatColorHex(event.colorValue),
-          event.targetIntervalMinutes?.toString() ?? '',
-        ],
-      ),
-    ];
-    return const ListToCsvConverter().convert(rows);
-  }
-
   bool isEventOverdue(EventType event) {
     final target = event.targetInterval;
     if (target == null) return false;
@@ -604,10 +588,6 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     return _fallbackColors[_events.length % _fallbackColors.length];
   }
 
-  String _formatColorHex(int colorValue) {
-    return '#${colorValue.toRadixString(16).padLeft(8, '0').toUpperCase()}';
-  }
-
   Future<void> setDotRange(DotRangeOption range) async {
     if (_dotRange == range) return;
     _dotRange = range;
@@ -638,7 +618,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> saveMailSettings(MailSettings settings) async {
-    _mailSettings = settings;
+    _mailSettings = _prepareMailSettings(settings);
     await _persist();
     notifyListeners();
     _checkScheduledMail();
@@ -675,12 +655,23 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     if (kIsWeb) return;
     if (_mailSendInProgress) return;
     _mailSendInProgress = true;
+    final scheduledFor = settings.nextMailSendAt;
+    debugPrint('📧 Sending scheduled mail export (scheduled for $scheduledFor)');
     try {
       final l10n = await _loadLocalizations();
       await _sendMail(settings, l10n: l10n, isTest: false);
-      _mailSettings = settings.copyWith(lastSentAt: DateTime.now());
+      final sentAt = DateTime.now();
+      final nextRun = settings.frequency.nextScheduled(sentAt);
+      debugPrint('📧 Mail export sent at $sentAt, next scheduled at $nextRun');
+      _mailSettings = settings.copyWith(
+        lastSentAt: sentAt,
+        nextMailSendAt: nextRun,
+      );
       await _persist();
       notifyListeners();
+    } catch (error, stackTrace) {
+      debugPrint('❌ Scheduled mail export failed: $error');
+      debugPrint('$stackTrace');
     } finally {
       _mailSendInProgress = false;
     }
@@ -728,6 +719,22 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     return AppLocalizations.delegate.load(Locale(code));
   }
 
+  MailSettings _prepareMailSettings(MailSettings settings) {
+    if (!settings.canSchedule) {
+      if (settings.nextMailSendAt != null) {
+        debugPrint('📧 Auto mail disabled or incomplete; clearing scheduled exports');
+      }
+      return settings.copyWith(clearNextMailSendAt: true);
+    }
+    if (settings.nextMailSendAt == null) {
+      final base = settings.lastSentAt ?? DateTime.now();
+      final scheduled = settings.frequency.nextScheduled(base);
+      debugPrint('📧 Scheduled next mail export for $scheduled');
+      return settings.copyWith(nextMailSendAt: scheduled);
+    }
+    return settings;
+  }
+
   void _checkScheduledMail() {
     final settings = _mailSettings;
     if (settings == null || !settings.canSchedule) {
@@ -736,9 +743,15 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     if (kIsWeb || _mailSendInProgress) {
       return;
     }
-    if (!settings.isDue(_now)) {
+    final nextSendAt = settings.nextMailSendAt;
+    if (nextSendAt == null) {
+      debugPrint('📧 No next mail export scheduled yet.');
       return;
     }
+    if (_now.isBefore(nextSendAt)) {
+      return;
+    }
+    debugPrint('📧 Mail export due (scheduled at $nextSendAt, now $_now)');
     unawaited(_sendScheduledMail(settings));
   }
 

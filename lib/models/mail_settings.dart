@@ -73,6 +73,7 @@ class MailSettings {
     required this.autoSendEnabled,
     required this.frequency,
     this.lastSentAt,
+    this.nextMailSendAt,
   });
 
   final String smtpHost;
@@ -85,6 +86,7 @@ class MailSettings {
   final bool autoSendEnabled;
   final MailSendFrequency frequency;
   final DateTime? lastSentAt;
+  final DateTime? nextMailSendAt;
 
   MailSettings copyWith({
     String? smtpHost,
@@ -98,6 +100,8 @@ class MailSettings {
     MailSendFrequency? frequency,
     DateTime? lastSentAt,
     bool clearLastSentAt = false,
+    DateTime? nextMailSendAt,
+    bool clearNextMailSendAt = false,
   }) {
     return MailSettings(
       smtpHost: smtpHost ?? this.smtpHost,
@@ -110,6 +114,7 @@ class MailSettings {
       autoSendEnabled: autoSendEnabled ?? this.autoSendEnabled,
       frequency: frequency ?? this.frequency,
       lastSentAt: clearLastSentAt ? null : (lastSentAt ?? this.lastSentAt),
+      nextMailSendAt: clearNextMailSendAt ? null : (nextMailSendAt ?? this.nextMailSendAt),
     );
   }
 
@@ -123,6 +128,9 @@ class MailSettings {
 
   bool isDue(DateTime now) {
     if (!canSchedule) return false;
+    if (nextMailSendAt != null) {
+      return now.isAtSameMomentAs(nextMailSendAt!) || now.isAfter(nextMailSendAt!);
+    }
     if (lastSentAt == null) return true;
     final next = frequency.nextScheduled(lastSentAt!);
     return now.isAtSameMomentAs(next) || now.isAfter(next);
@@ -140,6 +148,7 @@ class MailSettings {
       'autoSendEnabled': autoSendEnabled,
       'frequency': frequency.name,
       'lastSentAt': lastSentAt?.toIso8601String(),
+      'nextMailSendAt': nextMailSendAt?.toIso8601String(),
     };
   }
 
@@ -156,6 +165,9 @@ class MailSettings {
       frequency: mailSendFrequencyFromName(json['frequency'] as String?),
       lastSentAt: json['lastSentAt'] != null
           ? DateTime.tryParse(json['lastSentAt'] as String)
+          : null,
+      nextMailSendAt: json['nextMailSendAt'] != null
+          ? DateTime.tryParse(json['nextMailSendAt'] as String)
           : null,
     );
   }
