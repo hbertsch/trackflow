@@ -204,7 +204,7 @@ class _MailSettingsSheetState extends State<MailSettingsSheet> {
                     decoration: InputDecoration(
                       labelText: l10n.mailFrequencyLabel,
                     ),
-                    value: _frequency,
+                    initialValue: _frequency,
                     items: MailSendFrequency.values
                         .map(
                           (frequency) => DropdownMenuItem(

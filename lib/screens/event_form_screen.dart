@@ -316,7 +316,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                     Expanded(
                       flex: 3,
                       child: DropdownButtonFormField<TimeUnit>(
-                        value: _selectedTimeUnit,
+                        initialValue: _selectedTimeUnit,
                         decoration: const InputDecoration(
                           border: OutlineInputBorder(),
                         ),

@@ -392,17 +392,26 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                   style: AppTextStyles.body(context),
                 ),
                 const SizedBox(height: 20),
-                ...DotRangeOption.values.map(
-                  (option) => RadioListTile<DotRangeOption>(
-                    value: option,
-                    groupValue: current,
-                    onChanged: (value) {
-                      if (value == null) return;
-                      controller.setDotRange(value);
-                    },
-                    title: Text(option.localizedLabel(l10n)),
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
+                Form(
+                  child: FormField<DotRangeOption>(
+                    initialValue: current,
+                    builder: (field) => Column(
+                      children: DotRangeOption.values.map(
+                        (option) => RadioListTile<DotRangeOption>(
+                          value: option,
+                          groupValue: field.value,
+                          onChanged: (value) {
+                            if (value != null) {
+                              field.didChange(value);
+                              controller.setDotRange(value);
+                            }
+                          },
+                          title: Text(option.localizedLabel(l10n)),
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ).toList(),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -457,16 +466,24 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                   style: AppTextStyles.body(context),
                 ),
                 const SizedBox(height: 20),
-                ...languageOptions.map(
-                  (option) => RadioListTile<String?>(
-                    value: option.code,
-                    groupValue: selectedLanguageCode,
-                    onChanged: (value) {
-                      controller.setLocale(value == null ? null : Locale(value));
-                    },
-                    title: Text(option.label),
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
+                Form(
+                  child: FormField<String?>(
+                    initialValue: selectedLanguageCode,
+                    builder: (field) => Column(
+                      children: languageOptions.map(
+                        (option) => RadioListTile<String?>(
+                          value: option.code,
+                          groupValue: field.value,
+                          onChanged: (value) {
+                            field.didChange(value);
+                            controller.setLocale(value == null ? null : Locale(value));
+                          },
+                          title: Text(option.label),
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ).toList(),
+                    ),
                   ),
                 ),
                 const Divider(height: 24),
