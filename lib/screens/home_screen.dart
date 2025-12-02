@@ -666,75 +666,88 @@ class _UserMenuSheet extends StatelessWidget {
         final theme = Theme.of(context);
         final textTheme = theme.textTheme;
         final l10n = context.l10n;
-        return ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            // Calculate available height for the user list
+            // Account for: padding (36), title row (~56), spacing (12), empty text or list, spacing (16), button (~48)
+            // Total fixed content: ~168px
+            final availableHeight = constraints.maxHeight - 168;
+            final maxListHeight = availableHeight.clamp(200.0, double.infinity);
+            
+            return ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l10n.usersSheetTitle,
-                      style: AppTextStyles.eventTitle(context),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          l10n.usersSheetTitle,
+                          style: AppTextStyles.eventTitle(context),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          tooltip: l10n.tooltipClose,
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      tooltip: l10n.tooltipClose,
-                      onPressed: () => Navigator.of(context).pop(),
+                    const SizedBox(height: 12),
+                    if (users.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Text(
+                          l10n.usersEmpty,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                          ),
+                        ),
+                      )
+                    else
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxHeight: maxListHeight),
+                        child: Scrollbar(
+                          thumbVisibility: true,
+                          child: ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: users.length,
+                            separatorBuilder: (_, __) => const Divider(height: 1, thickness: 0.3),
+                            itemBuilder: (ctx, index) {
+                              final user = users[index];
+                              return ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                dense: true,
+                                title: Text(user.name),
+                                trailing: IconButton(
+                                  icon: const Icon(Icons.delete_outline),
+                                  tooltip: l10n.tooltipDelete,
+                                  onPressed: () async {
+                                    await _confirmDeleteUser(rootContext, user);
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () => _showAddUserDialog(rootContext),
+                        icon: const Icon(Icons.person_add_alt),
+                        label: Text(l10n.usersAddButton),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                if (users.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Text(
-                      l10n.usersEmpty,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
-                      ),
-                    ),
-                  )
-                else
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 280),
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      itemCount: users.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1, thickness: 0.3),
-                      itemBuilder: (ctx, index) {
-                        final user = users[index];
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          dense: true,
-                          title: Text(user.name),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.delete_outline),
-                            tooltip: l10n.tooltipDelete,
-                            onPressed: () async {
-                              await _confirmDeleteUser(rootContext, user);
-                            },
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () => _showAddUserDialog(rootContext),
-                    icon: const Icon(Icons.person_add_alt),
-                    label: Text(l10n.usersAddButton),
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );
