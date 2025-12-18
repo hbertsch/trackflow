@@ -44,6 +44,9 @@ android/app/profile/
 android/app/release/
 android/key.properties
 
+# Google Play signing keys (NEVER commit these!)
+googlePlaySigningKeys/
+
 # iOS artifacts
 ios/.dart_tool/
 ios/.generated/

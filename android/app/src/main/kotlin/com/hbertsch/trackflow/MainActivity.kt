@@ -1,4 +1,4 @@
-package com.example.medi_tracker
+package com.hbertsch.trackflow
 
 import io.flutter.embedding.android.FlutterActivity
 
