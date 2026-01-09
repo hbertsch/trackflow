@@ -23,6 +23,17 @@ import '../utils/sample_data.dart';
 
 const _kLegalUrl = 'https://github.com/hbertsch/trackflow';
 
+// Helper function to efficiently compare event lists
+bool _eventListsEqual(List<EventType> a, List<EventType> b) {
+  if (a.length != b.length) return false;
+  for (int i = 0; i < a.length; i++) {
+    if (a[i].id != b[i].id || a[i].sortOrder != b[i].sortOrder) {
+      return false;
+    }
+  }
+  return true;
+}
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -45,19 +56,26 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Consumer<EventController>(
-        builder: (context, controller, _) {
-          if (!controller.isInitialized) {
+      body: Selector<EventController, ({bool isInitialized, List<EventType> events})>(
+        selector: (context, controller) => (
+          isInitialized: controller.isInitialized,
+          events: controller.events,
+        ),
+        shouldRebuild: (prev, next) => 
+          prev.isInitialized != next.isInitialized || 
+          prev.events.length != next.events.length ||
+          !_eventListsEqual(prev.events, next.events),
+        builder: (context, data, _) {
+          if (!data.isInitialized) {
             return const Center(child: CircularProgressIndicator());
           }
-          final events = controller.events;
-          if (events.isEmpty) {
+          if (data.events.isEmpty) {
             return const _EmptyState();
           }
           return ReorderableListView.builder(
-            itemCount: events.length,
+            itemCount: data.events.length,
             padding: const EdgeInsets.only(top: 8, bottom: 112),
-            onReorder: controller.reorderEvents,
+            onReorder: context.read<EventController>().reorderEvents,
             buildDefaultDragHandles: false,
             proxyDecorator: (child, index, animation) {
               return Material(
@@ -68,7 +86,7 @@ class HomeScreen extends StatelessWidget {
               );
             },
             itemBuilder: (context, index) {
-              final event = events[index];
+              final event = data.events[index];
               return Container(
                 key: ValueKey(event.id),
                 child: EventTile(

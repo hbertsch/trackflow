@@ -87,6 +87,7 @@ class _EventTileState extends State<EventTile> {
         dueText: controller.dueStatusFor(widget.event, context.l10n),
         isOverdue: controller.isEventOverdue(widget.event),
       ),
+      shouldRebuild: (previous, next) => previous != next,
       builder: (context, data, child) => _buildEventCard(context, data),
     );
   }

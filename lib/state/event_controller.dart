@@ -45,6 +45,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
   // Cached unmodifiable views
   List<EventType>? _cachedEvents;
   List<AppUser>? _cachedUsers;
+  Map<String, List<EventLog>>? _cachedLogsPerEvent;
 
   bool get isInitialized => _isInitialized;
   List<EventType> get events => _cachedEvents ??= List.unmodifiable(_events);
@@ -113,6 +114,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     // Invalidate caches when loading new data
     _cachedEvents = null;
     _cachedUsers = null;
+    _cachedLogsPerEvent = null;
     
     if (mailSettingsChanged) {
       await _persist();
@@ -158,6 +160,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       final newNow = DateTime.now();
+      final oldNow = _now;
       _now = newNow;
       
       // Only check notifications every 5 minutes since we have scheduled notifications
@@ -171,7 +174,8 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       _checkScheduledMail();
       
       // Only notify UI updates when app is in foreground and time display should update
-      if (!_appInBackground && _shouldNotifyTimeUpdate(newNow)) {
+      // This prevents unnecessary rebuilds when times haven't changed in a user-visible way
+      if (!_appInBackground && _shouldNotifyTimeUpdate(newNow, oldNow)) {
         notifyListeners();
       }
     });
@@ -187,7 +191,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     ));
   }
 
-  bool _shouldNotifyTimeUpdate(DateTime newNow) {
+  bool _shouldNotifyTimeUpdate(DateTime newNow, DateTime oldNow) {
     // Check if any events need second-level precision by checking the actual formatting logic
     final needsSecondPrecision = _events.any((event) {
       final elapsed = elapsedSinceLast(event.id);
@@ -216,7 +220,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       return true;
     } else {
       // Update every minute when all events only show minutes/hours/days
-      final oldMinutes = _now.millisecondsSinceEpoch ~/ 60000;
+      final oldMinutes = oldNow.millisecondsSinceEpoch ~/ 60000;
       final newMinutes = newNow.millisecondsSinceEpoch ~/ 60000;
       return oldMinutes != newMinutes;
     }
@@ -273,6 +277,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
     _events = _events.where((event) => event.id != eventId).toList();
     _logs = _logs.where((log) => log.eventTypeId != eventId).toList();
     _cachedEvents = null; // Invalidate cache
+    _cachedLogsPerEvent = null; // Invalidate logs cache
     _normalizeEventOrder();
     await _persist();
     notifyListeners();
@@ -295,6 +300,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
       userName: userNameSnapshot,
     );
     _logs = [log, ..._logs];
+    _cachedLogsPerEvent = null; // Invalidate cache
     await _persist();
     notifyListeners();
     
@@ -317,6 +323,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> deleteLog(String logId) async {
     _logs = _logs.where((log) => log.id != logId).toList();
+    _cachedLogsPerEvent = null; // Invalidate cache
     await _persist();
     notifyListeners();
     _checkNotifications();
@@ -350,6 +357,7 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
         .map((log) => log.userId == userId ? log.copyWith(userId: null) : log)
         .toList();
     _cachedUsers = null; // Invalidate cache when users change
+    _cachedLogsPerEvent = null; // Invalidate logs cache since logs changed
     await _persist();
     notifyListeners();
     _checkNotifications();
@@ -472,8 +480,14 @@ class EventController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   List<EventLog> logsForEvent(String eventId) {
-    return _logs.where((log) => log.eventTypeId == eventId).toList()
-      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    // Use cached logs if available
+    _cachedLogsPerEvent ??= {};
+    
+    return _cachedLogsPerEvent!.putIfAbsent(eventId, () {
+      final filtered = _logs.where((log) => log.eventTypeId == eventId).toList();
+      filtered.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+      return List.unmodifiable(filtered);
+    });
   }
 
   EventLog? latestLogForEvent(String eventId) {
