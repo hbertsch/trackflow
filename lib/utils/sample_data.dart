@@ -55,8 +55,8 @@ List<String> generateSampleCsvs(AppLocalizations l10n) {
         for (var day = 0; day < 60; day++)
           _DailyLogPlan(
             daysAgo: day,
-            count: 2,
-            offsets: _atHours([8, 20]),
+            count: day % 10 == 0 ? 3 : 2, // Occasionally 3x (extra dose)
+            offsets: day % 10 == 0 ? _atHours([8, 14, 20]) : _atHours([8, 20]),
             note: day == 0 ? l10n.sampleEventMedicationNoteMorning : (day % 7 == 0 ? l10n.sampleEventMedicationNoteEvening : null),
           ),
       ],
@@ -73,15 +73,17 @@ List<String> generateSampleCsvs(AppLocalizations l10n) {
           if (day % 2 == 0)
             _DailyLogPlan(
               daysAgo: day,
-              count: 1,
-              offsets: _atHours([7]),
+              count: day % 8 == 0 ? 2 : 1, // Sometimes 2x per day
+              offsets: day % 8 == 0 ? _atHours([7, 17]) : _atHours([7]),
               note: day == 0 ? l10n.sampleEventExerciseNoteWalk : (day % 6 == 0 ? l10n.sampleEventExerciseNoteGym : null),
             )
+          else if (day % 5 == 0) // Occasional extra days
+            _DailyLogPlan(daysAgo: day, count: 1, offsets: _atHours([18]))
           else
             const _DailyLogPlan(daysAgo: 0, count: 0, offsets: []),
       ],
     ),
-    // Team meetings - weekday pattern
+    // Team meetings - weekday pattern with multiple meetings
     _buildSampleCsv(
       eventName: l10n.sampleEventMeetingName,
       iconName: 'people',
@@ -90,18 +92,18 @@ List<String> generateSampleCsvs(AppLocalizations l10n) {
       sampleUsers: users,
       plan: [
         for (var day = 0; day < 60; day++)
-          if (day % 7 != 5 && day % 7 != 6) // Skip weekends (rough approximation)
+          if (day % 7 != 5 && day % 7 != 6) // Skip weekends
             _DailyLogPlan(
               daysAgo: day,
-              count: 1,
-              offsets: _atHours([9]),
+              count: day % 14 == 0 ? 3 : (day % 7 == 0 ? 2 : 1), // Vary between 1-3 meetings
+              offsets: day % 14 == 0 ? _atHours([9, 13, 16]) : (day % 7 == 0 ? _atHours([9, 14]) : _atHours([9])),
               note: day == 0 ? l10n.sampleEventMeetingNoteDaily : (day % 14 == 0 ? l10n.sampleEventMeetingNoteSprint : null),
             )
           else
             const _DailyLogPlan(daysAgo: 0, count: 0, offsets: []),
       ],
     ),
-    // Meditation - semi-regular wellness routine
+    // Meditation - semi-regular wellness routine with variation
     _buildSampleCsv(
       eventName: l10n.sampleEventMeditationName,
       iconName: 'spa',
@@ -112,15 +114,17 @@ List<String> generateSampleCsvs(AppLocalizations l10n) {
           if (day % 3 == 0)
             _DailyLogPlan(
               daysAgo: day,
-              count: 1,
-              offsets: _atHours([6]),
+              count: day % 9 == 0 ? 2 : 1, // Sometimes morning + evening
+              offsets: day % 9 == 0 ? _atHours([6, 21]) : _atHours([6]),
               note: day == 0 ? l10n.sampleEventMeditationNoteMorning : (day % 9 == 0 ? l10n.sampleEventMeditationNoteEvening : null),
             )
+          else if (day % 7 == 0) // Occasional extra sessions
+            _DailyLogPlan(daysAgo: day, count: 1, offsets: _atHours([21]))
           else
             const _DailyLogPlan(daysAgo: 0, count: 0, offsets: []),
       ],
     ),
-    // Vitamins - daily morning routine
+    // Vitamins - daily morning routine, occasionally with lunch
     _buildSampleCsv(
       eventName: l10n.sampleEventVitaminsName,
       iconName: 'health',
@@ -131,8 +135,8 @@ List<String> generateSampleCsvs(AppLocalizations l10n) {
         for (var day = 0; day < 60; day++)
           _DailyLogPlan(
             daysAgo: day,
-            count: 1,
-            offsets: _atHours([8]),
+            count: day % 7 == 0 ? 2 : 1, // Sometimes 2x (with different meals)
+            offsets: day % 7 == 0 ? _atHours([8, 13]) : _atHours([8]),
             note: day == 0 ? l10n.sampleEventVitaminsNoteD : (day % 7 == 0 ? l10n.sampleEventVitaminsNoteMulti : null),
           ),
       ],
