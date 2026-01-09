@@ -44,7 +44,7 @@ List<String> generateSampleCsvs(AppLocalizations l10n) {
     l10n.sampleUserName(2),
   ];
   return [
-    // Medication - daily morning/evening routine
+    // Medication - WITH target cycle, OVERDUE (last taken 13 hours ago, due every 12h)
     _buildSampleCsv(
       eventName: l10n.sampleEventMedicationName,
       iconName: 'pill',
@@ -52,38 +52,50 @@ List<String> generateSampleCsvs(AppLocalizations l10n) {
       targetIntervalMinutes: 12 * 60,
       sampleUsers: users,
       plan: [
-        for (var day = 0; day < 60; day++)
+        // Most recent log 13 hours ago to make it overdue
+        _DailyLogPlan(
+          daysAgo: 0,
+          count: 1,
+          offsets: [Duration(hours: DateTime.now().hour - 13, minutes: DateTime.now().minute)],
+          note: l10n.sampleEventMedicationNoteMorning,
+        ),
+        for (var day = 1; day < 60; day++)
           _DailyLogPlan(
             daysAgo: day,
-            count: day % 10 == 0 ? 3 : 2, // Occasionally 3x (extra dose)
+            count: day % 10 == 0 ? 3 : 2,
             offsets: day % 10 == 0 ? _atHours([8, 14, 20]) : _atHours([8, 20]),
-            note: day == 0 ? l10n.sampleEventMedicationNoteMorning : (day % 7 == 0 ? l10n.sampleEventMedicationNoteEvening : null),
+            note: day % 7 == 0 ? l10n.sampleEventMedicationNoteEvening : null,
           ),
       ],
     ),
-    // Exercise - regular but not daily
+    // Exercise - NO target cycle, last done 3 days ago
     _buildSampleCsv(
       eventName: l10n.sampleEventExerciseName,
       iconName: 'running',
       color: '#FF7DAF42',
-      targetIntervalMinutes: 2 * 24 * 60,
       sampleUsers: users,
       plan: [
-        for (var day = 0; day < 60; day++)
+        _DailyLogPlan(
+          daysAgo: 3,
+          count: 1,
+          offsets: _atHours([7]),
+          note: l10n.sampleEventExerciseNoteWalk,
+        ),
+        for (var day = 4; day < 60; day++)
           if (day % 2 == 0)
             _DailyLogPlan(
               daysAgo: day,
-              count: day % 8 == 0 ? 2 : 1, // Sometimes 2x per day
+              count: day % 8 == 0 ? 2 : 1,
               offsets: day % 8 == 0 ? _atHours([7, 17]) : _atHours([7]),
-              note: day == 0 ? l10n.sampleEventExerciseNoteWalk : (day % 6 == 0 ? l10n.sampleEventExerciseNoteGym : null),
+              note: day % 6 == 0 ? l10n.sampleEventExerciseNoteGym : null,
             )
-          else if (day % 5 == 0) // Occasional extra days
+          else if (day % 5 == 0)
             _DailyLogPlan(daysAgo: day, count: 1, offsets: _atHours([18]))
           else
             const _DailyLogPlan(daysAgo: 0, count: 0, offsets: []),
       ],
     ),
-    // Team meetings - weekday pattern with multiple meetings
+    // Team meetings - WITH target cycle, DUE IN ~3 HOURS (last 21 hours ago, due every 24h)
     _buildSampleCsv(
       eventName: l10n.sampleEventMeetingName,
       iconName: 'people',
@@ -91,53 +103,72 @@ List<String> generateSampleCsvs(AppLocalizations l10n) {
       targetIntervalMinutes: 24 * 60,
       sampleUsers: users,
       plan: [
-        for (var day = 0; day < 60; day++)
-          if (day % 7 != 5 && day % 7 != 6) // Skip weekends
+        // Most recent log 21 hours ago, so due in 3 hours
+        _DailyLogPlan(
+          daysAgo: 0,
+          count: 1,
+          offsets: [Duration(hours: DateTime.now().hour - 21, minutes: DateTime.now().minute)],
+          note: l10n.sampleEventMeetingNoteDaily,
+        ),
+        for (var day = 1; day < 60; day++)
+          if (day % 7 != 5 && day % 7 != 6)
             _DailyLogPlan(
               daysAgo: day,
-              count: day % 14 == 0 ? 3 : (day % 7 == 0 ? 2 : 1), // Vary between 1-3 meetings
+              count: day % 14 == 0 ? 3 : (day % 7 == 0 ? 2 : 1),
               offsets: day % 14 == 0 ? _atHours([9, 13, 16]) : (day % 7 == 0 ? _atHours([9, 14]) : _atHours([9])),
-              note: day == 0 ? l10n.sampleEventMeetingNoteDaily : (day % 14 == 0 ? l10n.sampleEventMeetingNoteSprint : null),
+              note: day % 14 == 0 ? l10n.sampleEventMeetingNoteSprint : null,
             )
           else
             const _DailyLogPlan(daysAgo: 0, count: 0, offsets: []),
       ],
     ),
-    // Meditation - semi-regular wellness routine with variation
+    // Meditation - NO target cycle, last done 8 days ago
     _buildSampleCsv(
       eventName: l10n.sampleEventMeditationName,
       iconName: 'spa',
       color: '#FF7C4DFF',
       sampleUsers: users,
       plan: [
-        for (var day = 0; day < 60; day++)
+        _DailyLogPlan(
+          daysAgo: 8,
+          count: 1,
+          offsets: _atHours([6]),
+          note: l10n.sampleEventMeditationNoteMorning,
+        ),
+        for (var day = 9; day < 60; day++)
           if (day % 3 == 0)
             _DailyLogPlan(
               daysAgo: day,
-              count: day % 9 == 0 ? 2 : 1, // Sometimes morning + evening
+              count: day % 9 == 0 ? 2 : 1,
               offsets: day % 9 == 0 ? _atHours([6, 21]) : _atHours([6]),
-              note: day == 0 ? l10n.sampleEventMeditationNoteMorning : (day % 9 == 0 ? l10n.sampleEventMeditationNoteEvening : null),
+              note: day % 9 == 0 ? l10n.sampleEventMeditationNoteEvening : null,
             )
-          else if (day % 7 == 0) // Occasional extra sessions
+          else if (day % 7 == 0)
             _DailyLogPlan(daysAgo: day, count: 1, offsets: _atHours([21]))
           else
             const _DailyLogPlan(daysAgo: 0, count: 0, offsets: []),
       ],
     ),
-    // Vitamins - daily morning routine, occasionally with lunch
+    // Vitamins - NO target cycle, last done just 2 hours ago (very recent)
     _buildSampleCsv(
       eventName: l10n.sampleEventVitaminsName,
       iconName: 'health',
       color: '#FF757575',
-      targetIntervalMinutes: 24 * 60,
       sampleUsers: users,
       plan: [
-        for (var day = 0; day < 60; day++)
+        // Most recent log 2 hours ago
+        _DailyLogPlan(
+          daysAgo: 0,
+          count: 1,
+          offsets: [Duration(hours: DateTime.now().hour - 2, minutes: DateTime.now().minute)],
+          note: l10n.sampleEventVitaminsNoteD,
+        ),
+        for (var day = 1; day < 60; day++)
           _DailyLogPlan(
             daysAgo: day,
-            count: day % 7 == 0 ? 2 : 1, // Sometimes 2x (with different meals)
+            count: day % 7 == 0 ? 2 : 1,
             offsets: day % 7 == 0 ? _atHours([8, 13]) : _atHours([8]),
-            note: day == 0 ? l10n.sampleEventVitaminsNoteD : (day % 7 == 0 ? l10n.sampleEventVitaminsNoteMulti : null),
+            note: day % 7 == 0 ? l10n.sampleEventVitaminsNoteMulti : null,
           ),
       ],
     ),

@@ -91,7 +91,9 @@ class YearlyDotTimeline extends StatelessWidget {
         )..layout();
 
         const labelGap = _kBaseSpacing * 3;
+        const rightPadding = _kBaseSpacing * 2;
         final gridLeftInset = min(width * 0.4, labelPainter.width + labelGap);
+        final availableWidthForDots = width - gridLeftInset - rightPadding;
         final labelHeight = labelPainter.height;
 
         return SizedBox(
@@ -117,7 +119,7 @@ class YearlyDotTimeline extends StatelessWidget {
                 child: SizedBox(
                   height: totalHeight,
                   child: Padding(
-                    padding: EdgeInsets.only(left: gridLeftInset),
+                    padding: EdgeInsets.only(left: gridLeftInset, right: rightPadding),
                     child: CustomPaint(
                       painter: _DotTimelinePainter(
                         counts: counts,
@@ -126,7 +128,7 @@ class YearlyDotTimeline extends StatelessWidget {
                         greyColor: grey,
                         today: today,
                         startDate: start,
-                        layout: layout,
+                        layout: _resolveLayout(availableWidthForDots, totalDays),
                         spacing: _kBaseSpacing,
                       ),
                       // Add gesture detector for tooltip on hover (desktop/web)
