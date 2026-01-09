@@ -44,98 +44,97 @@ List<String> generateSampleCsvs(AppLocalizations l10n) {
     l10n.sampleUserName(2),
   ];
   return [
+    // Medication - daily morning/evening routine
     _buildSampleCsv(
-      eventName: l10n.sampleEventMailboxName,
-      iconName: 'documents',
+      eventName: l10n.sampleEventMedicationName,
+      iconName: 'pill',
       color: '#FFDF323B',
+      targetIntervalMinutes: 12 * 60,
+      sampleUsers: users,
+      plan: [
+        for (var day = 0; day < 60; day++)
+          _DailyLogPlan(
+            daysAgo: day,
+            count: 2,
+            offsets: _atHours([8, 20]),
+            note: day == 0 ? l10n.sampleEventMedicationNoteMorning : (day % 7 == 0 ? l10n.sampleEventMedicationNoteEvening : null),
+          ),
+      ],
+    ),
+    // Exercise - regular but not daily
+    _buildSampleCsv(
+      eventName: l10n.sampleEventExerciseName,
+      iconName: 'running',
+      color: '#FF7DAF42',
       targetIntervalMinutes: 2 * 24 * 60,
       sampleUsers: users,
       plan: [
-        _DailyLogPlan(
-          daysAgo: 0,
-          count: 3,
-          offsets: _everyHours([1, 3, 6]),
-          note: l10n.sampleEventMailboxNoteMorning,
-        ),
-        _DailyLogPlan(daysAgo: 1, count: 1, offsets: _atHours([8])),
-        _DailyLogPlan(
-          daysAgo: 2,
-          count: 4,
-          offsets: _everyHours([2, 4]),
-          note: l10n.sampleEventMailboxNotePackage,
-        ),
-        _DailyLogPlan(daysAgo: 4, count: 2, offsets: _atHours([9, 20])),
-        const _DailyLogPlan(daysAgo: 5, count: 0, offsets: []),
-        _DailyLogPlan(daysAgo: 6, count: 5, offsets: _everyHours([1, 2, 5])),
-        _DailyLogPlan(daysAgo: 7, count: 2, offsets: _atHours([10, 19])),
-        const _DailyLogPlan(daysAgo: 8, count: 0, offsets: []),
-        _DailyLogPlan(daysAgo: 9, count: 3, offsets: _atHours([8, 12, 18])),
-        _DailyLogPlan(daysAgo: 10, count: 1, offsets: _atHours([17])),
-        const _DailyLogPlan(daysAgo: 11, count: 0, offsets: []),
-        _DailyLogPlan(daysAgo: 12, count: 2, offsets: _atHours([9, 16])),
-        _DailyLogPlan(daysAgo: 13, count: 1, offsets: _atHours([8])),
-        _DailyLogPlan(daysAgo: 14, count: 3, offsets: _atHours([7, 13, 20])),
+        for (var day = 0; day < 60; day++)
+          if (day % 2 == 0)
+            _DailyLogPlan(
+              daysAgo: day,
+              count: 1,
+              offsets: _atHours([7]),
+              note: day == 0 ? l10n.sampleEventExerciseNoteWalk : (day % 6 == 0 ? l10n.sampleEventExerciseNoteGym : null),
+            )
+          else
+            const _DailyLogPlan(daysAgo: 0, count: 0, offsets: []),
       ],
     ),
+    // Team meetings - weekday pattern
     _buildSampleCsv(
-      eventName: l10n.sampleEventWateringName,
-      iconName: 'plant',
-      color: '#FF7DAF42',
+      eventName: l10n.sampleEventMeetingName,
+      iconName: 'people',
+      color: '#FF2196F3',
+      targetIntervalMinutes: 24 * 60,
       sampleUsers: users,
       plan: [
-        _DailyLogPlan(
-          daysAgo: 0,
-          count: 1,
-          offsets: _atHours([7]),
-          note: l10n.sampleEventWateringNoteMorning,
-        ),
-        const _DailyLogPlan(daysAgo: 1, count: 0, offsets: []),
-        _DailyLogPlan(daysAgo: 2, count: 1, offsets: _atHours([21])),
-        _DailyLogPlan(
-          daysAgo: 3,
-          count: 2,
-          offsets: _atHours([6, 22]),
-          note: l10n.sampleEventWateringNoteFertilizer,
-        ),
-        const _DailyLogPlan(daysAgo: 4, count: 0, offsets: []),
-        _DailyLogPlan(daysAgo: 5, count: 1, offsets: _atHours([8])),
-        _DailyLogPlan(daysAgo: 6, count: 3, offsets: _atHours([7, 12, 20])),
-        _DailyLogPlan(daysAgo: 7, count: 2, offsets: _atHours([9, 18])),
-        const _DailyLogPlan(daysAgo: 8, count: 0, offsets: []),
-        _DailyLogPlan(daysAgo: 9, count: 1, offsets: _atHours([21])),
-        _DailyLogPlan(daysAgo: 10, count: 2, offsets: _atHours([7, 19])),
-        const _DailyLogPlan(daysAgo: 11, count: 0, offsets: []),
-        _DailyLogPlan(daysAgo: 12, count: 3, offsets: _atHours([6, 13, 20])),
-        _DailyLogPlan(daysAgo: 13, count: 1, offsets: _atHours([7])),
-        _DailyLogPlan(daysAgo: 14, count: 2, offsets: _atHours([8, 22])),
+        for (var day = 0; day < 60; day++)
+          if (day % 7 != 5 && day % 7 != 6) // Skip weekends (rough approximation)
+            _DailyLogPlan(
+              daysAgo: day,
+              count: 1,
+              offsets: _atHours([9]),
+              note: day == 0 ? l10n.sampleEventMeetingNoteDaily : (day % 14 == 0 ? l10n.sampleEventMeetingNoteSprint : null),
+            )
+          else
+            const _DailyLogPlan(daysAgo: 0, count: 0, offsets: []),
       ],
     ),
+    // Meditation - semi-regular wellness routine
     _buildSampleCsv(
-      eventName: l10n.sampleEventCleaningName,
-      iconName: 'cleaning',
+      eventName: l10n.sampleEventMeditationName,
+      iconName: 'spa',
       color: '#FF7C4DFF',
       sampleUsers: users,
       plan: [
-        _DailyLogPlan(
-          daysAgo: 0,
-          count: 2,
-          offsets: _atHours([7, 19]),
-          note: l10n.sampleEventCleaningNoteDeep,
-        ),
-        _DailyLogPlan(daysAgo: 1, count: 2, offsets: _atHours([8, 20])),
-        _DailyLogPlan(daysAgo: 2, count: 1, offsets: _atHours([21])),
-        _DailyLogPlan(daysAgo: 3, count: 2, offsets: _atHours([7, 20])),
-        const _DailyLogPlan(daysAgo: 4, count: 0, offsets: []),
-        _DailyLogPlan(daysAgo: 5, count: 2, offsets: _atHours([7, 21])),
-        _DailyLogPlan(daysAgo: 6, count: 3, offsets: _atHours([6, 14, 22])),
-        _DailyLogPlan(daysAgo: 7, count: 1, offsets: _atHours([9])),
-        _DailyLogPlan(daysAgo: 8, count: 2, offsets: _atHours([8, 18])),
-        const _DailyLogPlan(daysAgo: 9, count: 0, offsets: []),
-        _DailyLogPlan(daysAgo: 10, count: 3, offsets: _atHours([7, 13, 21])),
-        _DailyLogPlan(daysAgo: 11, count: 1, offsets: _atHours([20])),
-        const _DailyLogPlan(daysAgo: 12, count: 0, offsets: []),
-        _DailyLogPlan(daysAgo: 13, count: 2, offsets: _atHours([6, 19])),
-        _DailyLogPlan(daysAgo: 14, count: 1, offsets: _atHours([8])),
+        for (var day = 0; day < 60; day++)
+          if (day % 3 == 0)
+            _DailyLogPlan(
+              daysAgo: day,
+              count: 1,
+              offsets: _atHours([6]),
+              note: day == 0 ? l10n.sampleEventMeditationNoteMorning : (day % 9 == 0 ? l10n.sampleEventMeditationNoteEvening : null),
+            )
+          else
+            const _DailyLogPlan(daysAgo: 0, count: 0, offsets: []),
+      ],
+    ),
+    // Vitamins - daily morning routine
+    _buildSampleCsv(
+      eventName: l10n.sampleEventVitaminsName,
+      iconName: 'health',
+      color: '#FF757575',
+      targetIntervalMinutes: 24 * 60,
+      sampleUsers: users,
+      plan: [
+        for (var day = 0; day < 60; day++)
+          _DailyLogPlan(
+            daysAgo: day,
+            count: 1,
+            offsets: _atHours([8]),
+            note: day == 0 ? l10n.sampleEventVitaminsNoteD : (day % 7 == 0 ? l10n.sampleEventVitaminsNoteMulti : null),
+          ),
       ],
     ),
   ];

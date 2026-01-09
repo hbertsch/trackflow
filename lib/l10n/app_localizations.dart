@@ -374,53 +374,95 @@ abstract class AppLocalizations {
   /// **'Tap to view details.'**
   String get notificationDueBody;
 
-  /// No description provided for @sampleEventMailboxName.
+  /// No description provided for @sampleEventMedicationName.
   ///
   /// In en, this message translates to:
-  /// **'Checked the postbox'**
-  String get sampleEventMailboxName;
+  /// **'Took Medication'**
+  String get sampleEventMedicationName;
 
-  /// No description provided for @sampleEventMailboxNoteMorning.
+  /// No description provided for @sampleEventMedicationNoteMorning.
   ///
   /// In en, this message translates to:
-  /// **'Morning mail sweep'**
-  String get sampleEventMailboxNoteMorning;
+  /// **'Morning dose'**
+  String get sampleEventMedicationNoteMorning;
 
-  /// No description provided for @sampleEventMailboxNotePackage.
+  /// No description provided for @sampleEventMedicationNoteEvening.
   ///
   /// In en, this message translates to:
-  /// **'Package pickup day'**
-  String get sampleEventMailboxNotePackage;
+  /// **'Evening dose'**
+  String get sampleEventMedicationNoteEvening;
 
-  /// No description provided for @sampleEventWateringName.
+  /// No description provided for @sampleEventExerciseName.
   ///
   /// In en, this message translates to:
-  /// **'Watered the plants'**
-  String get sampleEventWateringName;
+  /// **'Daily Exercise'**
+  String get sampleEventExerciseName;
 
-  /// No description provided for @sampleEventWateringNoteMorning.
+  /// No description provided for @sampleEventExerciseNoteWalk.
   ///
   /// In en, this message translates to:
-  /// **'Morning watering round'**
-  String get sampleEventWateringNoteMorning;
+  /// **'30-min walk'**
+  String get sampleEventExerciseNoteWalk;
 
-  /// No description provided for @sampleEventWateringNoteFertilizer.
+  /// No description provided for @sampleEventExerciseNoteGym.
   ///
   /// In en, this message translates to:
-  /// **'Fertilizer day'**
-  String get sampleEventWateringNoteFertilizer;
+  /// **'Gym session'**
+  String get sampleEventExerciseNoteGym;
 
-  /// No description provided for @sampleEventCleaningName.
+  /// No description provided for @sampleEventMeetingName.
   ///
   /// In en, this message translates to:
-  /// **'Cleaned the bath'**
-  String get sampleEventCleaningName;
+  /// **'Team Standup'**
+  String get sampleEventMeetingName;
 
-  /// No description provided for @sampleEventCleaningNoteDeep.
+  /// No description provided for @sampleEventMeetingNoteSprint.
   ///
   /// In en, this message translates to:
-  /// **'Deep scrub session'**
-  String get sampleEventCleaningNoteDeep;
+  /// **'Sprint planning'**
+  String get sampleEventMeetingNoteSprint;
+
+  /// No description provided for @sampleEventMeetingNoteDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily sync'**
+  String get sampleEventMeetingNoteDaily;
+
+  /// No description provided for @sampleEventMeditationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Meditation'**
+  String get sampleEventMeditationName;
+
+  /// No description provided for @sampleEventMeditationNoteMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning routine'**
+  String get sampleEventMeditationNoteMorning;
+
+  /// No description provided for @sampleEventMeditationNoteEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening wind-down'**
+  String get sampleEventMeditationNoteEvening;
+
+  /// No description provided for @sampleEventVitaminsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Took Vitamins'**
+  String get sampleEventVitaminsName;
+
+  /// No description provided for @sampleEventVitaminsNoteD.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamin D'**
+  String get sampleEventVitaminsNoteD;
+
+  /// No description provided for @sampleEventVitaminsNoteMulti.
+  ///
+  /// In en, this message translates to:
+  /// **'Multivitamin'**
+  String get sampleEventVitaminsNoteMulti;
 
   /// No description provided for @sampleUserName.
   ///

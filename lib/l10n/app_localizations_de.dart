@@ -181,28 +181,49 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notificationDueBody => 'Tippe, um Details zu sehen.';
 
   @override
-  String get sampleEventMailboxName => 'Briefkasten geprüft';
+  String get sampleEventMedicationName => 'Medikament genommen';
 
   @override
-  String get sampleEventMailboxNoteMorning => 'Morgendliche Postrunde';
+  String get sampleEventMedicationNoteMorning => 'Morgendliche Dosis';
 
   @override
-  String get sampleEventMailboxNotePackage => 'Paketabholtag';
+  String get sampleEventMedicationNoteEvening => 'Abenddosis';
 
   @override
-  String get sampleEventWateringName => 'Pflanzen gegossen';
+  String get sampleEventExerciseName => 'Tägliche Bewegung';
 
   @override
-  String get sampleEventWateringNoteMorning => 'Morgendliche Gießrunde';
+  String get sampleEventExerciseNoteWalk => '30-Min-Spaziergang';
 
   @override
-  String get sampleEventWateringNoteFertilizer => 'Düngertag';
+  String get sampleEventExerciseNoteGym => 'Fitnessstudio';
 
   @override
-  String get sampleEventCleaningName => 'Bad gereinigt';
+  String get sampleEventMeetingName => 'Team-Standup';
 
   @override
-  String get sampleEventCleaningNoteDeep => 'Gründliche Putzrunde';
+  String get sampleEventMeetingNoteSprint => 'Sprint-Planung';
+
+  @override
+  String get sampleEventMeetingNoteDaily => 'Tägliche Abstimmung';
+
+  @override
+  String get sampleEventMeditationName => 'Meditation';
+
+  @override
+  String get sampleEventMeditationNoteMorning => 'Morgenroutine';
+
+  @override
+  String get sampleEventMeditationNoteEvening => 'Abendentspannung';
+
+  @override
+  String get sampleEventVitaminsName => 'Vitamine genommen';
+
+  @override
+  String get sampleEventVitaminsNoteD => 'Vitamin D';
+
+  @override
+  String get sampleEventVitaminsNoteMulti => 'Multivitamin';
 
   @override
   String sampleUserName(int index) {
