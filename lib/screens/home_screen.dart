@@ -728,28 +728,31 @@ class _UserMenuSheet extends StatelessWidget {
                     else
                       ConstrainedBox(
                         constraints: BoxConstraints(maxHeight: maxListHeight),
-                        child: Scrollbar(
-                          thumbVisibility: true,
-                          child: ListView.separated(
-                            shrinkWrap: true,
-                            itemCount: users.length,
-                            separatorBuilder: (_, __) => const Divider(height: 1, thickness: 0.3),
-                            itemBuilder: (ctx, index) {
-                              final user = users[index];
-                              return ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                dense: true,
-                                title: Text(user.name),
-                                trailing: IconButton(
-                                  icon: const Icon(Icons.delete_outline),
-                                  tooltip: l10n.tooltipDelete,
-                                  onPressed: () async {
-                                    await _confirmDeleteUser(rootContext, user);
-                                  },
-                                ),
-                              );
-                            },
-                          ),
+                        child: StatefulBuilder(
+                          builder: (context, setState) {
+                            return Scrollbar(
+                              child: ListView.separated(
+                                shrinkWrap: true,
+                                itemCount: users.length,
+                                separatorBuilder: (_, __) => const Divider(height: 1, thickness: 0.3),
+                                itemBuilder: (ctx, index) {
+                                  final user = users[index];
+                                  return ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    dense: true,
+                                    title: Text(user.name),
+                                    trailing: IconButton(
+                                      icon: const Icon(Icons.delete_outline),
+                                      tooltip: l10n.tooltipDelete,
+                                      onPressed: () async {
+                                        await _confirmDeleteUser(rootContext, user);
+                                      },
+                                    ),
+                                  );
+                                },
+                              ),
+                            );
+                          },
                         ),
                       ),
                     const SizedBox(height: 16),
