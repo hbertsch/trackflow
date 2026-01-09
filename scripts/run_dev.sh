@@ -2,4 +2,9 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-flutter run -d chrome --web-port=5000 --track-widget-creation
+
+# Generate localizations before running
+echo "Generating localizations..."
+flutter gen-l10n
+
+flutter run -d chrome --web-port=5001 --track-widget-creation
