@@ -1,158 +1,76 @@
-# TrackFlow
+# TrackFlow – Impressum & Datenschutzhinweise
 
-TrackFlow is a calm, data-forward tracker that answers one question: **How long has it been since I last did _this_?**  
-Log events with a single tap, stay on top of overdue activities, and review beautifully structured history without streak pressure.
-
-![Screenshot placeholder](docs/screenshot.png)
+Stand: 01.11.2025
 
 ---
 
-## Highlights
+## Impressum
 
-- **One-tap logging** from the home screen, optional notes in the detail view.
-- **Live timers + due state** based on optional target intervals.
-- **Dot timeline** visualises a week/month/year of activity per event.
-- **User attribution** – pick who is logging when multiple users exist.
-- **CSV export/import** with notes and user data.
-- **SMTP exports** – schedule weekly/monthly history emails or send a test instantly.
-- **Sample data generator** for quick demos.
-- **Drag-and-drop ordering** – rearrange event tiles with the grab handle; order persists across devices.
-- **English & German** localisation with in-app language toggle.
-- Runs on **Android, iOS, Web, macOS, Windows, and Linux** (Flutter).
+**Angaben gemäß § 5 TMG**
 
----
+Henning Bertsch  
+Haldenstr.31
+73730 Esslingen  
+Deutschland
 
-## Quick Start
+Kontakt:  
+E-Mail: [TrackFlow@henningbertsch.com](mailto:TrackFlow@henningbertsch.com)
 
-### Prerequisites
-
-- Flutter 3.22+ (`flutter doctor` should pass)
-- Chrome (for web dev) or platform SDKs for device builds
-
-### Install dependencies
-
-```bash
-flutter pub get
-```
-
-### Launch the app
-
-```bash
-# Web (Chrome) with hot reload on port 5000
-./scripts/run_dev.sh
-
-# Any connected device / emulator
-flutter run -d <device-id>
-```
-
-### Generate localisation files
-
-Whenever `lib/l10n/*.arb` files change:
-
-```bash
-flutter gen-l10n
-```
+Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:  
+Henning Bertsch, Anschrift wie oben.
 
 ---
 
-## Release Builds
+## Datenschutzerklärung
 
-| Command | Description |
-| ------ | ----------- |
-| `./scripts/build_android.sh` | Build release APK with current version. |
-| `./scripts/build_android_with_version_bump.sh` | Increment patch & build number, build release APK. |
-| `flutter build appbundle --release` | Build Android App Bundle manually. |
-| `flutter build ios --release` | Standard iOS release build (codesign required). |
+Diese Datenschutzerklärung informiert Sie darüber, welche personenbezogenen Daten bei der Nutzung der mobilen App „TrackFlow“ (nachfolgend „App“) verarbeitet werden. Die App ist ein lokales Ereignis-Tracking-Tool und speichert Daten primär auf dem jeweiligen Endgerät. Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) ist Henning Bertsch (Kontaktdaten siehe Impressum).
 
-The version bump script updates `pubspec.yaml` (from `1.0.0+1` → `1.0.1+2`, etc.) and runs `flutter pub get` before building.
+### 1. Verarbeitete Daten in der App
 
----
+| Datenkategorie | Zweck der Verarbeitung | Rechtsgrundlage | Speicherdauer |
+| -------------- | ---------------------- | --------------- | ------------- |
+| Benutzerdefinierte Ereignisse, Log-Einträge, optionale Notizen, gewählte Farben & Icons | Bereitstellung der Kernfunktionen (Verwaltung von Ereignissen, Historie, Erinnerungen) | Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung bzw. vorvertragliche Maßnahmen) | Bis zur Löschung durch den Nutzenden oder Deinstallation der App |
+| Optionale Benutzerprofile (Name) | Zuordnung von Ereignis-Logs zu Personen | Art. 6 Abs. 1 lit. b DSGVO | Bis zur Löschung durch den Nutzenden |
+| SMTP-Zugangsdaten (optional) | Versand manueller oder automatischer E-Mail-Exporte | Art. 6 Abs. 1 lit. b DSGVO | Bis zur Löschung durch den Nutzenden |
+| Lokale Einstellungen (Sprache, Benachrichtigungsschalter, Dot-Anzeige, Mail-Versandintervall) | Personalisierung | Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an benutzerfreundlicher App) | Bis zur Löschung oder Zurücksetzen |
 
-## Settings Overview
+Die App synchronisiert keine Daten mit einem zentralen Server. Sämtliche Inhalte verbleiben auf dem Endgerät, außer Sie nutzen freiwillig die Exportfunktionen.
 
-| Section | Options |
-| ------- | ------- |
-| **Timeline density** | Week / Month / Year dot grid. |
-| **Due reminders** | Toggle native notifications (Android permission requested automatically). |
-| **Mail service** | Configure SMTP host, auth, TLS, choose weekly/monthly automatic exports, send test mail. |
-| **CSV import** | Import TrackFlow exports or samples. |
-| **Sample data** | Populate three demo events with user activity. |
-| **Language** | System default, English, Deutsch. |
-| **Imprint & Privacy** | Opens the legal notice: <https://github.com/hbertsch/trackflow/blob/main/docs/legal.md>. |
-| **Version** | Shows current app version. |
+### 2. Benachrichtigungen
 
----
+Wenn Benachrichtigungen aktiviert werden, setzt die App das Betriebssystem-eigene Benachrichtigungssystem ein. Dabei werden keine personenbezogenen Daten an Dritte übermittelt. Die Zustellung findet ausschließlich lokal auf dem Gerät statt.
 
-## Key Workflows
+### 3. CSV-Export & E-Mail-Versand
 
-### Logging & history
-- Tap an event tile to log immediately.
-- Drag the handle on the right edge of a tile to change the order; the layout persists across restarts.
-- On detail screen, add notes before logging, review bar chart intervals, delete entries, export CSV.
-- If more than one user exists, TrackFlow prompts for attribution when logging.
+- **Manueller CSV-Export:** Exportierte Dateien werden lokal erstellt. Sie entscheiden selbst, wo die Dateien gespeichert oder weitergegeben werden.  
+- **Automatischer CSV-Versand:** Für planmäßige E-Mails müssen Sie eigene SMTP-Zugangsdaten hinterlegen. Der Versand erfolgt über den von Ihnen konfigurierten Mail-Server. Während des Versands werden die in den CSV-Dateien enthaltenen Daten (Ereignisname, Zeitstempel, Nutzername, Notizen) an den jeweiligen E-Mail-Empfänger übermittelt. Bitte stellen Sie sicher, dass Sie zum Versand dieser Daten berechtigt sind.
 
-### Mail exports
-1. Configure SMTP in settings.
-2. Enable **Automatic exports** for weekly/monthly delivery, or hit **Send test mail**.
-3. Each export email includes one CSV attachment per event.
+### 4. Genehmigungen & Plattformdienste
 
-### Localisation
-- String resources live in `lib/l10n/app_<locale>.arb`.
-- After edits: `flutter gen-l10n`.
-- `context.l10n` (via `lib/utils/app_localizations_extension.dart`) provides typed access.
-- Language picker persists in storage (`EventController.setLocale`).
+Die App benötigt – je nach Plattform – Zugriff auf:
 
----
+- **Benachrichtigungen:** zur Anzeige lokaler Erinnerungen.  
+- **Dateizugriff / Speicher (Export):** um CSV-Dateien zu erstellen bzw. einzulesen.
 
-## Project Structure
+Es erfolgt kein Zugriff auf Kontakte, Standort oder andere Sensoren.
 
-```
-lib/
- ├─ main.dart                       # App entry, theming, localisation setup
- ├─ state/event_controller.dart     # Data store, logging, mail, users, settings
- ├─ screens/                        # Home, detail, form
- ├─ widgets/                        # Event cards, timelines, chips, dialogs
- ├─ utils/                          # CSV helpers, icon palette, text styles
- └─ l10n/                           # Localisation resources
-scripts/
- ├─ run_dev.sh
- ├─ build_android.sh
- └─ build_android_with_version_bump.sh
-```
+### 5. GitHub-Hosting der Informationsseite
 
-Persistence uses Flutter’s local JSON storage (SharedPreferences/web, file storage native).  
-Data schema: Event types, Event logs, Users, Settings (dot density, locale, notification flag, mail config).
+Diese Informationsseite wird als statische Seite über GitHub Pages bzw. GitHub bereitgestellt. Beim Aufruf können GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA, technische Protokolldaten (z. B. IP-Adresse, Zeitstempel, Browserinformationen) verarbeiten. Details finden Sie in der [GitHub-Datenschutzerklärung](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement). Die Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Bereitstellung einer erreichbaren Informationsseite).
 
----
+### 6. Rechte der betroffenen Personen
 
-## Development Tips
+Sie haben gegenüber dem Verantwortlichen folgende Rechte hinsichtlich Ihrer personenbezogenen Daten:
 
-```bash
-flutter format .
-flutter analyze
-flutter test
-flutter pub outdated
-```
+- Recht auf Auskunft (Art. 15 DSGVO)  
+- Recht auf Berichtigung (Art. 16 DSGVO)  
+- Recht auf Löschung (Art. 17 DSGVO)  
+- Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO)  
+- Recht auf Datenübertragbarkeit (Art. 20 DSGVO)  
+- Recht auf Widerspruch (Art. 21 DSGVO)
 
-- Use `flutter clean` only when dependency problems arise (it regenerates build artefacts).
-- `medi_tracker.iml` is ignored—Android Studio recreates it.
-- If localisation fails in release builds, ensure `flutter gen-l10n` was run and generated files committed.
+Zur Ausübung Ihrer Rechte genügt eine E-Mail an [TrackFlow@henningbertsch.com](mailto:TrackFlow@henningbertsch.com). Darüber hinaus haben Sie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Für Baden-Württemberg ist dies z. B. der Landesbeauftragte für den Datenschutz und die Informationsfreiheit (LfDI BW).
 
----
+### 7. Anpassungen dieser Datenschutzerklärung
 
-## Roadmap Ideas
-
-- Push notification scheduling per event.
-- Widgets/shortcuts on Android & iOS.
-- Cloud sync & backups.
-- Additional analytics (average interval, longest gap, etc.).
-
----
-
-## Legal
-
-Impressum & Datenschutzerklärung: <https://github.com/hbertsch/trackflow/blob/main/docs/legal.md>
-
----
-
-Happy tracking! ✨
+Bei Änderungen der App oder gesetzlicher Vorgaben wird die Datenschutzerklärung aktualisiert. Die jeweils aktuelle Fassung finden Sie unter der oben genannten URL.
